@@ -18,5 +18,9 @@ export default defineConfig({
   integrations: [react()],
   vite: {
     plugins: [tailwindcss(), pyodideAssets],
+    optimizeDeps: {
+      exclude: ['pyodide'],
+      include: ['codemirror', '@codemirror/lang-python'],
+    },
   },
 });
