@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+public/pyodide/
+
+# env asli jangan pernah di-commit; yang di-commit hanya .env.example
+.env
+.env.*
+!.env.example
+
+*.log
+.DS_Store
