@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { copyFileSync, mkdirSync } from 'node:fs';
@@ -15,7 +16,7 @@ const pyodideAssets = {
 };
 
 export default defineConfig({
-  integrations: [react()],
+  integrations: [mdx(), react()],
   vite: {
     plugins: [tailwindcss(), pyodideAssets],
     optimizeDeps: {

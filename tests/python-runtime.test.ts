@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { executePython, type PythonRuntime } from '../src/lib/runners/python-runtime';
+import { executePython, runtimeLoadError, type PythonRuntime } from '../src/lib/runners/python-runtime';
 import { PythonRunner } from '../src/lib/runners';
 
 afterEach(() => {
@@ -46,6 +46,32 @@ describe('executePython', () => {
       timeoutMs: 10_000,
     });
     expect(result).toEqual({ ok: false, error: 'SyntaxError' });
+  });
+});
+
+describe('python runtime loading', () => {
+  it('mengembalikan error terstruktur saat runtime gagal dimuat', () => {
+    expect(runtimeLoadError(new Error('jaringan putus'))).toEqual({
+      ok: false,
+      error: 'Gagal memuat runtime Python: jaringan putus',
+    });
+  });
+});
+
+describe('executePython checks', () => {
+  it('mengambil variable dan hasil custom', async () => {
+    const globals: Record<string, unknown> = { nilai: [80, 90], __codingdeh_check_value: [true, 'lulus'] };
+    const r = runtime(async () => undefined);
+    r.getGlobal = (name) => globals[name];
+    r.getGlobalRepr = (name) => String(globals[name]);
+    const result = await executePython(r, {
+      code: 'nilai = [80, 90]',
+      timeoutMs: 10_000,
+      inspectVars: ['nilai'],
+      customCheck: 'nilai[0] >= 80',
+    });
+    expect(result.vars).toEqual({ nilai: [80, 90] });
+    expect(result.custom).toEqual({ passed: true, message: 'lulus' });
   });
 });
 

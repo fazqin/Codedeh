@@ -217,7 +217,7 @@ interface Runner { run(req: RunRequest): Promise<RunResult>; stop(): void }
 | `stdout` | stdout sama dengan `expected` (trim ujung baris, opsi `ignoreCase`) |
 | `variable` | nilai variabel `name` sama dengan `expected` (setelah kode jalan) |
 | `query` | hasil query sama dengan `expectedRows`/`expectedColumns`. Urutan baris diabaikan kecuali `ordered: true` |
-| `custom` | fungsi uji kecil (Python/JS) yang dijalankan setelah kode pengguna dan mengembalikan lulus/gagal |
+| `custom` | potongan Python dari frontmatter yang dievaluasi setelah kode pengguna; hasil harus `True`/`False`, atau tuple `(True/False, "pesan")` opsional |
 
 Umpan balik gagal selalu menampilkan **diharapkan vs aktual**.
 

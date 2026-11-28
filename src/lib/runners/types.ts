@@ -3,6 +3,8 @@ export interface RunRequest {
   stdin?: string;
   setupSql?: string;
   timeoutMs: number;
+  inspectVars?: string[];
+  customCheck?: string;
 }
 
 export interface RunResult {
@@ -11,6 +13,8 @@ export interface RunResult {
   rows?: { columns: string[]; data: unknown[][] };
   error?: string;
   vars?: Record<string, unknown>;
+  varsRepr?: Record<string, string>;
+  custom?: { passed: boolean; message?: string };
   timedOut?: boolean;
 }
 

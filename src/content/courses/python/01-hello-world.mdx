@@ -1,0 +1,47 @@
+---
+course: python
+chapter: 1
+slug: hello-world
+title: Hello World dan print()
+exercises:
+  - id: py-01-01
+    instruction: Cetak teks `Halo, Codingdeh!` tepat seperti contoh.
+    starter: "# Tulis kode di bawah ini\n"
+    check:
+      type: stdout
+      expected: "Halo, Codingdeh!"
+    hints:
+      - Gunakan fungsi `print()` untuk menampilkan teks.
+      - Tulis teks di dalam tanda kutip.
+    solution: "print(\"Halo, Codingdeh!\")\n"
+  - id: py-01-02
+    instruction: Simpan nama panggilanmu ke variabel `nama`, lalu cetak sapaan.
+    starter: "nama = \"\"\n# Cetak: Halo, Rani!\n"
+    check:
+      type: stdout
+      expected: "Halo, Rani!"
+    hints:
+      - Isi `nama` dengan string `Rani`.
+      - Gabungkan teks sapaan dan variabel memakai f-string.
+    solution: "nama = \"Rani\"\nprint(f\"Halo, {nama}!\")\n"
+  - id: py-01-03
+    instruction: Buat variabel `nilai` bernilai 80 atau lebih.
+    starter: "nilai = 0\n"
+    check:
+      type: custom
+      code: nilai >= 80
+    hints:
+      - Nama variabel harus `nilai`.
+      - Gunakan angka 80 sebagai nilai minimum.
+    solution: "nilai = 80\n"
+---
+
+# Hello World dan `print()`
+
+Python dapat menampilkan teks dengan fungsi `print()`. Teks ditulis sebagai string di antara tanda kutip.
+
+```python
+print("Halo, dunia!")
+```
+
+Coba selesaikan latihan berikut secara berurutan. Tombol **Cek Jawaban** menjalankan kode lalu membandingkan hasilnya dengan aturan latihan.
