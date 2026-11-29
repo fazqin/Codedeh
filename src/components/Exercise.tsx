@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import CodeEditor from './CodeEditor';
 import type { ExerciseDefinition } from '../lib/content-types';
 import { validate, type ValidationResult } from '../lib/validator';
-import { PythonRunner } from '../lib/runners';
+import { PythonRunner, SqlRunner } from '../lib/runners';
+import { visibleRows, type SqlRows } from '../lib/sql-results';
 import type { Runner } from '../lib/runners/types';
 import { loadChapterProgress } from '../lib/progress';
 
@@ -50,6 +51,7 @@ function format(value: unknown): string {
 export default function Exercise({ exercise, course, chapter, runner }: Props) {
   const [code, setCode] = useState(exercise.starter);
   const [output, setOutput] = useState('');
+  const [rows, setRows] = useState<SqlRows | null>(null);
   const [feedback, setFeedback] = useState<ValidationResult | null>(null);
   const [failures, setFailures] = useState(0);
   const [passed, setPassed] = useState(false);
@@ -58,6 +60,7 @@ export default function Exercise({ exercise, course, chapter, runner }: Props) {
   const [progressError, setProgressError] = useState('');
   const runnerRef = useRef<Runner | null>(runner ?? null);
   const hydratedRef = useRef(false);
+  const sql = course === 'sql';
 
   useEffect(() => {
     if (!hydratedRef.current) return;
@@ -82,18 +85,33 @@ export default function Exercise({ exercise, course, chapter, runner }: Props) {
 
   useEffect(() => () => runnerRef.current?.stop(), []);
 
+  function getRunner(): Runner {
+    runnerRef.current ??= runner ?? (sql ? new SqlRunner() : new PythonRunner());
+    return runnerRef.current;
+  }
+
+  function applyResult(result: Awaited<ReturnType<Runner['run']>>): void {
+    if (sql) {
+      setRows(result.rows ?? null);
+      setOutput(result.ok ? '' : (result.error ?? 'Terjadi kesalahan.'));
+    } else {
+      setRows(null);
+      setOutput(result.ok ? (result.stdout || '(tidak ada output)') : (result.error ?? 'Terjadi kesalahan.'));
+    }
+  }
+
   async function runCode() {
-    runnerRef.current ??= new PythonRunner();
     setRunning(true);
     setFeedback(null);
+    setRows(null);
     try {
-      const result = await runnerRef.current.run({
+      const result = await getRunner().run({
         code,
         stdin: exercise.stdin,
         setupSql: exercise.setupSql,
         timeoutMs: 10_000,
       });
-      setOutput(result.ok ? (result.stdout || '(tidak ada output)') : (result.error ?? 'Terjadi kesalahan.'));
+      applyResult(result);
     } catch (error) {
       setOutput(error instanceof Error ? error.message : String(error));
     } finally {
@@ -102,12 +120,11 @@ export default function Exercise({ exercise, course, chapter, runner }: Props) {
   }
 
   async function checkAnswer() {
-    runnerRef.current ??= new PythonRunner();
     setRunning(true);
     setFeedback(null);
     const check = exercise.check;
     try {
-      const result = await runnerRef.current.run({
+      const result = await getRunner().run({
         code,
         stdin: exercise.stdin,
         setupSql: exercise.setupSql,
@@ -115,7 +132,7 @@ export default function Exercise({ exercise, course, chapter, runner }: Props) {
         inspectVars: check.type === 'variable' ? [check.name] : undefined,
         customCheck: check.type === 'custom' ? check.code : undefined,
       });
-      setOutput(result.stdout || result.error || '(tidak ada output)');
+      applyResult(result);
       const validation = validate(check, result);
       setFeedback(validation);
       if (validation.passed) {
@@ -129,6 +146,7 @@ export default function Exercise({ exercise, course, chapter, runner }: Props) {
         actual: error,
       };
       setOutput(validation.message);
+      setRows(null);
       setFeedback(validation);
       setFailures((count) => count + 1);
     } finally {
@@ -136,14 +154,41 @@ export default function Exercise({ exercise, course, chapter, runner }: Props) {
     }
   }
 
+  function stop() {
+    runnerRef.current?.stop();
+    setRunning(false);
+  }
+
   function reset() {
+    runnerRef.current?.stop();
     setCode(exercise.starter);
     setOutput('');
+    setRows(null);
     setFeedback(null);
     setFailures(0);
     setPassed(false);
     setHintIndex(0);
+    setRunning(false);
     publishCode(exercise.id, exercise.starter);
+  }
+
+  const visible = rows ? visibleRows(rows) : undefined;
+  const totalRows = rows?.data.length ?? 0;
+
+  function renderCell(value: unknown): string {
+    return value === null ? 'NULL' : String(value);
+  }
+
+  function renderOutput() {
+    if (!sql || !visible) return <pre aria-live="polite" className="min-h-16 overflow-auto whitespace-pre-wrap rounded bg-slate-900 p-3 text-slate-100">{output}</pre>;
+    return <div aria-live="polite" className="max-h-80 overflow-auto rounded bg-slate-900 p-3 text-slate-100">
+      <table className="min-w-full text-left text-sm">
+        <caption className="sr-only">Hasil query SQL</caption>
+        <thead><tr>{visible.rows.columns.map((column) => <th key={column} scope="col" className="border-b border-slate-600 px-2 py-1">{column}</th>)}</tr></thead>
+        <tbody>{visible.rows.data.map((row, rowIndex) => <tr key={rowIndex}>{row.map((value, columnIndex) => <td key={columnIndex} className="border-b border-slate-700 px-2 py-1">{renderCell(value)}</td>)}</tr>)}</tbody>
+      </table>
+      {visible.truncated && <p className="mt-2 text-sm">Menampilkan {visible.rows.data.length} dari {totalRows} baris.</p>}
+    </div>;
   }
 
   const canShowSolution = failures >= failuresBeforeSolution;
@@ -153,10 +198,11 @@ export default function Exercise({ exercise, course, chapter, runner }: Props) {
     <section className="space-y-3 rounded border border-slate-200 p-4" aria-labelledby={`${exercise.id}-title`}>
       <h2 id={`${exercise.id}-title`} className="text-xl font-semibold">Latihan {exercise.id} {passed && <span aria-label="Selesai">✓</span>}</h2>
       <p>{exercise.instruction}</p>
-      <CodeEditor value={code} onChange={setCode} ariaLabel={`Editor ${exercise.id}`} />
+      <CodeEditor value={code} onChange={setCode} ariaLabel={`Editor ${exercise.id}`} language={sql ? 'sql' : 'python'} />
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={runCode} disabled={running} className="rounded border border-blue-700 px-4 py-2 font-semibold text-blue-700 disabled:opacity-50">Run</button>
         <button type="button" onClick={checkAnswer} disabled={running} className="rounded bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50">Cek Jawaban</button>
+        {running && <button type="button" onClick={stop} className="rounded border border-red-700 px-4 py-2 text-red-700">Stop</button>}
         <button type="button" onClick={reset} disabled={running} className="rounded border border-slate-400 px-4 py-2 disabled:opacity-50">Reset</button>
         {hasNextHint && <button type="button" onClick={() => setHintIndex((index) => index + 1)} disabled={running} className="rounded border border-slate-400 px-4 py-2">Petunjuk</button>}
         {canShowSolution && <button type="button" onClick={() => setCode(exercise.solution)} disabled={running} className="rounded border border-slate-400 px-4 py-2">Lihat Solusi</button>}
@@ -167,7 +213,7 @@ export default function Exercise({ exercise, course, chapter, runner }: Props) {
         <p className="font-semibold">{feedback.message}</p>
         {!feedback.passed && <dl className="mt-2 grid gap-1 text-sm"><dt className="font-semibold">Diharapkan</dt><dd><pre className="whitespace-pre-wrap">{format(feedback.expected)}</pre></dd><dt className="font-semibold">Aktual</dt><dd><pre className="whitespace-pre-wrap">{format(feedback.actual)}</pre></dd></dl>}
       </div>}
-      <pre aria-live="polite" className="min-h-16 overflow-auto whitespace-pre-wrap rounded bg-slate-900 p-3 text-slate-100">{output}</pre>
+      {renderOutput()}
       {failures > 0 && <p className="text-sm text-slate-600">Percobaan gagal: {failures}. Solusi tersedia setelah 3 kali gagal.</p>}
     </section>
   );

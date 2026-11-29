@@ -1,0 +1,101 @@
+---
+course: sql
+chapter: 1
+slug: select-dasar
+title: SELECT dasar
+exercises:
+  - id: sql-01-01
+    instruction: "Tampilkan kolom `nama` dan `kota` dari semua pelanggan."
+    starter: "SELECT\n  -- pilih kolom dan tabel di sini\n"
+    setupSql: |
+      CREATE TABLE pelanggan (
+        id INTEGER PRIMARY KEY,
+        nama TEXT NOT NULL,
+        kota TEXT NOT NULL,
+        total_belanja INTEGER NOT NULL
+      );
+      INSERT INTO pelanggan (id, nama, kota, total_belanja) VALUES
+        (1, 'Alya', 'Bandung', 125000),
+        (2, 'Bima', 'Jakarta', 90000),
+        (3, 'Citra', 'Bandung', 180000);
+    check:
+      type: query
+      expectedColumns: [nama, kota]
+      expectedRows:
+        - [Alya, Bandung]
+        - [Bima, Jakarta]
+        - [Citra, Bandung]
+    hints:
+      - Gunakan `SELECT nama, kota`.
+      - Ambil data dari tabel `pelanggan`.
+    solution: |
+      SELECT nama, kota
+      FROM pelanggan;
+  - id: sql-01-02
+    instruction: "Cari pelanggan dengan total belanja minimal 100000."
+    starter: "SELECT\n  -- tambahkan kondisi WHERE\n"
+    setupSql: |
+      CREATE TABLE pelanggan (
+        id INTEGER PRIMARY KEY,
+        nama TEXT NOT NULL,
+        kota TEXT NOT NULL,
+        total_belanja INTEGER NOT NULL
+      );
+      INSERT INTO pelanggan (id, nama, kota, total_belanja) VALUES
+        (1, 'Alya', 'Bandung', 125000),
+        (2, 'Bima', 'Jakarta', 90000),
+        (3, 'Citra', 'Bandung', 180000);
+    check:
+      type: query
+      expectedColumns: [nama, total_belanja]
+      expectedRows:
+        - [Alya, 125000]
+        - [Citra, 180000]
+    hints:
+      - Pilih kolom `nama` dan `total_belanja`.
+      - Gunakan `WHERE total_belanja >= 100000`.
+    solution: |
+      SELECT nama, total_belanja
+      FROM pelanggan
+      WHERE total_belanja >= 100000;
+  - id: sql-01-03
+    instruction: "Urutkan pelanggan dari total belanja terbesar ke terkecil."
+    starter: "SELECT\n  -- pilih kolom dan urutan\n"
+    setupSql: |
+      CREATE TABLE pelanggan (
+        id INTEGER PRIMARY KEY,
+        nama TEXT NOT NULL,
+        kota TEXT NOT NULL,
+        total_belanja INTEGER NOT NULL
+      );
+      INSERT INTO pelanggan (id, nama, kota, total_belanja) VALUES
+        (1, 'Alya', 'Bandung', 125000),
+        (2, 'Bima', 'Jakarta', 90000),
+        (3, 'Citra', 'Bandung', 180000);
+    check:
+      type: query
+      ordered: true
+      expectedColumns: [nama, total_belanja]
+      expectedRows:
+        - [Citra, 180000]
+        - [Alya, 125000]
+        - [Bima, 90000]
+    hints:
+      - Gunakan `ORDER BY total_belanja DESC`.
+      - Kolom hasil tetap `nama` dan `total_belanja`.
+    solution: |
+      SELECT nama, total_belanja
+      FROM pelanggan
+      ORDER BY total_belanja DESC;
+---
+
+# SELECT dasar
+
+SQL membantu kita mengambil dan menyaring data dalam tabel. Perintah `SELECT` memilih kolom, sedangkan `FROM` menentukan tabel sumber.
+
+```sql
+SELECT nama, kota
+FROM pelanggan;
+```
+
+Tambahkan `WHERE` untuk menyaring baris dan `ORDER BY` untuk mengatur urutan hasil. Coba latihan secara berurutan.

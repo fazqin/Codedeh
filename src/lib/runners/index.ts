@@ -12,11 +12,13 @@ export class PythonRunner implements Runner {
   async run(req: RunRequest): Promise<RunResult> {
     if (this.resolve) this.stop();
     this.worker ??= new Worker(new URL('./python.worker.ts', import.meta.url), { type: 'module' });
-
     return new Promise((resolve) => {
       this.resolve = resolve;
       this.worker!.onmessage = (event: MessageEvent<RunResult>) => this.finish(event.data);
-      this.worker!.onerror = (event) => this.finish({ ok: false, error: event.message });
+      this.worker!.onerror = (event) => {
+        this.worker = undefined;
+        this.finish({ ok: false, error: event.message || 'Worker Python gagal.' });
+      };
       this.timer = setTimeout(() => {
         this.worker?.terminate();
         this.worker = undefined;
@@ -40,3 +42,6 @@ export class PythonRunner implements Runner {
     resolve?.(result);
   }
 }
+
+export { SqlRunner } from './sql-runner';
+export type { RunRequest, RunResult, Runner } from './types';

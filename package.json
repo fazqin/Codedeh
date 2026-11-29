@@ -30,6 +30,8 @@
   },
   "dependencies": {
     "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/lang-sql": "^6.9.0",
+    "@electric-sql/pglite": "^0.3.14",
     "@supabase/supabase-js": "^2.57.4",
     "codemirror": "^6.0.2",
     "pyodide": "^314.0.8"

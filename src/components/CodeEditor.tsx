@@ -2,14 +2,16 @@ import { useEffect, useRef } from 'react';
 import { EditorState } from '@codemirror/state';
 import { EditorView, basicSetup } from 'codemirror';
 import { python } from '@codemirror/lang-python';
+import { PostgreSQL, sql } from '@codemirror/lang-sql';
 
 interface Props {
   value: string;
   onChange: (value: string) => void;
   ariaLabel?: string;
+  language?: 'python' | 'sql';
 }
 
-export default function CodeEditor({ value, onChange, ariaLabel = 'Editor kode Python' }: Props) {
+export default function CodeEditor({ value, onChange, ariaLabel = 'Editor kode Python', language = 'python' }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -22,7 +24,7 @@ export default function CodeEditor({ value, onChange, ariaLabel = 'Editor kode P
         doc: value,
         extensions: [
           basicSetup,
-          python(),
+          language === 'sql' ? sql({ dialect: PostgreSQL }) : python(),
           EditorView.lineWrapping,
           EditorView.updateListener.of((update) => {
             if (update.docChanged) onChangeRef.current(update.state.doc.toString());
@@ -41,7 +43,7 @@ export default function CodeEditor({ value, onChange, ariaLabel = 'Editor kode P
       view.current?.destroy();
       view.current = null;
     };
-  }, []);
+  }, [ariaLabel, language]);
 
   useEffect(() => {
     const editor = view.current;
