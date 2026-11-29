@@ -4,9 +4,35 @@ import type { ExerciseDefinition } from '../lib/content-types';
 import { validate, type ValidationResult } from '../lib/validator';
 import { PythonRunner } from '../lib/runners';
 import type { Runner } from '../lib/runners/types';
+import { loadChapterProgress } from '../lib/progress';
+
+function progressErrorMessage(value: unknown): string {
+  return value instanceof Error ? value.message : String(value);
+}
+
+const chapterProgressEventsReady = 'codingdeh:chapter-progress-ready';
+
+function publishCode(exerciseId: string, code: string): void {
+  window.dispatchEvent(new CustomEvent('codingdeh:code-change', { detail: { exerciseId, code } }));
+}
+
+function publishComplete(exerciseId: string): void {
+  window.dispatchEvent(new CustomEvent('codingdeh:exercise-complete', { detail: { exerciseId } }));
+}
+
+function requestProgressReplay(exerciseId: string, code: string, passed: boolean): void {
+  const publish = () => {
+    publishCode(exerciseId, code);
+    if (passed) publishComplete(exerciseId);
+  };
+  if ((window as Window & { __codingdehChapterProgressReady?: boolean }).__codingdehChapterProgressReady) publish();
+  else window.addEventListener(chapterProgressEventsReady, publish, { once: true });
+}
 
 interface Props {
   exercise: ExerciseDefinition;
+  course: string;
+  chapter: string;
   runner?: Runner;
 }
 
@@ -21,8 +47,7 @@ function format(value: unknown): string {
   }
 }
 
-export default function Exercise({ exercise, runner }: Props) {
-  const storageKey = `codingdeh:exercise:${exercise.id}`;
+export default function Exercise({ exercise, course, chapter, runner }: Props) {
   const [code, setCode] = useState(exercise.starter);
   const [output, setOutput] = useState('');
   const [feedback, setFeedback] = useState<ValidationResult | null>(null);
@@ -30,29 +55,30 @@ export default function Exercise({ exercise, runner }: Props) {
   const [passed, setPassed] = useState(false);
   const [hintIndex, setHintIndex] = useState(0);
   const [running, setRunning] = useState(false);
+  const [progressError, setProgressError] = useState('');
   const runnerRef = useRef<Runner | null>(runner ?? null);
+  const hydratedRef = useRef(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const state = JSON.parse(saved) as { code?: string; failures?: number; passed?: boolean };
-        if (typeof state.code === 'string') setCode(state.code);
-        if (typeof state.failures === 'number') setFailures(state.failures);
-        if (typeof state.passed === 'boolean') setPassed(state.passed);
-      }
-    } catch {
-      // Progres lokal boleh hilang bila storage browser tidak tersedia.
-    }
-  }, [storageKey]);
+    if (!hydratedRef.current) return;
+    publishCode(exercise.id, code);
+  }, [code, exercise.id]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify({ code, failures, passed }));
-    } catch {
-      // Editor tetap dapat dipakai tanpa localStorage.
-    }
-  }, [code, failures, passed, storageKey]);
+    loadChapterProgress(course, chapter, [exercise.id]).then(({ savedCode, completedExercises }) => {
+      setProgressError('');
+      const restoredCode = typeof savedCode[exercise.id] === 'string' ? savedCode[exercise.id] : code;
+      const restoredPassed = completedExercises.includes(exercise.id);
+      if (restoredCode !== code) setCode(restoredCode);
+      if (restoredPassed) setPassed(true);
+      hydratedRef.current = true;
+      requestProgressReplay(exercise.id, restoredCode, restoredPassed);
+    }).catch((value) => {
+      setProgressError(progressErrorMessage(value));
+      hydratedRef.current = true;
+      requestProgressReplay(exercise.id, code, passed);
+    });
+  }, [chapter, course, exercise.id]);
 
   useEffect(() => () => runnerRef.current?.stop(), []);
 
@@ -92,8 +118,10 @@ export default function Exercise({ exercise, runner }: Props) {
       setOutput(result.stdout || result.error || '(tidak ada output)');
       const validation = validate(check, result);
       setFeedback(validation);
-      if (validation.passed) setPassed(true);
-      else setFailures((count) => count + 1);
+      if (validation.passed) {
+        setPassed(true);
+        publishComplete(exercise.id);
+      } else setFailures((count) => count + 1);
     } catch (error) {
       const validation: ValidationResult = {
         passed: false,
@@ -115,6 +143,7 @@ export default function Exercise({ exercise, runner }: Props) {
     setFailures(0);
     setPassed(false);
     setHintIndex(0);
+    publishCode(exercise.id, exercise.starter);
   }
 
   const canShowSolution = failures >= failuresBeforeSolution;
@@ -133,6 +162,7 @@ export default function Exercise({ exercise, runner }: Props) {
         {canShowSolution && <button type="button" onClick={() => setCode(exercise.solution)} disabled={running} className="rounded border border-slate-400 px-4 py-2">Lihat Solusi</button>}
       </div>
       {hintIndex > 0 && <ol className="list-decimal pl-5">{exercise.hints.slice(0, hintIndex).map((hint) => <li key={hint}>{hint}</li>)}</ol>}
+      {progressError && <p role="alert" className="rounded bg-red-100 p-3 text-red-800">Progres belum dimuat: {progressError}</p>}
       {feedback && <div role="status" className={feedback.passed ? 'rounded bg-green-100 p-3 text-green-900' : 'rounded bg-amber-100 p-3 text-amber-900'}>
         <p className="font-semibold">{feedback.message}</p>
         {!feedback.passed && <dl className="mt-2 grid gap-1 text-sm"><dt className="font-semibold">Diharapkan</dt><dd><pre className="whitespace-pre-wrap">{format(feedback.expected)}</pre></dd><dt className="font-semibold">Aktual</dt><dd><pre className="whitespace-pre-wrap">{format(feedback.actual)}</pre></dd></dl>}

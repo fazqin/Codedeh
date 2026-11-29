@@ -75,8 +75,7 @@ codingdeh/
 │     ├─ 0001_progress.sql   # tabel progress, saved_code + RLS
 │     └─ 0002_allowlist.sql  # tabel allowed_emails + trigger pendaftaran
 ├─ scripts/
-│  ├─ verify-content.ts      # jalankan solusi tiap latihan lewat runner, harus lulus
-│  └─ allowlist.mjs          # (opsional) tambah/hapus email izin, memakai service role
+│  └─ verify-content.ts      # jalankan solusi tiap latihan lewat runner, harus lulus
 ├─ public/
 │  └─ datasets/              # CSV bersama (nilai_mahasiswa.csv, saham.csv, ...)
 ├─ src/
@@ -127,8 +126,8 @@ codingdeh/
 | `PUBLIC_SUPABASE_ANON_KEY` | Ya (aman karena dilindungi RLS) | Ya | Kunci anon Supabase | Frontend |
 | `PUBLIC_SITE_URL` | Ya | Ya | URL situs untuk redirect email (reset password) | Frontend |
 | `PUBLIC_APP_NAME` | Ya | Tidak | Nama aplikasi, default `Codingdeh!` | Frontend |
-| `SUPABASE_SERVICE_ROLE_KEY` | **Tidak** | Hanya untuk `scripts/allowlist.mjs` | Kunci admin, melewati RLS | Skrip lokal saja |
-| `SUPABASE_DB_URL` | **Tidak** | Hanya untuk migrasi via CLI | Connection string Postgres | Supabase CLI saja |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Tidak** | Tidak dipakai M4 | Disiapkan untuk kebutuhan admin masa depan, tidak dibaca aplikasi | Tidak ada pada M4 |
+| `SUPABASE_DB_URL` | **Tidak** | Tidak dipakai M4 | Connection string Postgres untuk kebutuhan migrasi masa depan | Tidak ada pada M4 |
 
 ### 5.3 `.env.example`
 
@@ -140,9 +139,9 @@ PUBLIC_SITE_URL=http://localhost:8080
 PUBLIC_APP_NAME=Codingdeh!
 
 # ===== Rahasia (JANGAN diberi awalan PUBLIC_, jangan masuk Docker image) =====
-# Hanya dipakai skrip lokal (scripts/allowlist.mjs). Boleh dikosongkan.
+# Tidak dipakai M4. Biarkan kosong.
 SUPABASE_SERVICE_ROLE_KEY=
-# Hanya dipakai untuk migrasi lewat Supabase CLI. Boleh dikosongkan.
+# Tidak dipakai M4. Biarkan kosong.
 SUPABASE_DB_URL=
 ```
 
@@ -267,8 +266,9 @@ before insert on auth.users
 for each row execute function check_signup_allowed();
 ```
 
-- Menambah pengguna: isi `allowed_emails` lewat dashboard Supabase (Table Editor/SQL) atau `scripts/allowlist.mjs add email@contoh.com` (memakai `SUPABASE_SERVICE_ROLE_KEY` dari `.env` lokal).
-- **Catatan:** kemampuan trigger pada tabel `auth.users` mengikuti kebijakan Supabase saat ini. Agent harus mengujinya di project Supabase nyata. Cadangan: Auth Hook "before user created" untuk logika yang sama.
+- Menambah pengguna: isi `allowed_emails` lewat Dashboard Supabase (Table Editor/SQL). M4 tidak memakai skrip service-role.
+- Trigger dibuat `BEFORE INSERT` agar penolakan terjadi sebelum row dibuat. Bila project Supabase menolak trigger pada `auth.users`, gunakan Auth Hook **Before User Created** dengan function `public.check_signup_allowed_hook(jsonb)` di `0002_allowlist.sql`.
+- Uji kedua jalur pada project nyata: signup email allowlist harus berhasil setelah verifikasi; signup email di luar allowlist harus ditolak dan tidak membuat akun.
 
 ## 9. Model Data dan Keamanan
 
@@ -321,7 +321,7 @@ Aturan keamanan:
 4. **Beranda:** hitung progress bar per kursus dari jumlah `progress` dibanding jumlah bab di koleksi konten.
 5. **Lanjutkan:** buka `last_position`, atau bab pertama yang belum selesai bila kosong.
 6. **Export/Import:** Export membaca ketiga tabel milik user menjadi satu JSON. Import melakukan `upsert` dengan validasi skema (tolak data di luar skema/ukuran).
-7. **Gagal koneksi:** tampilkan banner "progres belum tersimpan" dan antre ulang. Cadangan localStorage adalah P2.
+7. **Gagal koneksi:** tampilkan banner "progres belum tersimpan". M4 tidak memakai localStorage atau antrean offline; Supabase menjadi satu-satunya sumber progres.
 
 ## 11. Deployment
 
@@ -343,12 +343,27 @@ services:
 ### 11.3 Alternatif hosting gratis
 Cloudflare Pages/Vercel: isi variabel `PUBLIC_*` di dashboard hosting dan build dengan `npm run build`. Dalam mode ini `env.js` tidak dipakai dan `getConfig()` memakai nilai build.
 
-### 11.4 Setup Supabase (manual, sekali)
-1. Buat project Supabase, salin **Project URL** dan **anon key** ke `.env`.
-2. Jalankan `0001_progress.sql` dan `0002_allowlist.sql` di SQL Editor.
-3. Isi `allowed_emails` dengan email pemilik dan adik kelas.
-4. Di Auth → URL Configuration, set **Site URL** dan **Redirect URLs** sesuai `PUBLIC_SITE_URL`.
-5. Pastikan verifikasi email aktif.
+### 11.4 Setup dan uji Supabase (manual, sekali)
+1. Buat project Supabase, lalu salin **Project URL** dan **anon key** ke `.env`.
+2. Biarkan `SUPABASE_SERVICE_ROLE_KEY` dan `SUPABASE_DB_URL` kosong pada M4. Keduanya tidak dipakai aplikasi.
+3. Di **Authentication → Providers**, aktifkan Email dan pertahankan verifikasi email.
+4. Di SQL Editor, jalankan `supabase/migrations/0001_progress.sql`.
+5. Jalankan `supabase/migrations/0002_allowlist.sql`.
+6. Pastikan tabel `progress`, `saved_code`, `last_position`, dan `allowed_emails` ada serta RLS aktif.
+7. Isi `allowed_emails` lewat Table Editor dengan **email pemilik terlebih dahulu**, lalu dua email akun uji/adik kelas. Email harus huruf kecil.
+8. Di **Authentication → URL Configuration**, set **Site URL** dan **Redirect URLs** sesuai `PUBLIC_SITE_URL`.
+9. Daftarkan akun allowlist, buka email verifikasi, lalu masuk.
+10. Uji logout, login ulang, dan reset password.
+11. Daftarkan email di luar `allowed_emails`; signup harus ditolak dan tidak boleh membuat user baru.
+12. Jika trigger pada `auth.users` ditolak atau tidak mencegah signup, buka **Authentication → Hooks → Before User Created**, pilih function `public.check_signup_allowed_hook`, lalu ulangi uji pada langkah 9 dan 11.
+13. Dengan dua akun, pastikan akun A hanya dapat membaca/menulis baris milik A; akses akun A ke baris akun B dan insert dengan `user_id` akun B harus ditolak. Ulangi dari akun B.
+14. Di bab latihan, ubah kode lalu tunggu debounce sekitar 1,5 detik; muat ulang dan pastikan kode pulih.
+15. Luluskan latihan, buka beranda, dan pastikan status bab, progress bar, serta `Lanjutkan` benar.
+16. Uji batas kode 10 KB; kode lebih besar harus ditolak.
+17. Uji **Export JSON**, **Import JSON** valid, JSON rusak, field tambahan, schema salah, dan kode lebih dari 10 KB.
+18. Uji login ulang pada browser/perangkat lain; pastikan akun A tidak melihat progres akun B.
+
+Jangan menyatakan allowlist atau RLS lulus hanya dari file SQL; hasil uji harus berasal dari project Supabase nyata.
 
 ## 12. Strategi Pengujian
 

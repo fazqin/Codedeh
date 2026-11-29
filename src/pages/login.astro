@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import AuthForm from '../components/AuthForm';
+---
+
+<Base title="Masuk — Codingdeh!" authRequired={false}>
+  <main class="mx-auto max-w-md px-4 py-12">
+    <AuthForm client:load />
+  </main>
+</Base>

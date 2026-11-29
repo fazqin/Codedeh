@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Exercise from '../../components/Exercise';
+import ChapterProgress from '../../components/ChapterProgress';
 
 export async function getStaticPaths() {
   const chapters = await getCollection('courses');
@@ -23,8 +24,9 @@ const { Content } = await render(chapter);
     <article class="prose max-w-none">
       <Content />
     </article>
+    <ChapterProgress course={chapter.data.course} chapter={chapter.data.slug} exercises={chapter.data.exercises} client:load />
     <div class="space-y-6">
-      {chapter.data.exercises.map((exercise) => <Exercise exercise={exercise} client:load />)}
+      {chapter.data.exercises.map((exercise) => <Exercise exercise={exercise} course={chapter.data.course} chapter={chapter.data.slug} client:load />)}
     </div>
   </main>
 </Base>
