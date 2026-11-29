@@ -1,0 +1,49 @@
+---
+course: python
+chapter: 3
+slug: tipe-data-string
+title: Tipe data dan string
+exercises:
+  - id: py-03-01
+    instruction: Simpan harga penutupan 105.0 sebagai `float` di variabel `harga`.
+    starter: harga = 0
+    check:
+      type: variable
+      name: harga
+      expected: 105.0
+    hints:
+      - Tulis angka dengan titik desimal.
+    solution: harga = 105.0
+  - id: py-03-02
+    instruction: Cetak `DATA ditutup pada 105.0` dari variabel ticker dan harga.
+    starter: |
+      ticker = "DATA"
+      harga = 105.0
+    check:
+      type: stdout
+      expected: "DATA ditutup pada 105.0"
+    hints:
+      - Susun string memakai f-string.
+    solution: |
+      ticker = "DATA"
+      harga = 105.0
+      print(f"{ticker} ditutup pada {harga}")
+  - id: py-03-03
+    instruction: Buat `is_lulus` bernilai boolean True.
+    starter: is_lulus = False
+    check:
+      type: custom
+      code: isinstance(is_lulus, bool) and is_lulus is True
+    hints:
+      - Boolean ditulis `True` atau `False`.
+    solution: is_lulus = True
+---
+
+# Tipe data dan string
+
+Python memiliki tipe seperti `int`, `float`, `str`, dan `bool`. `f-string` menyisipkan nilai variabel ke dalam teks tanpa penggabungan manual.
+
+```python
+harga = 105.0
+print(f"Harga: {harga}")
+```

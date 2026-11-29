@@ -1,0 +1,62 @@
+---
+course: python
+chapter: 11
+slug: penanganan-error
+title: Penanganan error (try/except)
+exercises:
+  - id: py-11-01
+    instruction: Tangani teks `abc` agar program mencetak `input tidak valid`.
+    starter: |
+      teks = "abc"
+      # gunakan try/except
+    check:
+      type: stdout
+      expected: "input tidak valid"
+    hints:
+      - Tangkap `ValueError` dari `int()`.
+    solution: |
+      teks = "abc"
+      try:
+          int(teks)
+      except ValueError:
+          print("input tidak valid")
+  - id: py-11-02
+    instruction: Tangani pembagian dengan nol dan simpan pesan error di `pesan`.
+    starter: |
+      pesan = ""
+      # coba 10 / 0
+    check:
+      type: variable
+      name: pesan
+      expected: "tidak bisa dibagi nol"
+    hints:
+      - Tangkap `ZeroDivisionError`.
+    solution: |
+      pesan = ""
+      try:
+          10 / 0
+      except ZeroDivisionError:
+          pesan = "tidak bisa dibagi nol"
+  - id: py-11-03
+    instruction: Buat `aman` True setelah konversi teks `88` ke integer berhasil.
+    starter: |
+      aman = False
+      teks = "88"
+    check:
+      type: custom
+      code: aman is True
+    hints:
+      - Letakkan konversi di dalam `try`.
+    solution: |
+      aman = False
+      teks = "88"
+      try:
+          int(teks)
+          aman = True
+      except ValueError:
+          pass
+---
+
+# Penanganan error
+
+`try/except` menangani error yang diperkirakan, misalnya input yang bukan angka. Tangani exception yang spesifik agar error pemrograman lain tidak tertutup.

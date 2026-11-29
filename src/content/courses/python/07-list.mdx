@@ -1,0 +1,52 @@
+---
+course: python
+chapter: 7
+slug: list
+title: List
+exercises:
+  - id: py-07-01
+    instruction: Simpan nilai [88, 72, 64] di `nilai` dan ambil nilai pertama ke `pertama`.
+    starter: |
+      nilai = []
+      pertama = 0
+    check:
+      type: variable
+      name: pertama
+      expected: 88
+    hints:
+      - Indeks pertama adalah 0.
+    solution: |
+      nilai = [88, 72, 64]
+      pertama = nilai[0]
+  - id: py-07-02
+    instruction: Cetak jumlah data harga dalam list `[105.0, 103.5, 108.25]`.
+    starter: harga = [105.0, 103.5, 108.25]
+    check:
+      type: stdout
+      expected: "3"
+    hints:
+      - Gunakan `len()`.
+    solution: |
+      harga = [105.0, 103.5, 108.25]
+      print(len(harga))
+  - id: py-07-03
+    instruction: Tambahkan 91 ke list `nilai`.
+    starter: nilai = [88, 72, 64]
+    check:
+      type: custom
+      code: nilai == [88, 72, 64, 91]
+    hints:
+      - Gunakan method `append()`.
+    solution: |
+      nilai = [88, 72, 64]
+      nilai.append(91)
+---
+
+# List
+
+`list` menyimpan banyak nilai secara berurutan. Akses elemen memakai indeks mulai dari 0, dan `append()` menambahkan elemen di akhir.
+
+```python
+nilai = [88, 72, 64]
+nilai.append(91)
+```

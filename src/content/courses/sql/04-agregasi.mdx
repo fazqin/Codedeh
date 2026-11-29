@@ -1,0 +1,78 @@
+---
+course: sql
+chapter: 4
+slug: agregasi
+title: Agregasi
+exercises:
+  - id: sql-04-01
+    instruction: Hitung jumlah mahasiswa dan rata-rata nilai per jurusan.
+    starter: SELECT jurusan, COUNT(*) AS jumlah, AVG(nilai) AS rata_rata FROM mahasiswa GROUP BY
+    setupSql: |
+      CREATE TABLE mahasiswa (nama TEXT, jurusan TEXT, nilai INTEGER);
+      INSERT INTO mahasiswa VALUES ('Alya', 'Informatika', 88), ('Citra', 'Informatika', 64), ('Bima', 'Statistika', 72), ('Eka', 'Statistika', 57);
+    check:
+      type: query
+      expectedColumns: [jurusan, jumlah, rata_rata]
+      expectedRows:
+        - [Informatika, 2, 76]
+        - [Statistika, 2, 64.5]
+    hints:
+      - Kelompokkan dengan `GROUP BY jurusan`.
+    solution: |
+      SELECT jurusan, COUNT(*) AS jumlah, AVG(nilai) AS rata_rata
+      FROM mahasiswa
+      GROUP BY jurusan;
+  - id: sql-04-02
+    instruction: Hitung omzet semua penjualan.
+    starter: SELECT SUM(jumlah * harga_satuan) AS omzet FROM penjualan
+    setupSql: |
+      CREATE TABLE penjualan (jumlah INTEGER, harga_satuan INTEGER);
+      INSERT INTO penjualan VALUES (3, 25000), (2, 85000), (10, 5000), (1, 175000), (4, 25000);
+    check:
+      type: query
+      expectedColumns: [omzet]
+      expectedRows:
+        - [510000]
+    hints:
+      - `SUM` dapat menerima ekspresi perkalian.
+    solution: |
+      SELECT SUM(jumlah * harga_satuan) AS omzet
+      FROM penjualan;
+  - id: sql-04-03
+    instruction: Tampilkan kota dengan setidaknya dua transaksi.
+    starter: SELECT kota, COUNT(*) AS jumlah FROM penjualan GROUP BY kota HAVING
+    setupSql: |
+      CREATE TABLE penjualan (kota TEXT, produk TEXT);
+      INSERT INTO penjualan VALUES ('Bandung', 'Notebook'), ('Bandung', 'Pulpen'), ('Jakarta', 'Mouse'), ('Jakarta', 'Notebook'), ('Surabaya', 'Keyboard');
+    check:
+      type: query
+      expectedColumns: [kota, jumlah]
+      expectedRows:
+        - [Bandung, 2]
+        - [Jakarta, 2]
+    hints:
+      - Saring hasil grup dengan `HAVING COUNT(*) >= 2`.
+    solution: |
+      SELECT kota, COUNT(*) AS jumlah
+      FROM penjualan
+      GROUP BY kota
+      HAVING COUNT(*) >= 2;
+  - id: sql-04-04
+    instruction: Hitung jumlah hari pengamatan saham.
+    starter: SELECT COUNT(*) AS hari FROM saham
+    setupSql: |
+      CREATE TABLE saham (tanggal DATE, harga_tutup NUMERIC);
+      INSERT INTO saham VALUES ('2025-01-02', 105.00), ('2025-01-03', 103.50), ('2025-01-06', 108.25);
+    check:
+      type: query
+      expectedColumns: [hari]
+      expectedRows:
+        - [3]
+    hints:
+      - Gunakan `COUNT(*)`.
+    solution: SELECT COUNT(*) AS hari FROM saham;
+---
+
+# Agregasi
+
+Fungsi agregasi meringkas banyak baris. `GROUP BY` membuat ringkasan per kelompok, sedangkan `HAVING` menyaring kelompok setelah agregasi.

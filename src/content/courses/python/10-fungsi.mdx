@@ -1,0 +1,60 @@
+---
+course: python
+chapter: 10
+slug: fungsi
+title: Fungsi
+exercises:
+  - id: py-10-01
+    instruction: Buat fungsi `total_harga(jumlah, harga)` yang mengembalikan hasil perkalian.
+    starter: |
+      def total_harga(jumlah, harga):
+          pass
+      total = total_harga(3, 25000)
+    check:
+      type: variable
+      name: total
+      expected: 75000
+    hints:
+      - Gunakan `return jumlah * harga`.
+    solution: |
+      def total_harga(jumlah, harga):
+          return jumlah * harga
+      total = total_harga(3, 25000)
+  - id: py-10-02
+    instruction: Panggil fungsi `sapaan` agar mencetak `Halo, Alya`.
+    starter: |
+      def sapaan(nama):
+          # cetak sapaan
+          pass
+      sapaan("Alya")
+    check:
+      type: stdout
+      expected: "Halo, Alya"
+    hints:
+      - Gunakan f-string dan `print()`.
+    solution: |
+      def sapaan(nama):
+          print(f"Halo, {nama}")
+      sapaan("Alya")
+  - id: py-10-03
+    instruction: Buat fungsi `kategori_nilai(nilai)` yang mengembalikan `tinggi` untuk nilai 85 atau lebih.
+    starter: |
+      def kategori_nilai(nilai):
+          pass
+      kategori = kategori_nilai(91)
+    check:
+      type: custom
+      code: kategori == "tinggi"
+    hints:
+      - Kembalikan string dengan `return`.
+    solution: |
+      def kategori_nilai(nilai):
+          if nilai >= 85:
+              return "tinggi"
+          return "lainnya"
+      kategori = kategori_nilai(91)
+---
+
+# Fungsi
+
+Fungsi membungkus pekerjaan yang dapat dipakai ulang. Parameter menerima input, sedangkan `return` mengirim hasil ke pemanggil.

@@ -1,0 +1,71 @@
+---
+course: python
+chapter: 8
+slug: loop
+title: Loop (for, while)
+exercises:
+  - id: py-08-01
+    instruction: Cetak total tiga transaksi dengan nilai [75000, 170000, 50000].
+    starter: |
+      transaksi = [75000, 170000, 50000]
+      total = 0
+      # gunakan loop
+    check:
+      type: stdout
+      expected: "295000"
+    hints:
+      - Tambahkan setiap nilai ke `total`.
+    solution: |
+      transaksi = [75000, 170000, 50000]
+      total = 0
+      for nilai in transaksi:
+          total += nilai
+      print(total)
+  - id: py-08-02
+    instruction: Hitung banyak nilai lulus dari `[88, 72, 64, 91]` ke `jumlah_lulus`.
+    starter: |
+      nilai = [88, 72, 64, 91]
+      jumlah_lulus = 0
+    check:
+      type: variable
+      name: jumlah_lulus
+      expected: 3
+    hints:
+      - Tambahkan satu setiap nilai >= 70.
+    solution: |
+      nilai = [88, 72, 64, 91]
+      jumlah_lulus = 0
+      for angka in nilai:
+          if angka >= 70:
+              jumlah_lulus += 1
+  - id: py-08-03
+    instruction: Gunakan `while` untuk menyimpan jumlah iterasi sampai `hitung` bernilai 3.
+    starter: |
+      hitung = 0
+      # tulis while
+    check:
+      type: custom
+      code: hitung == 3
+    hints:
+      - Naikkan `hitung` di dalam loop.
+    solution: |
+      hitung = 0
+      while hitung < 3:
+          hitung += 1
+  - id: py-08-04
+    instruction: Cetak harga dalam list `[105.0, 103.5]`, satu per baris.
+    starter: harga = [105.0, 103.5]
+    check:
+      type: stdout
+      expected: "105.0\n103.5"
+    hints:
+      - Gunakan `for` dan `print()`.
+    solution: |
+      harga = [105.0, 103.5]
+      for angka in harga:
+          print(angka)
+---
+
+# Loop
+
+`for` mengulang setiap elemen iterable. `while` mengulang selama kondisi bernilai benar; ubah kondisi di dalam loop agar loop berhenti.

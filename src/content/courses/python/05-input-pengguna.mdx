@@ -1,0 +1,53 @@
+---
+course: python
+chapter: 5
+slug: input-pengguna
+title: Input pengguna
+exercises:
+  - id: py-05-01
+    instruction: Baca nama dari stdin lalu cetak `Halo, ` diikuti nama.
+    stdin: Rani
+    starter: nama = input()
+    check:
+      type: stdout
+      expected: "Halo, Rani"
+    hints:
+      - Gunakan f-string setelah `input()`.
+    solution: |
+      nama = input()
+      print(f"Halo, {nama}")
+  - id: py-05-02
+    instruction: Baca jumlah dari stdin, ubah ke integer, dan simpan di `jumlah`.
+    stdin: "4"
+    starter: jumlah = input()
+    check:
+      type: variable
+      name: jumlah
+      expected: 4
+    hints:
+      - Bungkus `input()` dengan `int()`.
+    solution: jumlah = int(input())
+  - id: py-05-03
+    instruction: Baca nilai dari stdin dan buat `lulus` True bila nilai minimal 70.
+    stdin: "75"
+    starter: |
+      nilai = int(input())
+      lulus = False
+    check:
+      type: custom
+      code: lulus is True
+    hints:
+      - Bandingkan nilai dengan 70.
+    solution: |
+      nilai = int(input())
+      lulus = nilai >= 70
+---
+
+# Input pengguna
+
+`input()` membaca teks. Untuk angka, konversi hasilnya dengan `int()` atau `float()` sebelum melakukan operasi.
+
+```python
+nilai = int(input())
+print(nilai + 5)
+```

@@ -1,0 +1,69 @@
+---
+course: sql
+chapter: 2
+slug: where-operator
+title: WHERE dan operator
+exercises:
+  - id: sql-02-01
+    instruction: Tampilkan nama dan nilai mahasiswa dengan nilai minimal 70.
+    starter: |
+      SELECT
+        -- pilih kolom dan kondisi
+    setupSql: |
+      CREATE TABLE mahasiswa (nama TEXT, jurusan TEXT, nilai_akhir INTEGER);
+      INSERT INTO mahasiswa VALUES ('Alya', 'Informatika', 88), ('Bima', 'Statistika', 72), ('Citra', 'Informatika', 64), ('Deni', 'Sains Data', 91);
+    check:
+      type: query
+      expectedColumns: [nama, nilai_akhir]
+      expectedRows:
+        - [Alya, 88]
+        - [Bima, 72]
+        - [Deni, 91]
+    hints:
+      - Gunakan `WHERE nilai_akhir >= 70`.
+    solution: |
+      SELECT nama, nilai_akhir
+      FROM mahasiswa
+      WHERE nilai_akhir >= 70;
+  - id: sql-02-02
+    instruction: Tampilkan ticker dengan volume lebih dari 1000 dan harga tutup di atas 104.
+    starter: SELECT ticker, volume FROM saham WHERE
+    setupSql: |
+      CREATE TABLE saham (ticker TEXT, harga_tutup NUMERIC, volume INTEGER);
+      INSERT INTO saham VALUES ('DATA', 105.00, 1200), ('DATA', 103.50, 980), ('DATA', 108.25, 1500);
+    check:
+      type: query
+      expectedColumns: [ticker, volume]
+      expectedRows:
+        - [DATA, 1200]
+        - [DATA, 1500]
+    hints:
+      - Gabungkan dua kondisi dengan `AND`.
+    solution: |
+      SELECT ticker, volume
+      FROM saham
+      WHERE volume > 1000 AND harga_tutup > 104;
+  - id: sql-02-03
+    instruction: Tampilkan pelanggan dari Bandung atau Jakarta.
+    starter: SELECT nama, kota FROM pelanggan WHERE
+    setupSql: |
+      CREATE TABLE pelanggan (nama TEXT, kota TEXT);
+      INSERT INTO pelanggan VALUES ('Alya', 'Bandung'), ('Bima', 'Jakarta'), ('Citra', 'Bandung'), ('Deni', 'Surabaya');
+    check:
+      type: query
+      expectedColumns: [nama, kota]
+      expectedRows:
+        - [Alya, Bandung]
+        - [Bima, Jakarta]
+        - [Citra, Bandung]
+    hints:
+      - `IN ('Bandung', 'Jakarta')` lebih ringkas.
+    solution: |
+      SELECT nama, kota
+      FROM pelanggan
+      WHERE kota IN ('Bandung', 'Jakarta');
+---
+
+# WHERE dan operator
+
+`WHERE` menyaring baris sebelum hasil dikembalikan. Gabungkan kondisi dengan `AND`, `OR`, atau `IN` sesuai aturan analisis.

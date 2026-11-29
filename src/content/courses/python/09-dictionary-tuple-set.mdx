@@ -1,0 +1,43 @@
+---
+course: python
+chapter: 9
+slug: dictionary-tuple-set
+title: Dictionary, tuple, set
+exercises:
+  - id: py-09-01
+    instruction: Buat `profil` dengan kunci `nama` bernilai `Alya` dan `jurusan` bernilai `Informatika`.
+    starter: profil = {}
+    check:
+      type: variable
+      name: profil
+      expected:
+        nama: Alya
+        jurusan: Informatika
+    hints:
+      - Dictionary memakai pasangan kunci dan nilai.
+    solution: profil = {"nama": "Alya", "jurusan": "Informatika"}
+  - id: py-09-02
+    instruction: Cetak kota unik dari `['Bandung', 'Jakarta', 'Bandung']` dalam urutan alfabet.
+    starter: kota = ["Bandung", "Jakarta", "Bandung"]
+    check:
+      type: stdout
+      expected: "Bandung, Jakarta"
+    hints:
+      - Gunakan `set`, `sorted`, dan `join`.
+    solution: |
+      kota = ["Bandung", "Jakarta", "Bandung"]
+      print(", ".join(sorted(set(kota))))
+  - id: py-09-03
+    instruction: Buat `koordinat` sebagai tuple `(6.9, 107.6)`.
+    starter: koordinat = ()
+    check:
+      type: custom
+      code: isinstance(koordinat, tuple) and koordinat == (6.9, 107.6)
+    hints:
+      - Tuple memakai tanda kurung.
+    solution: koordinat = (6.9, 107.6)
+---
+
+# Dictionary, tuple, set
+
+`dictionary` cocok untuk pasangan kunci-nilai, `tuple` untuk kumpulan tetap, dan `set` untuk nilai unik.

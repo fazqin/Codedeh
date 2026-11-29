@@ -1,0 +1,63 @@
+---
+course: sql
+chapter: 5
+slug: perubahan-data
+title: INSERT, UPDATE, DELETE
+exercises:
+  - id: sql-05-01
+    instruction: Tambahkan pelanggan Citra dari Bandung, lalu tampilkan semua pelanggan.
+    starter: |
+      INSERT INTO pelanggan (id, nama, kota) VALUES
+        -- tambahkan baris
+    setupSql: |
+      CREATE TABLE pelanggan (id INTEGER PRIMARY KEY, nama TEXT, kota TEXT);
+      INSERT INTO pelanggan VALUES (1, 'Alya', 'Bandung');
+    check:
+      type: query
+      expectedColumns: [id, nama, kota]
+      expectedRows:
+        - [1, Alya, Bandung]
+        - [2, Citra, Bandung]
+    hints:
+      - Setelah `INSERT`, jalankan `SELECT`.
+    solution: |
+      INSERT INTO pelanggan (id, nama, kota) VALUES (2, 'Citra', 'Bandung');
+      SELECT id, nama, kota FROM pelanggan;
+  - id: sql-05-02
+    instruction: Ubah status Citra menjadi `lulus`.
+    starter: UPDATE mahasiswa SET status = '' WHERE
+    setupSql: |
+      CREATE TABLE mahasiswa (nama TEXT, status TEXT);
+      INSERT INTO mahasiswa VALUES ('Alya', 'lulus'), ('Citra', 'remedial');
+    check:
+      type: query
+      expectedColumns: [nama, status]
+      expectedRows:
+        - [Citra, lulus]
+    hints:
+      - Pastikan `WHERE nama = 'Citra'` ada.
+    solution: |
+      UPDATE mahasiswa SET status = 'lulus' WHERE nama = 'Citra';
+      SELECT nama, status FROM mahasiswa WHERE nama = 'Citra';
+  - id: sql-05-03
+    instruction: Hapus transaksi dengan id 3, lalu tampilkan id yang tersisa.
+    starter: DELETE FROM penjualan WHERE
+    setupSql: |
+      CREATE TABLE penjualan (id INTEGER PRIMARY KEY, produk TEXT);
+      INSERT INTO penjualan VALUES (1, 'Notebook'), (2, 'Mouse'), (3, 'Pulpen');
+    check:
+      type: query
+      expectedColumns: [id]
+      expectedRows:
+        - [1]
+        - [2]
+    hints:
+      - Hapus hanya id 3, lalu pilih id.
+    solution: |
+      DELETE FROM penjualan WHERE id = 3;
+      SELECT id FROM penjualan;
+---
+
+# INSERT, UPDATE, DELETE
+
+Perintah perubahan data harus memiliki kondisi yang tepat. Biasakan memeriksa baris target dengan `SELECT` sebelum `UPDATE` atau `DELETE`.

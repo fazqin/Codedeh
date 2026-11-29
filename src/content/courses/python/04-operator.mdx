@@ -1,0 +1,60 @@
+---
+course: python
+chapter: 4
+slug: operator
+title: Operator
+exercises:
+  - id: py-04-01
+    instruction: Hitung total 3 notebook dengan harga satuan 25000 ke variabel `total`.
+    starter: |
+      jumlah = 3
+      harga = 25000
+      total = 0
+    check:
+      type: variable
+      name: total
+      expected: 75000
+    hints:
+      - Kalikan jumlah dengan harga.
+    solution: |
+      jumlah = 3
+      harga = 25000
+      total = jumlah * harga
+  - id: py-04-02
+    instruction: Cetak `naik` karena harga buka 102.5 lebih kecil dari harga tutup 105.0.
+    starter: |
+      buka = 102.5
+      tutup = 105.0
+      # cetak hasil perbandingan
+    check:
+      type: stdout
+      expected: naik
+    hints:
+      - Bandingkan `tutup` dan `buka`.
+    solution: |
+      buka = 102.5
+      tutup = 105.0
+      print("naik" if tutup > buka else "turun")
+  - id: py-04-03
+    instruction: Buat `layak` bernilai True jika nilai 88 minimal 70 dan maksimal 100.
+    starter: |
+      nilai = 88
+      layak = False
+    check:
+      type: custom
+      code: layak is True
+    hints:
+      - Gabungkan dua perbandingan dengan `and`.
+    solution: |
+      nilai = 88
+      layak = 70 <= nilai <= 100
+---
+
+# Operator
+
+Operator aritmetika menghitung nilai, operator perbandingan menghasilkan boolean, dan operator logika menggabungkan kondisi.
+
+```python
+total = jumlah * harga
+layak = 70 <= nilai <= 100
+```

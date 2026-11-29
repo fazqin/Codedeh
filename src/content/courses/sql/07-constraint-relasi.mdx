@@ -1,0 +1,70 @@
+---
+course: sql
+chapter: 7
+slug: constraint-relasi
+title: Constraint, primary key, foreign key
+exercises:
+  - id: sql-07-01
+    instruction: Buat tabel pelanggan dengan `id` sebagai primary key, lalu tampilkan id dan nama.
+    starter: |
+      CREATE TABLE pelanggan (
+        id INTEGER PRIMARY KEY,
+        nama TEXT NOT NULL
+      );
+      INSERT INTO pelanggan VALUES (1, 'Alya');
+      SELECT id, nama FROM pelanggan;
+    check:
+      type: query
+      expectedColumns: [id, nama]
+      expectedRows:
+        - [1, Alya]
+    hints:
+      - Constraint ditulis setelah tipe kolom.
+    solution: |
+      CREATE TABLE pelanggan (id INTEGER PRIMARY KEY, nama TEXT NOT NULL);
+      INSERT INTO pelanggan VALUES (1, 'Alya');
+      SELECT id, nama FROM pelanggan;
+  - id: sql-07-02
+    instruction: Buat tabel nilai dengan `skor` yang memiliki CHECK antara 0 dan 100, lalu tampilkan satu nilai valid.
+    starter: |
+      CREATE TABLE nilai (
+        mahasiswa_id INTEGER,
+        skor INTEGER CHECK (skor BETWEEN 0 AND 100)
+      );
+      -- masukkan nilai valid
+    check:
+      type: query
+      expectedColumns: [mahasiswa_id, skor]
+      expectedRows:
+        - [1, 88]
+    hints:
+      - Masukkan `(1, 88)`.
+    solution: |
+      CREATE TABLE nilai (mahasiswa_id INTEGER, skor INTEGER CHECK (skor BETWEEN 0 AND 100));
+      INSERT INTO nilai VALUES (1, 88);
+      SELECT mahasiswa_id, skor FROM nilai;
+  - id: sql-07-03
+    instruction: Buat relasi pesanan yang merujuk pelanggan, lalu tampilkan pesanan.
+    starter: |
+      CREATE TABLE pelanggan (id INTEGER PRIMARY KEY);
+      CREATE TABLE pesanan (id INTEGER PRIMARY KEY, pelanggan_id INTEGER REFERENCES pelanggan(id));
+      INSERT INTO pelanggan VALUES (1);
+      -- masukkan pesanan
+    check:
+      type: query
+      expectedColumns: [id, pelanggan_id]
+      expectedRows:
+        - [10, 1]
+    hints:
+      - Masukkan pesanan dengan pelanggan_id 1.
+    solution: |
+      CREATE TABLE pelanggan (id INTEGER PRIMARY KEY);
+      CREATE TABLE pesanan (id INTEGER PRIMARY KEY, pelanggan_id INTEGER REFERENCES pelanggan(id));
+      INSERT INTO pelanggan VALUES (1);
+      INSERT INTO pesanan VALUES (10, 1);
+      SELECT id, pelanggan_id FROM pesanan;
+---
+
+# Constraint dan relasi
+
+Constraint menjaga kualitas data. `PRIMARY KEY` mengidentifikasi baris, `NOT NULL` mewajibkan nilai, `CHECK` memvalidasi rentang, dan `FOREIGN KEY` menghubungkan tabel.
