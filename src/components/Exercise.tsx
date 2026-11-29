@@ -42,7 +42,7 @@ const failuresBeforeSolution = 3;
 function format(value: unknown): string {
   if (typeof value === 'string') return value;
   try {
-    return JSON.stringify(value, null, 2) ?? String(value);
+    return JSON.stringify(value, (_, item) => typeof item === 'bigint' ? `${item}n` : item, 2) ?? String(value);
   } catch {
     return String(value);
   }

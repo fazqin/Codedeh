@@ -6,9 +6,7 @@ title: Index dan EXPLAIN
 exercises:
   - id: sql-10-01
     instruction: Buat index pada kolom kota, lalu tampilkan nama index tersebut.
-    starter: |
-      CREATE INDEX idx_penjualan_kota ON penjualan(kota);
-      SELECT indexname FROM pg_indexes WHERE tablename = 'penjualan';
+    starter: SELECT indexname FROM pg_indexes WHERE tablename = 'penjualan';
     setupSql: |
       CREATE TABLE penjualan (id INTEGER, kota TEXT, produk TEXT);
     check:
@@ -23,9 +21,7 @@ exercises:
       SELECT indexname FROM pg_indexes WHERE tablename = 'penjualan';
   - id: sql-10-02
     instruction: Buat index ticker dan hitung baris DATA.
-    starter: |
-      CREATE INDEX idx_saham_ticker ON saham(ticker);
-      SELECT COUNT(*) AS jumlah FROM saham WHERE ticker = 'DATA';
+    starter: SELECT COUNT(*) AS jumlah FROM saham;
     setupSql: |
       CREATE TABLE saham (ticker TEXT, harga NUMERIC);
       INSERT INTO saham VALUES ('DATA', 105), ('DATA', 108), ('TECH', 90);
@@ -41,9 +37,7 @@ exercises:
       SELECT COUNT(*) AS jumlah FROM saham WHERE ticker = 'DATA';
   - id: sql-10-03
     instruction: Jalankan `EXPLAIN` pada pencarian kota, lalu pastikan query selesai.
-    starter: |
-      EXPLAIN SELECT * FROM penjualan WHERE kota = 'Bandung';
-      SELECT 1 AS berhasil;
+    starter: EXPLAIN SELECT * FROM penjualan WHERE kota = 'Bandung';
     setupSql: |
       CREATE TABLE penjualan (id INTEGER, kota TEXT);
       INSERT INTO penjualan VALUES (1, 'Bandung'), (2, 'Jakarta');

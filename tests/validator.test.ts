@@ -51,6 +51,53 @@ describe('validator', () => {
     })).toMatchObject({ passed: false, expected: true, actual: false });
   });
 
+  it('menerima numeric string saat expected angka', () => {
+    expect(validate({ type: 'variable', name: 'nilai', expected: 76 }, {
+      ok: true,
+      vars: { nilai: '76' },
+    }).passed).toBe(true);
+    expect(validate({ type: 'query', expectedColumns: ['nilai'], expectedRows: [[76]] }, {
+      ok: true,
+      rows: { columns: ['nilai'], data: [['76']] },
+    }).passed).toBe(true);
+  });
+
+  it('menerima bigint saat expected angka', () => {
+    expect(validate({ type: 'variable', name: 'jumlah', expected: 76 }, {
+      ok: true,
+      vars: { jumlah: 76n },
+    }).passed).toBe(true);
+  });
+
+  it('menerima perbedaan float dalam toleransi', () => {
+    expect(validate({ type: 'query', expectedColumns: ['nilai'], expectedRows: [[64.5]] }, {
+      ok: true,
+      rows: { columns: ['nilai'], data: [['64.5000000001']] },
+    }).passed).toBe(true);
+  });
+
+  it('tidak mengubah perbandingan teks numerik menjadi angka', () => {
+    expect(validate({ type: 'variable', name: 'kode', expected: '007' }, {
+      ok: true,
+      vars: { kode: 7 },
+    }).passed).toBe(false);
+    expect(validate({ type: 'variable', name: 'kode', expected: '7' }, {
+      ok: true,
+      vars: { kode: 7 },
+    }).passed).toBe(false);
+  });
+
+  it('tetap menolak angka yang berbeda dan bigint di baris query aman', () => {
+    expect(validate({ type: 'variable', name: 'nilai', expected: 76 }, {
+      ok: true,
+      vars: { nilai: 77 },
+    }).passed).toBe(false);
+    expect(() => validate({ type: 'query', expectedColumns: ['jumlah'], expectedRows: [[76]] }, {
+      ok: true,
+      rows: { columns: ['jumlah'], data: [[76n]] },
+    })).not.toThrow();
+  });
+
   it('menampilkan error runtime sebagai kegagalan', () => {
     expect(validate({ type: 'stdout', expected: 'x' }, { ok: false, error: 'SyntaxError' })).toMatchObject({
       passed: false,
