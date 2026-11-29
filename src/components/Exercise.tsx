@@ -56,6 +56,25 @@ export default function Exercise({ exercise, runner }: Props) {
 
   useEffect(() => () => runnerRef.current?.stop(), []);
 
+  async function runCode() {
+    runnerRef.current ??= new PythonRunner();
+    setRunning(true);
+    setFeedback(null);
+    try {
+      const result = await runnerRef.current.run({
+        code,
+        stdin: exercise.stdin,
+        setupSql: exercise.setupSql,
+        timeoutMs: 10_000,
+      });
+      setOutput(result.ok ? (result.stdout || '(tidak ada output)') : (result.error ?? 'Terjadi kesalahan.'));
+    } catch (error) {
+      setOutput(error instanceof Error ? error.message : String(error));
+    } finally {
+      setRunning(false);
+    }
+  }
+
   async function checkAnswer() {
     runnerRef.current ??= new PythonRunner();
     setRunning(true);
@@ -107,6 +126,7 @@ export default function Exercise({ exercise, runner }: Props) {
       <p>{exercise.instruction}</p>
       <CodeEditor value={code} onChange={setCode} ariaLabel={`Editor ${exercise.id}`} />
       <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={runCode} disabled={running} className="rounded border border-blue-700 px-4 py-2 font-semibold text-blue-700 disabled:opacity-50">Run</button>
         <button type="button" onClick={checkAnswer} disabled={running} className="rounded bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50">Cek Jawaban</button>
         <button type="button" onClick={reset} disabled={running} className="rounded border border-slate-400 px-4 py-2 disabled:opacity-50">Reset</button>
         {hasNextHint && <button type="button" onClick={() => setHintIndex((index) => index + 1)} disabled={running} className="rounded border border-slate-400 px-4 py-2">Petunjuk</button>}
