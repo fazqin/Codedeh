@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
-    "verify-content": "tsx scripts/verify-content.ts"
+    "verify-content": "tsx scripts/verify-content.ts",
+    "audit-answers": "tsx scripts/audit-alt-answers.ts"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",

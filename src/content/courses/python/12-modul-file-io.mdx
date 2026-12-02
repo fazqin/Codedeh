@@ -1,0 +1,69 @@
+---
+course: python
+chapter: 12
+slug: modul-file-io
+title: Modul dan file I/O
+exercises:
+  - id: py-12-01
+    instruction: Gunakan modul `math` untuk menyimpan pembulatan ke atas dari 2.1 di `hasil`.
+    starter: |
+      import math
+      hasil = 0
+    check:
+      type: variable
+      name: hasil
+      expected: 3
+    hints:
+      - Gunakan `math.ceil()`.
+    solution: |
+      import math
+      hasil = math.ceil(2.1)
+  - id: py-12-02
+    instruction: Baca teks `ringkasan nilai` dari file virtual lalu cetak isinya.
+    starter: |
+      from io import StringIO
+      file = StringIO("ringkasan nilai")
+      # baca file
+    check:
+      type: stdout
+      expected: "ringkasan nilai"
+    hints:
+      - Gunakan method `read()`.
+    solution: |
+      from io import StringIO
+      file = StringIO("ringkasan nilai")
+      print(file.read())
+  - id: py-12-03
+    instruction: Gunakan `StringIO` dan simpan hasil pembacaan file ke `isi`.
+    starter: |
+      from io import StringIO
+      isi = ""
+    check:
+      type: custom
+      code: (isi == "Alya,88", "isi harus berisi Alya,88")
+    hints:
+      - Buat `StringIO("Alya,88")` lalu panggil `read()`.
+    solution: |
+      from io import StringIO
+      isi = StringIO("Alya,88").read()
+  - id: py-12-04
+    instruction: Cetak jumlah baris dari teks laporan dua baris.
+    starter: laporan = "Alya,88\nBima,72"
+    check:
+      type: stdout
+      expected: "2"
+    hints:
+      - Gunakan `splitlines()` dan `len()`.
+    solution: |
+      laporan = "Alya,88\nBima,72"
+      print(len(laporan.splitlines()))
+---
+
+# Modul dan file I/O
+
+Modul standard library menyediakan fungsi siap pakai. File I/O membaca atau menulis teks; latihan memakai `StringIO` agar contoh tetap aman dijalankan di browser.
+
+```python
+from io import StringIO
+isi = StringIO("Alya,88").read()
+```

@@ -40,7 +40,7 @@ export async function executePython(runtime: PythonRuntime, req: RunRequest): Pr
     runtime.setStdin({
       stdin: () => {
         if (inputIndex >= input.length) {
-          throw new Error('Input habis. Tambahkan baris di panel stdin.');
+          throw new Error('Masukan simulasi latihan habis.');
         }
         return input[inputIndex++];
       },

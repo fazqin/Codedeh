@@ -6,8 +6,9 @@ import AuthBar from '../components/AuthBar';
 interface Props {
   title: string;
   authRequired?: boolean;
+  fullViewport?: boolean;
 }
-const { title, authRequired = true } = Astro.props;
+const { title, authRequired = true, fullViewport = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -18,7 +19,7 @@ const { title, authRequired = true } = Astro.props;
     <title>{title}</title>
     <script is:inline src="/env.js"></script>
   </head>
-  <body class="min-h-screen bg-white text-slate-900 antialiased">
+  <body class={fullViewport ? 'flex min-h-screen flex-col bg-white text-slate-900 antialiased lg:h-screen lg:overflow-hidden' : 'min-h-screen bg-white text-slate-900 antialiased'}>
     {authRequired && <AuthGuard client:load />}
     {authRequired && <AuthBar client:load />}
     <slot />

@@ -1,0 +1,71 @@
+---
+course: sql
+chapter: 9
+slug: subquery-cte
+title: Subquery dan CTE
+exercises:
+  - id: sql-09-01
+    instruction: Tampilkan mahasiswa dengan nilai di atas rata-rata kelas.
+    starter: SELECT nama, nilai FROM mahasiswa WHERE nilai >
+    setupSql: |
+      CREATE TABLE mahasiswa (nama TEXT, nilai INTEGER);
+      INSERT INTO mahasiswa VALUES ('Alya', 88), ('Bima', 72), ('Citra', 64);
+    check:
+      type: query
+      expectedColumns: [nama, nilai]
+      expectedRows:
+        - [Alya, 88]
+    hints:
+      - Gunakan subquery `SELECT AVG(nilai) FROM mahasiswa`.
+    solution: |
+      SELECT nama, nilai
+      FROM mahasiswa
+      WHERE nilai > (SELECT AVG(nilai) FROM mahasiswa);
+  - id: sql-09-02
+    instruction: Dengan CTE, hitung total omzet per kota dan tampilkan kota di atas 100000.
+    starter: |
+      WITH omzet_kota AS (
+        -- hitung omzet per kota
+      )
+      SELECT kota, omzet FROM omzet_kota WHERE omzet > 100000;
+    setupSql: |
+      CREATE TABLE penjualan (kota TEXT, jumlah INTEGER, harga INTEGER);
+      INSERT INTO penjualan VALUES ('Bandung', 3, 25000), ('Bandung', 10, 5000), ('Jakarta', 2, 85000), ('Surabaya', 1, 175000);
+    check:
+      type: query
+      expectedColumns: [kota, omzet]
+      expectedRows:
+        - [Bandung, 125000]
+        - [Jakarta, 170000]
+        - [Surabaya, 175000]
+    hints:
+      - Isi CTE dengan `GROUP BY kota`.
+    solution: |
+      WITH omzet_kota AS (
+        SELECT kota, SUM(jumlah * harga) AS omzet
+        FROM penjualan
+        GROUP BY kota
+      )
+      SELECT kota, omzet FROM omzet_kota WHERE omzet > 100000;
+  - id: sql-09-03
+    instruction: Gunakan subquery untuk mencari produk dengan jumlah di atas rata-rata.
+    starter: SELECT produk, jumlah FROM penjualan WHERE jumlah >
+    setupSql: |
+      CREATE TABLE penjualan (produk TEXT, jumlah INTEGER);
+      INSERT INTO penjualan VALUES ('Notebook', 3), ('Pulpen', 10), ('Keyboard', 1);
+    check:
+      type: query
+      expectedColumns: [produk, jumlah]
+      expectedRows:
+        - [Pulpen, 10]
+    hints:
+      - Bandingkan dengan `AVG(jumlah)`.
+    solution: |
+      SELECT produk, jumlah
+      FROM penjualan
+      WHERE jumlah > (SELECT AVG(jumlah) FROM penjualan);
+---
+
+# Subquery dan CTE
+
+Subquery menyisipkan query di dalam query lain. CTE dengan `WITH` memberi nama pada hasil antara agar analisis bertahap mudah dibaca.

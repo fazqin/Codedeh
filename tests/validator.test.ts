@@ -13,14 +13,14 @@ describe('validator', () => {
     }).passed).toBe(true);
   });
 
-  it('menggunakan repr saat nilai tidak dapat diserialisasi', () => {
+  it('tetap ketat saat nilai variable tidak dapat diserialisasi', () => {
     const actual: { self?: unknown } = {};
     actual.self = actual;
     expect(validate({ type: 'variable', name: 'x', expected: '<objek>' }, {
       ok: true,
       vars: { x: actual },
       varsRepr: { x: '<objek>' },
-    }).passed).toBe(true);
+    }).passed).toBe(false);
   });
 
   it('mengabaikan urutan baris query secara default', () => {
@@ -37,11 +37,18 @@ describe('validator', () => {
     }).passed).toBe(false);
   });
 
-  it('menerima hasil custom dengan pesan', () => {
+  it('selalu menampilkan Jawaban benar saat custom check lulus', () => {
     expect(validate({ type: 'custom', code: 'nilai >= 80' }, {
       ok: true,
-      custom: { passed: true, message: 'Nilai memenuhi syarat.' },
-    })).toMatchObject({ passed: true, message: 'Nilai memenuhi syarat.' });
+      custom: { passed: true, message: 'nilai harus minimal 80' },
+    })).toMatchObject({ passed: true, message: 'Jawaban benar.' });
+  });
+
+  it('menampilkan pesan spesifik saat custom check gagal', () => {
+    expect(validate({ type: 'custom', code: 'nilai >= 80' }, {
+      ok: true,
+      custom: { passed: false, message: 'nilai harus minimal 80' },
+    })).toMatchObject({ passed: false, message: 'nilai harus minimal 80', expected: true, actual: false });
   });
 
   it('menolak hasil custom false', () => {
@@ -49,6 +56,68 @@ describe('validator', () => {
       ok: true,
       custom: { passed: false },
     })).toMatchObject({ passed: false, expected: true, actual: false });
+  });
+
+  it('hanya menerima numeric string pada query, bukan variable', () => {
+    expect(validate({ type: 'variable', name: 'nilai', expected: 76 }, {
+      ok: true,
+      vars: { nilai: '76' },
+    }).passed).toBe(false);
+    expect(validate({ type: 'query', expectedColumns: ['nilai'], expectedRows: [[76]] }, {
+      ok: true,
+      rows: { columns: ['nilai'], data: [['76']] },
+    }).passed).toBe(true);
+  });
+
+  it('menolak bigint pada variable tetapi tetap aman pada query', () => {
+    expect(validate({ type: 'variable', name: 'jumlah', expected: 76 }, {
+      ok: true,
+      vars: { jumlah: 76n },
+    }).passed).toBe(false);
+    expect(() => validate({ type: 'query', expectedColumns: ['jumlah'], expectedRows: [[76]] }, {
+      ok: true,
+      rows: { columns: ['jumlah'], data: [[76n]] },
+    })).not.toThrow();
+  });
+
+  it('menerima perbedaan float dalam toleransi', () => {
+    expect(validate({ type: 'query', expectedColumns: ['nilai'], expectedRows: [[64.5]] }, {
+      ok: true,
+      rows: { columns: ['nilai'], data: [['64.5000000001']] },
+    }).passed).toBe(true);
+  });
+
+  it('tidak mengubah perbandingan teks numerik menjadi angka', () => {
+    expect(validate({ type: 'variable', name: 'kode', expected: '007' }, {
+      ok: true,
+      vars: { kode: 7 },
+    }).passed).toBe(false);
+    expect(validate({ type: 'variable', name: 'kode', expected: '7' }, {
+      ok: true,
+      vars: { kode: 7 },
+    }).passed).toBe(false);
+  });
+
+  it('tetap menolak angka yang berbeda dan bigint di baris query aman', () => {
+    expect(validate({ type: 'variable', name: 'nilai', expected: 76 }, {
+      ok: true,
+      vars: { nilai: 77 },
+    }).passed).toBe(false);
+    expect(() => validate({ type: 'query', expectedColumns: ['jumlah'], expectedRows: [[76]] }, {
+      ok: true,
+      rows: { columns: ['jumlah'], data: [[76n]] },
+    })).not.toThrow();
+  });
+
+  it('menerima minimal baris query tanpa membandingkan plan mentah', () => {
+    expect(validate({ type: 'query', expectedColumns: ['QUERY PLAN'], expectedRows: [], minRows: 1 }, {
+      ok: true,
+      rows: { columns: ['QUERY PLAN'], data: [['Seq Scan on penjualan'], ['Filter: kota = Bandung']] },
+    }).passed).toBe(true);
+    expect(validate({ type: 'query', expectedColumns: ['QUERY PLAN'], expectedRows: [], minRows: 1 }, {
+      ok: true,
+      rows: { columns: ['QUERY PLAN'], data: [] },
+    }).passed).toBe(false);
   });
 
   it('menampilkan error runtime sebagai kegagalan', () => {

@@ -1,0 +1,6 @@
+transaksi_id,tanggal,produk,kategori,jumlah,harga_satuan,kota
+1,2025-02-01,Notebook,Alat tulis,3,25000,Bandung
+2,2025-02-01,Mouse,Elektronik,2,85000,Jakarta
+3,2025-02-02,Pulpen,Alat tulis,10,5000,Bandung
+4,2025-02-03,Keyboard,Elektronik,1,175000,Surabaya
+5,2025-02-03,Notebook,Alat tulis,4,25000,Jakarta

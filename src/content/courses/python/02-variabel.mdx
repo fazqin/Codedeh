@@ -1,0 +1,54 @@
+---
+course: python
+chapter: 2
+slug: variabel
+title: Variabel
+exercises:
+  - id: py-02-01
+    instruction: Simpan nama Alya di variabel `nama` dan nilai 88 di variabel `nilai`.
+    starter: |
+      nama = ""
+      nilai = 0
+    check:
+      type: custom
+      code: (nama == "Alya" and nilai == 88, "nama harus Alya dan nilai harus 88")
+    hints:
+      - Gunakan assignment untuk mengisi kedua variabel.
+    solution: |
+      nama = "Alya"
+      nilai = 88
+  - id: py-02-02
+    instruction: "Cetak nama jurusan dan nilai dengan format `Informatika: 88`."
+    starter: |
+      jurusan = "Informatika"
+      nilai = 88
+      # cetak sesuai format
+    check:
+      type: stdout
+      expected: "Informatika: 88"
+    hints:
+      - Gunakan f-string.
+    solution: |
+      jurusan = "Informatika"
+      nilai = 88
+      print(f"{jurusan}: {nilai}")
+  - id: py-02-03
+    instruction: Buat variabel `status` berisi `lulus`.
+    starter: status = ""
+    check:
+      type: custom
+      code: (status == "lulus", "status harus berisi lulus")
+    hints:
+      - Nilai string harus persis `lulus`.
+    solution: status = "lulus"
+---
+
+# Variabel
+
+Variabel menyimpan nilai yang akan dipakai ulang. Pilih nama yang menggambarkan data, misalnya `nilai_akhir` atau `nama_mahasiswa`.
+
+```python
+nama = "Alya"
+nilai = 88
+print(f"{nama}: {nilai}")
+```

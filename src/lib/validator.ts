@@ -8,32 +8,100 @@ export interface ValidationResult {
   actual?: unknown;
 }
 
-function json(value: unknown): string | undefined {
+const numericString = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/u;
+const numericTolerance = 1e-6;
+
+function numericValue(value: unknown): number | undefined {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+  if (typeof value === 'bigint') {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  }
+  if (typeof value !== 'string' || !numericString.test(value.trim())) return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function strictEqual(expected: unknown, actual: unknown): boolean {
+  if (Array.isArray(expected)) {
+    return Array.isArray(actual)
+      && expected.length === actual.length
+      && expected.every((value, index) => strictEqual(value, actual[index]));
+  }
+
+  if (expected !== null && typeof expected === 'object') {
+    return actual !== null && typeof actual === 'object'
+      && !Array.isArray(actual)
+      && Object.keys(expected).length === Object.keys(actual).length
+      && Object.entries(expected).every(([key, value]) => key in actual
+        && strictEqual(value, (actual as Record<string, unknown>)[key]));
+  }
+
+  if (Object.is(expected, actual)) return true;
+  return false;
+}
+
+function equalValue(expected: unknown, actual: unknown): boolean {
+  if (typeof expected === 'number') {
+    const expectedNumber = numericValue(expected);
+    const actualNumber = numericValue(actual);
+    return expectedNumber !== undefined && actualNumber !== undefined
+      && Math.abs(expectedNumber - actualNumber) < numericTolerance;
+  }
+
+  if (Array.isArray(expected)) {
+    return Array.isArray(actual)
+      && expected.length === actual.length
+      && expected.every((value, index) => equalValue(value, actual[index]));
+  }
+
+  if (expected !== null && typeof expected === 'object') {
+    return actual !== null && typeof actual === 'object'
+      && !Array.isArray(actual)
+      && Object.keys(expected).length === Object.keys(actual).length
+      && Object.entries(expected).every(([key, value]) => key in actual
+        && equalValue(value, (actual as Record<string, unknown>)[key]));
+  }
+
+  return Object.is(expected, actual);
+}
+
+function safeValue(value: unknown, seen = new WeakSet<object>()): unknown {
+  if (typeof value === 'bigint') return `${value}n`;
+  if (value !== null && typeof value === 'object') {
+    if (seen.has(value)) return '[Circular]';
+    seen.add(value);
+    if (Array.isArray(value)) return value.map((item) => safeValue(item, seen));
+    const result: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) result[key] = safeValue(item, seen);
+    return result;
+  }
+  return value;
+}
+
+function safeResult(value: unknown): unknown {
   try {
-    return JSON.stringify(value);
+    JSON.stringify(value);
+    return value;
   } catch {
-    return undefined;
+    return safeValue(value);
   }
 }
 
-function equalValue(expected: unknown, actual: unknown, actualRepr?: string): boolean {
-  const expectedJson = json(expected);
-  const actualJson = json(actual);
-  if (expectedJson !== undefined && actualJson !== undefined) {
-    return expectedJson === actualJson;
-  }
-  return actualRepr !== undefined && actualRepr === String(expected);
-}
+function rowsEqual(expected: unknown[][], actual: unknown[][], ordered: boolean, minRows?: number): boolean {
+  if (minRows !== undefined && actual.length < minRows) return false;
+  if (minRows === undefined && expected.length !== actual.length) return false;
+  if (minRows !== undefined) return true;
+  if (ordered) return expected.every((row, index) => equalValue(row, actual[index]));
 
-function rowsEqual(expected: unknown[][], actual: unknown[][], ordered: boolean): boolean {
-  if (expected.length !== actual.length) return false;
-  const left = expected.map((row) => json(row) ?? String(row));
-  const right = actual.map((row) => json(row) ?? String(row));
-  if (!ordered) {
-    left.sort();
-    right.sort();
-  }
-  return left.every((row, index) => row === right[index]);
+  const used = new Set<number>();
+  return expected.every((expectedRow) => {
+    const index = actual.findIndex((actualRow, candidate) => !used.has(candidate)
+      && equalValue(expectedRow, actualRow));
+    if (index < 0) return false;
+    used.add(index);
+    return true;
+  });
 }
 
 export function validate(check: Check, result: RunResult): ValidationResult {
@@ -60,34 +128,34 @@ export function validate(check: Check, result: RunResult): ValidationResult {
 
   if (check.type === 'variable') {
     const actual = result.vars?.[check.name];
-    const passed = equalValue(check.expected, actual, result.varsRepr?.[check.name]);
+    const passed = strictEqual(check.expected, actual);
     return {
       passed,
       message: passed ? 'Jawaban benar.' : `Nilai variabel ${check.name} belum sesuai.`,
-      expected: check.expected,
-      actual: result.varsRepr?.[check.name] ?? actual,
+      expected: safeResult(check.expected),
+      actual: safeResult(result.varsRepr?.[check.name] ?? actual),
     };
   }
 
   if (check.type === 'query') {
     const actual = result.rows;
     const passed = Boolean(
-      actual &&
-        json(check.expectedColumns) === json(actual.columns) &&
-        rowsEqual(check.expectedRows, actual.data, Boolean(check.ordered)),
+      actual
+        && equalValue(check.expectedColumns, actual.columns)
+        && rowsEqual(check.expectedRows, actual.data, Boolean(check.ordered), check.minRows),
     );
     return {
       passed,
       message: passed ? 'Jawaban benar.' : 'Hasil query belum sesuai.',
-      expected: { columns: check.expectedColumns, data: check.expectedRows },
-      actual,
+      expected: safeResult({ columns: check.expectedColumns, data: check.expectedRows }),
+      actual: safeResult(actual),
     };
   }
 
   const passed = result.custom?.passed === true;
   return {
     passed,
-    message: result.custom?.message ?? (passed ? 'Jawaban benar.' : 'Pemeriksaan kustom belum lulus.'),
+    message: passed ? 'Jawaban benar.' : (result.custom?.message ?? 'Pemeriksaan kustom belum lulus.'),
     expected: true,
     actual: result.custom?.passed ?? false,
   };

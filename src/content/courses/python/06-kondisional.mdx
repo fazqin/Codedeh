@@ -1,0 +1,68 @@
+---
+course: python
+chapter: 6
+slug: kondisional
+title: Kondisional (if/elif/else)
+exercises:
+  - id: py-06-01
+    instruction: Cetak `lulus` jika nilai minimal 70, selain itu cetak `remedial`.
+    starter: |
+      nilai = 64
+      # tulis kondisi
+    check:
+      type: stdout
+      expected: remedial
+    hints:
+      - Gunakan `if` dan `else`.
+    solution: |
+      nilai = 64
+      if nilai >= 70:
+          print("lulus")
+      else:
+          print("remedial")
+  - id: py-06-02
+    instruction: Simpan `tinggi` jika perubahan harga positif, atau `turun` jika tidak, di variabel `arah`.
+    starter: |
+      buka = 105.0
+      tutup = 103.5
+      arah = ""
+    check:
+      type: variable
+      name: arah
+      expected: turun
+    hints:
+      - Bandingkan harga tutup dengan harga buka.
+    solution: |
+      buka = 105.0
+      tutup = 103.5
+      arah = "tinggi" if tutup > buka else "turun"
+  - id: py-06-03
+    instruction: Buat `kategori` berisi `tinggi` untuk nilai >= 85, `sedang` untuk nilai >= 70, dan `rendah` selainnya.
+    starter: |
+      nilai = 88
+      kategori = ""
+    check:
+      type: custom
+      code: (kategori == "tinggi", "kategori harus bernilai tinggi")
+    hints:
+      - Susun cabang dari batas terbesar ke terkecil.
+    solution: |
+      nilai = 88
+      if nilai >= 85:
+          kategori = "tinggi"
+      elif nilai >= 70:
+          kategori = "sedang"
+      else:
+          kategori = "rendah"
+---
+
+# Kondisional
+
+Kondisional memilih blok kode berdasarkan nilai boolean. `elif` menangani kondisi lanjutan, sedangkan `else` menjadi pilihan terakhir.
+
+```python
+if nilai >= 70:
+    status = "lulus"
+else:
+    status = "remedial"
+```

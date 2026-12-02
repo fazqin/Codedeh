@@ -1,0 +1,70 @@
+---
+course: sql
+chapter: 3
+slug: order-by-limit
+title: ORDER BY dan LIMIT
+exercises:
+  - id: sql-03-01
+    instruction: Tampilkan dua harga penutupan tertinggi.
+    starter: SELECT harga_tutup FROM saham
+    setupSql: |
+      CREATE TABLE saham (tanggal DATE, harga_tutup NUMERIC);
+      INSERT INTO saham VALUES ('2025-01-02', 105.00), ('2025-01-03', 103.50), ('2025-01-06', 108.25), ('2025-01-08', 109.75);
+    check:
+      type: query
+      ordered: true
+      expectedColumns: [harga_tutup]
+      expectedRows:
+        - [109.75]
+        - [108.25]
+    hints:
+      - Urutkan `DESC` lalu batasi dua baris.
+    solution: |
+      SELECT harga_tutup
+      FROM saham
+      ORDER BY harga_tutup DESC
+      LIMIT 2;
+  - id: sql-03-02
+    instruction: Tampilkan transaksi paling baru lebih dahulu.
+    starter: SELECT transaksi_id, tanggal FROM penjualan
+    setupSql: |
+      CREATE TABLE penjualan (transaksi_id INTEGER, tanggal DATE);
+      INSERT INTO penjualan VALUES (1, '2025-02-01'), (2, '2025-02-03'), (3, '2025-02-02');
+    check:
+      type: query
+      ordered: true
+      expectedColumns: [transaksi_id, tanggal]
+      expectedRows:
+        - [2, "2025-02-03"]
+        - [3, "2025-02-02"]
+        - [1, "2025-02-01"]
+    hints:
+      - Gunakan `ORDER BY tanggal DESC`.
+    solution: |
+      SELECT transaksi_id, tanggal
+      FROM penjualan
+      ORDER BY tanggal DESC;
+  - id: sql-03-03
+    instruction: Tampilkan satu produk dengan jumlah terjual paling banyak.
+    starter: SELECT produk, jumlah FROM penjualan
+    setupSql: |
+      CREATE TABLE penjualan (produk TEXT, jumlah INTEGER);
+      INSERT INTO penjualan VALUES ('Notebook', 3), ('Pulpen', 10), ('Keyboard', 1);
+    check:
+      type: query
+      ordered: true
+      expectedColumns: [produk, jumlah]
+      expectedRows:
+        - [Pulpen, 10]
+    hints:
+      - Urutkan jumlah menurun dan gunakan `LIMIT 1`.
+    solution: |
+      SELECT produk, jumlah
+      FROM penjualan
+      ORDER BY jumlah DESC
+      LIMIT 1;
+---
+
+# ORDER BY dan LIMIT
+
+`ORDER BY` mengatur urutan hasil. `LIMIT` mengambil sebagian hasil, misalnya untuk mencari tiga nilai tertinggi.

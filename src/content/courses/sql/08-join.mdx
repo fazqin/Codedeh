@@ -1,0 +1,92 @@
+---
+course: sql
+chapter: 8
+slug: join
+title: JOIN
+exercises:
+  - id: sql-08-01
+    instruction: Gabungkan pesanan dengan nama pelanggan.
+    starter: SELECT pelanggan.nama, pesanan.produk FROM pelanggan JOIN pesanan ON
+    setupSql: |
+      CREATE TABLE pelanggan (id INTEGER PRIMARY KEY, nama TEXT);
+      CREATE TABLE pesanan (id INTEGER, pelanggan_id INTEGER, produk TEXT);
+      INSERT INTO pelanggan VALUES (1, 'Alya'), (2, 'Bima');
+      INSERT INTO pesanan VALUES (10, 1, 'Notebook'), (11, 2, 'Mouse');
+    check:
+      type: query
+      expectedColumns: [nama, produk]
+      expectedRows:
+        - [Alya, Notebook]
+        - [Bima, Mouse]
+    hints:
+      - Hubungkan `pelanggan.id = pesanan.pelanggan_id`.
+    solution: |
+      SELECT pelanggan.nama, pesanan.produk
+      FROM pelanggan
+      JOIN pesanan ON pelanggan.id = pesanan.pelanggan_id;
+  - id: sql-08-02
+    instruction: Tampilkan semua pelanggan termasuk yang belum memiliki pesanan.
+    starter: SELECT pelanggan.nama, pesanan.produk FROM pelanggan LEFT JOIN pesanan ON
+    setupSql: |
+      CREATE TABLE pelanggan (id INTEGER PRIMARY KEY, nama TEXT);
+      CREATE TABLE pesanan (pelanggan_id INTEGER, produk TEXT);
+      INSERT INTO pelanggan VALUES (1, 'Alya'), (2, 'Bima');
+      INSERT INTO pesanan VALUES (1, 'Notebook');
+    check:
+      type: query
+      expectedColumns: [nama, produk]
+      expectedRows:
+        - [Alya, Notebook]
+        - [Bima, null]
+    hints:
+      - Gunakan `LEFT JOIN` dan kondisi id.
+    solution: |
+      SELECT pelanggan.nama, pesanan.produk
+      FROM pelanggan
+      LEFT JOIN pesanan ON pelanggan.id = pesanan.pelanggan_id;
+  - id: sql-08-03
+    instruction: Hitung jumlah pesanan per pelanggan.
+    starter: SELECT pelanggan.nama, COUNT(pesanan.id) AS jumlah FROM pelanggan LEFT JOIN pesanan ON
+    setupSql: |
+      CREATE TABLE pelanggan (id INTEGER PRIMARY KEY, nama TEXT);
+      CREATE TABLE pesanan (id INTEGER, pelanggan_id INTEGER);
+      INSERT INTO pelanggan VALUES (1, 'Alya'), (2, 'Bima');
+      INSERT INTO pesanan VALUES (10, 1), (11, 1);
+    check:
+      type: query
+      expectedColumns: [nama, jumlah]
+      expectedRows:
+        - [Alya, 2]
+        - [Bima, 0]
+    hints:
+      - Kelompokkan nama setelah `LEFT JOIN`.
+    solution: |
+      SELECT pelanggan.nama, COUNT(pesanan.id) AS jumlah
+      FROM pelanggan
+      LEFT JOIN pesanan ON pelanggan.id = pesanan.pelanggan_id
+      GROUP BY pelanggan.nama;
+  - id: sql-08-04
+    instruction: Gabungkan mahasiswa dan jurusan untuk menampilkan nama serta fakultas.
+    starter: SELECT mahasiswa.nama, jurusan.fakultas FROM mahasiswa JOIN jurusan ON
+    setupSql: |
+      CREATE TABLE jurusan (kode TEXT PRIMARY KEY, fakultas TEXT);
+      CREATE TABLE mahasiswa (nama TEXT, kode_jurusan TEXT);
+      INSERT INTO jurusan VALUES ('IF', 'Komputasi'), ('ST', 'Sains');
+      INSERT INTO mahasiswa VALUES ('Alya', 'IF'), ('Bima', 'ST');
+    check:
+      type: query
+      expectedColumns: [nama, fakultas]
+      expectedRows:
+        - [Alya, Komputasi]
+        - [Bima, Sains]
+    hints:
+      - Cocokkan `kode_jurusan` dengan `kode`.
+    solution: |
+      SELECT mahasiswa.nama, jurusan.fakultas
+      FROM mahasiswa
+      JOIN jurusan ON mahasiswa.kode_jurusan = jurusan.kode;
+---
+
+# JOIN
+
+`JOIN` menggabungkan baris dari tabel terkait. `LEFT JOIN` tetap mempertahankan semua baris dari tabel kiri, termasuk pelanggan tanpa pesanan.

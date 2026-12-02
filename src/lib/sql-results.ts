@@ -9,13 +9,18 @@ export interface SqlQueryResult {
   columns?: string[];
 }
 
+function normalizeCell(value: unknown): unknown {
+  if (!(value instanceof Date)) return value;
+  return Number.isNaN(value.getTime()) ? value : value.toISOString().slice(0, 10);
+}
+
 export function normalizeSqlResult(result: SqlQueryResult): SqlRows | undefined {
   const rows = result.rows ?? [];
   const columns = result.fields?.map(({ name }) => name) ?? result.columns ?? (rows[0] ? Object.keys(rows[0]) : []);
   if (columns.length === 0) return undefined;
   return {
     columns,
-    data: rows.map((row) => columns.map((column) => row[column])),
+    data: rows.map((row) => columns.map((column) => normalizeCell(row[column]))),
   };
 }
 

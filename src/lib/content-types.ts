@@ -6,6 +6,7 @@ export type Check =
       expectedColumns: string[];
       expectedRows: unknown[][];
       ordered?: boolean;
+      minRows?: number;
     }
   | { type: 'custom'; code: string };
 

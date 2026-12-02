@@ -1,0 +1,61 @@
+---
+course: sql
+chapter: 6
+slug: create-table-tipe-data
+title: CREATE TABLE dan tipe data
+exercises:
+  - id: sql-06-01
+    instruction: Buat tabel `saham` dengan kolom `ticker TEXT`, `tanggal DATE`, dan `harga NUMERIC`, lalu tampilkan `column_name` dan `data_type` sesuai urutan tersebut.
+    starter: |
+      CREATE TABLE saham (
+        -- definisikan kolom
+      );
+      SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'saham' ORDER BY ordinal_position;
+    check:
+      type: query
+      ordered: true
+      expectedColumns: [column_name, data_type]
+      expectedRows:
+        - [ticker, text]
+        - [tanggal, date]
+        - [harga, numeric]
+    hints:
+      - Gunakan `TEXT`, `DATE`, dan `NUMERIC`.
+    solution: |
+      CREATE TABLE saham (ticker TEXT, tanggal DATE, harga NUMERIC);
+      SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'saham' ORDER BY ordinal_position;
+  - id: sql-06-02
+    instruction: Buat tabel `transaksi`, masukkan `id=1`, `produk='Notebook'`, dan `jumlah=3`, lalu tampilkan kolom `produk` dan `jumlah`.
+    starter: |
+      CREATE TABLE transaksi (
+        id INTEGER,
+        produk TEXT,
+        jumlah INTEGER
+      );
+      -- masukkan data
+    check:
+      type: query
+      expectedColumns: [produk, jumlah]
+      expectedRows:
+        - [Notebook, 3]
+    hints:
+      - Gunakan `INSERT INTO` setelah membuat tabel.
+    solution: |
+      CREATE TABLE transaksi (id INTEGER, produk TEXT, jumlah INTEGER);
+      INSERT INTO transaksi VALUES (1, 'Notebook', 3);
+      SELECT produk, jumlah FROM transaksi;
+  - id: sql-06-03
+    instruction: Buat tabel `nilai` dengan kolom `mahasiswa TEXT` dan `skor INTEGER`, lalu tampilkan `mahasiswa` dan `skor`.
+    starter: CREATE TABLE nilai (mahasiswa TEXT, skor INTEGER);
+    check:
+      type: query
+      expectedColumns: [mahasiswa, skor]
+      expectedRows: []
+    hints:
+      - Jalankan `CREATE TABLE` lalu `SELECT`.
+    solution: CREATE TABLE nilai (mahasiswa TEXT, skor INTEGER); SELECT mahasiswa, skor FROM nilai;
+---
+
+# CREATE TABLE dan tipe data
+
+`CREATE TABLE` mendefinisikan bentuk data. Pilih tipe berdasarkan makna nilai: `INTEGER` untuk bilangan bulat, `NUMERIC` untuk angka desimal, dan `DATE` untuk tanggal.

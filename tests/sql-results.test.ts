@@ -10,6 +10,13 @@ describe('SQL result helpers', () => {
     });
   });
 
+  it('menormalkan DATE menjadi teks ISO untuk check konten', () => {
+    expect(normalizeSqlResult({ fields: [{ name: 'tanggal' }], rows: [{ tanggal: new Date('2025-02-03T00:00:00Z') }] })).toEqual({
+      columns: ['tanggal'],
+      data: [['2025-02-03']],
+    });
+  });
+
   it('memilih hasil rows terakhir', () => {
     expect(lastRows([undefined, { columns: ['a'], data: [[1]] }, undefined])).toEqual({ columns: ['a'], data: [[1]] });
   });
