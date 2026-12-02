@@ -10,9 +10,8 @@ exercises:
       nama = ""
       nilai = 0
     check:
-      type: variable
-      name: nilai
-      expected: 88
+      type: custom
+      code: (nama == "Alya" and nilai == 88, "nama harus Alya dan nilai harus 88")
     hints:
       - Gunakan assignment untuk mengisi kedua variabel.
     solution: |
@@ -38,7 +37,7 @@ exercises:
     starter: status = ""
     check:
       type: custom
-      code: status == "lulus"
+      code: (status == "lulus", "status harus berisi lulus")
     hints:
       - Nilai string harus persis `lulus`.
     solution: status = "lulus"

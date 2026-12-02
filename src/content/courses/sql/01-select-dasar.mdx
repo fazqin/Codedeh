@@ -32,7 +32,7 @@ exercises:
       SELECT nama, kota
       FROM pelanggan;
   - id: sql-01-02
-    instruction: "Cari pelanggan dengan total belanja minimal 100000."
+    instruction: "Tampilkan kolom `nama` dan `total_belanja` untuk pelanggan dengan total belanja minimal 100000."
     starter: "SELECT\n  -- tambahkan kondisi WHERE\n"
     setupSql: |
       CREATE TABLE pelanggan (
@@ -59,7 +59,7 @@ exercises:
       FROM pelanggan
       WHERE total_belanja >= 100000;
   - id: sql-01-03
-    instruction: "Urutkan pelanggan dari total belanja terbesar ke terkecil."
+    instruction: "Tampilkan kolom `nama` dan `total_belanja`, lalu urutkan pelanggan dari total belanja terbesar ke terkecil."
     starter: "SELECT\n  -- pilih kolom dan urutan\n"
     setupSql: |
       CREATE TABLE pelanggan (

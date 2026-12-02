@@ -22,16 +22,26 @@ function numericValue(value: unknown): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function json(value: unknown): string | undefined {
-  try {
-    const result = JSON.stringify(value);
-    return result === undefined ? undefined : result;
-  } catch {
-    return undefined;
+function strictEqual(expected: unknown, actual: unknown): boolean {
+  if (Array.isArray(expected)) {
+    return Array.isArray(actual)
+      && expected.length === actual.length
+      && expected.every((value, index) => strictEqual(value, actual[index]));
   }
+
+  if (expected !== null && typeof expected === 'object') {
+    return actual !== null && typeof actual === 'object'
+      && !Array.isArray(actual)
+      && Object.keys(expected).length === Object.keys(actual).length
+      && Object.entries(expected).every(([key, value]) => key in actual
+        && strictEqual(value, (actual as Record<string, unknown>)[key]));
+  }
+
+  if (Object.is(expected, actual)) return true;
+  return false;
 }
 
-function equalValue(expected: unknown, actual: unknown, actualRepr?: string): boolean {
+function equalValue(expected: unknown, actual: unknown): boolean {
   if (typeof expected === 'number') {
     const expectedNumber = numericValue(expected);
     const actualNumber = numericValue(actual);
@@ -40,10 +50,9 @@ function equalValue(expected: unknown, actual: unknown, actualRepr?: string): bo
   }
 
   if (Array.isArray(expected)) {
-    const passed = Array.isArray(actual)
+    return Array.isArray(actual)
       && expected.length === actual.length
       && expected.every((value, index) => equalValue(value, actual[index]));
-    return passed;
   }
 
   if (expected !== null && typeof expected === 'object') {
@@ -54,8 +63,7 @@ function equalValue(expected: unknown, actual: unknown, actualRepr?: string): bo
         && equalValue(value, (actual as Record<string, unknown>)[key]));
   }
 
-  if (Object.is(expected, actual)) return true;
-  return json(actual) === undefined && actualRepr !== undefined && actualRepr === String(expected);
+  return Object.is(expected, actual);
 }
 
 function safeValue(value: unknown, seen = new WeakSet<object>()): unknown {
@@ -80,8 +88,10 @@ function safeResult(value: unknown): unknown {
   }
 }
 
-function rowsEqual(expected: unknown[][], actual: unknown[][], ordered: boolean): boolean {
-  if (expected.length !== actual.length) return false;
+function rowsEqual(expected: unknown[][], actual: unknown[][], ordered: boolean, minRows?: number): boolean {
+  if (minRows !== undefined && actual.length < minRows) return false;
+  if (minRows === undefined && expected.length !== actual.length) return false;
+  if (minRows !== undefined) return true;
   if (ordered) return expected.every((row, index) => equalValue(row, actual[index]));
 
   const used = new Set<number>();
@@ -118,7 +128,7 @@ export function validate(check: Check, result: RunResult): ValidationResult {
 
   if (check.type === 'variable') {
     const actual = result.vars?.[check.name];
-    const passed = equalValue(check.expected, actual, result.varsRepr?.[check.name]);
+    const passed = strictEqual(check.expected, actual);
     return {
       passed,
       message: passed ? 'Jawaban benar.' : `Nilai variabel ${check.name} belum sesuai.`,
@@ -132,7 +142,7 @@ export function validate(check: Check, result: RunResult): ValidationResult {
     const passed = Boolean(
       actual
         && equalValue(check.expectedColumns, actual.columns)
-        && rowsEqual(check.expectedRows, actual.data, Boolean(check.ordered)),
+        && rowsEqual(check.expectedRows, actual.data, Boolean(check.ordered), check.minRows),
     );
     return {
       passed,
@@ -145,7 +155,7 @@ export function validate(check: Check, result: RunResult): ValidationResult {
   const passed = result.custom?.passed === true;
   return {
     passed,
-    message: result.custom?.message ?? (passed ? 'Jawaban benar.' : 'Pemeriksaan kustom belum lulus.'),
+    message: passed ? 'Jawaban benar.' : (result.custom?.message ?? 'Pemeriksaan kustom belum lulus.'),
     expected: true,
     actual: result.custom?.passed ?? false,
   };

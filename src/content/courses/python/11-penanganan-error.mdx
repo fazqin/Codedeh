@@ -21,7 +21,7 @@ exercises:
       except ValueError:
           print("input tidak valid")
   - id: py-11-02
-    instruction: Tangani pembagian dengan nol dan simpan pesan error di `pesan`.
+    instruction: Tangani pembagian dengan nol dan simpan pesan persis `tidak bisa dibagi nol` di `pesan`.
     starter: |
       pesan = ""
       # coba 10 / 0
@@ -44,7 +44,7 @@ exercises:
       teks = "88"
     check:
       type: custom
-      code: aman is True
+      code: (aman is True, "aman harus bernilai True")
     hints:
       - Letakkan konversi di dalam `try`.
     solution: |

@@ -5,7 +5,7 @@ slug: index-explain
 title: Index dan EXPLAIN
 exercises:
   - id: sql-10-01
-    instruction: Buat index pada kolom kota, lalu tampilkan nama index tersebut.
+    instruction: Buat index bernama `idx_penjualan_kota` pada kolom `kota`, lalu tampilkan nama index tersebut.
     starter: SELECT indexname FROM pg_indexes WHERE tablename = 'penjualan';
     setupSql: |
       CREATE TABLE penjualan (id INTEGER, kota TEXT, produk TEXT);
@@ -36,21 +36,20 @@ exercises:
       CREATE INDEX idx_saham_ticker ON saham(ticker);
       SELECT COUNT(*) AS jumlah FROM saham WHERE ticker = 'DATA';
   - id: sql-10-03
-    instruction: Jalankan `EXPLAIN` pada pencarian kota, lalu pastikan query selesai.
-    starter: EXPLAIN SELECT * FROM penjualan WHERE kota = 'Bandung';
+    instruction: Jalankan `EXPLAIN` pada pencarian kota dan tampilkan minimal satu baris hasil pada kolom `QUERY PLAN`.
+    starter: EXPLAIN SELECT * FROM penjualan WHERE kota =;
     setupSql: |
       CREATE TABLE penjualan (id INTEGER, kota TEXT);
       INSERT INTO penjualan VALUES (1, 'Bandung'), (2, 'Jakarta');
     check:
       type: query
-      expectedColumns: [berhasil]
-      expectedRows:
-        - [1]
+      expectedColumns: ["QUERY PLAN"]
+      expectedRows: []
+      minRows: 1
     hints:
-      - Tambahkan `SELECT 1 AS berhasil` setelah `EXPLAIN` agar hasil mudah diperiksa.
+      - "`EXPLAIN` menghasilkan kolom `QUERY PLAN`; tidak perlu menambahkan query lain."
     solution: |
       EXPLAIN SELECT * FROM penjualan WHERE kota = 'Bandung';
-      SELECT 1 AS berhasil;
 ---
 
 # Index dan EXPLAIN

@@ -5,7 +5,7 @@ slug: constraint-relasi
 title: Constraint, primary key, foreign key
 exercises:
   - id: sql-07-01
-    instruction: Buat tabel pelanggan dengan `id` sebagai primary key, lalu tampilkan id dan nama.
+    instruction: Buat tabel pelanggan dengan `id` sebagai primary key, masukkan `(1, 'Alya')`, lalu tampilkan kolom `id` dan `nama`.
     starter: |
       CREATE TABLE pelanggan (
         id INTEGER PRIMARY KEY,
@@ -24,7 +24,7 @@ exercises:
       INSERT INTO pelanggan VALUES (1, 'Alya');
       SELECT id, nama FROM pelanggan;
   - id: sql-07-02
-    instruction: Buat tabel nilai dengan `skor` yang memiliki CHECK antara 0 dan 100, lalu tampilkan satu nilai valid.
+    instruction: Buat tabel nilai dengan `skor` yang memiliki CHECK antara 0 dan 100, masukkan `(1, 88)`, lalu tampilkan `mahasiswa_id` dan `skor`.
     starter: |
       CREATE TABLE nilai (
         mahasiswa_id INTEGER,
@@ -43,7 +43,7 @@ exercises:
       INSERT INTO nilai VALUES (1, 88);
       SELECT mahasiswa_id, skor FROM nilai;
   - id: sql-07-03
-    instruction: Buat relasi pesanan yang merujuk pelanggan, lalu tampilkan pesanan.
+    instruction: Buat relasi pesanan yang merujuk pelanggan, masukkan pesanan `(10, 1)`, lalu tampilkan kolom `id` dan `pelanggan_id`.
     starter: |
       CREATE TABLE pelanggan (id INTEGER PRIMARY KEY);
       CREATE TABLE pesanan (id INTEGER PRIMARY KEY, pelanggan_id INTEGER REFERENCES pelanggan(id));

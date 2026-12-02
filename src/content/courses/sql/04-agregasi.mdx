@@ -23,8 +23,8 @@ exercises:
       FROM mahasiswa
       GROUP BY jurusan;
   - id: sql-04-02
-    instruction: Hitung omzet semua penjualan.
-    starter: SELECT SUM(jumlah) AS omzet FROM penjualan
+    instruction: Hitung omzet semua penjualan dan beri alias hasil `omzet`.
+    starter: SELECT SUM(jumlah * harga_satuan) AS
     setupSql: |
       CREATE TABLE penjualan (jumlah INTEGER, harga_satuan INTEGER);
       INSERT INTO penjualan VALUES (3, 25000), (2, 85000), (10, 5000), (1, 175000), (4, 25000);
@@ -58,8 +58,8 @@ exercises:
       GROUP BY kota
       HAVING COUNT(*) >= 2;
   - id: sql-04-04
-    instruction: Hitung jumlah hari pengamatan saham.
-    starter: SELECT COUNT(*) AS hari FROM saham WHERE harga_tutup > 200
+    instruction: Hitung semua hari pengamatan saham tanpa menyaring harga, beri alias hasil `hari`, dan tampilkan jumlah 3.
+    starter: SELECT COUNT(*) AS
     setupSql: |
       CREATE TABLE saham (tanggal DATE, harga_tutup NUMERIC);
       INSERT INTO saham VALUES ('2025-01-02', 105.00), ('2025-01-03', 103.50), ('2025-01-06', 108.25);

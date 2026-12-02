@@ -37,7 +37,7 @@ describe('executePython', () => {
     expect(result.ok).toBe(true);
     expect(readInput?.()).toBe('satu');
     expect(readInput?.()).toBe('dua');
-    expect(() => readInput?.()).toThrow('Input habis');
+    expect(() => readInput?.()).toThrow('Masukan simulasi latihan habis.');
   });
 
   it('mengembalikan error runtime', async () => {

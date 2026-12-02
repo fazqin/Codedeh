@@ -5,7 +5,7 @@ slug: input-pengguna
 title: Input pengguna
 exercises:
   - id: py-05-01
-    instruction: Baca nama dari stdin lalu cetak `Halo, ` diikuti nama.
+    instruction: Baca nama dari masukan simulasi dengan `input()` tanpa prompt, lalu cetak `Halo, ` diikuti nama.
     stdin: Rani
     starter: nama = input()
     check:
@@ -17,7 +17,7 @@ exercises:
       nama = input()
       print(f"Halo, {nama}")
   - id: py-05-02
-    instruction: Baca jumlah dari stdin, ubah ke integer, dan simpan di `jumlah`.
+    instruction: Baca jumlah dari masukan simulasi dengan `input()`, ubah ke integer, dan simpan di `jumlah`.
     stdin: "4"
     starter: jumlah = 0
     check:
@@ -28,14 +28,14 @@ exercises:
       - Bungkus `input()` dengan `int()`.
     solution: jumlah = int(input())
   - id: py-05-03
-    instruction: Baca nilai dari stdin dan buat `lulus` True bila nilai minimal 70.
+    instruction: Baca nilai dari masukan simulasi dengan `input()`, lalu buat `lulus` True bila nilai minimal 70.
     stdin: "75"
     starter: |
       nilai = int(input())
       lulus = False
     check:
       type: custom
-      code: lulus is True
+      code: (lulus is True, "lulus harus bernilai True")
     hints:
       - Bandingkan nilai dengan 70.
     solution: |

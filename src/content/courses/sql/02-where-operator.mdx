@@ -30,7 +30,7 @@ exercises:
     starter: SELECT ticker, volume FROM saham WHERE
     setupSql: |
       CREATE TABLE saham (ticker TEXT, harga_tutup NUMERIC, volume INTEGER);
-      INSERT INTO saham VALUES ('DATA', 105.00, 1200), ('DATA', 103.50, 980), ('DATA', 108.25, 1500);
+      INSERT INTO saham VALUES ('DATA', 105.00, 1200), ('DATA', 103.50, 980), ('DATA', 108.25, 1500), ('DATA', 106.00, 800);
     check:
       type: query
       expectedColumns: [ticker, volume]

@@ -5,26 +5,27 @@ slug: create-table-tipe-data
 title: CREATE TABLE dan tipe data
 exercises:
   - id: sql-06-01
-    instruction: Buat tabel `saham` dengan kolom ticker text, tanggal date, dan harga numeric.
+    instruction: Buat tabel `saham` dengan kolom `ticker TEXT`, `tanggal DATE`, dan `harga NUMERIC`, lalu tampilkan `column_name` dan `data_type` sesuai urutan tersebut.
     starter: |
       CREATE TABLE saham (
         -- definisikan kolom
       );
-      SELECT column_name FROM information_schema.columns WHERE table_name = 'saham' ORDER BY ordinal_position;
+      SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'saham' ORDER BY ordinal_position;
     check:
       type: query
-      expectedColumns: [column_name]
+      ordered: true
+      expectedColumns: [column_name, data_type]
       expectedRows:
-        - [ticker]
-        - [tanggal]
-        - [harga]
+        - [ticker, text]
+        - [tanggal, date]
+        - [harga, numeric]
     hints:
       - Gunakan `TEXT`, `DATE`, dan `NUMERIC`.
     solution: |
       CREATE TABLE saham (ticker TEXT, tanggal DATE, harga NUMERIC);
-      SELECT column_name FROM information_schema.columns WHERE table_name = 'saham' ORDER BY ordinal_position;
+      SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'saham' ORDER BY ordinal_position;
   - id: sql-06-02
-    instruction: Buat tabel `transaksi` dan masukkan satu transaksi.
+    instruction: Buat tabel `transaksi`, masukkan `id=1`, `produk='Notebook'`, dan `jumlah=3`, lalu tampilkan kolom `produk` dan `jumlah`.
     starter: |
       CREATE TABLE transaksi (
         id INTEGER,
@@ -44,7 +45,7 @@ exercises:
       INSERT INTO transaksi VALUES (1, 'Notebook', 3);
       SELECT produk, jumlah FROM transaksi;
   - id: sql-06-03
-    instruction: Buat tabel `nilai` dengan nilai integer dan tampilkan kolomnya.
+    instruction: Buat tabel `nilai` dengan kolom `mahasiswa TEXT` dan `skor INTEGER`, lalu tampilkan `mahasiswa` dan `skor`.
     starter: CREATE TABLE nilai (mahasiswa TEXT, skor INTEGER);
     check:
       type: query

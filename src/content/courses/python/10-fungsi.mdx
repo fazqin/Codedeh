@@ -11,9 +11,8 @@ exercises:
           pass
       total = total_harga(3, 25000)
     check:
-      type: variable
-      name: total
-      expected: 75000
+      type: custom
+      code: (callable(total_harga) and total_harga(3, 25000) == 75000 and total_harga(2, 10000) == 20000, "total_harga harus mengembalikan jumlah dikali harga")
     hints:
       - Gunakan `return jumlah * harga`.
     solution: |
@@ -44,7 +43,7 @@ exercises:
       kategori = kategori_nilai(91)
     check:
       type: custom
-      code: kategori == "tinggi"
+      code: (callable(kategori_nilai) and kategori_nilai(84) != "tinggi" and kategori_nilai(85) == "tinggi" and kategori_nilai(91) == "tinggi", "kategori_nilai harus memakai batas minimal 85")
     hints:
       - Kembalikan string dengan `return`.
     solution: |

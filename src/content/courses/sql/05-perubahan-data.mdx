@@ -5,7 +5,7 @@ slug: perubahan-data
 title: INSERT, UPDATE, DELETE
 exercises:
   - id: sql-05-01
-    instruction: Tambahkan pelanggan Citra dari Bandung, lalu tampilkan semua pelanggan.
+    instruction: Tambahkan pelanggan Citra dari Bandung, lalu tampilkan seluruh tabel pelanggan dengan kolom `id`, `nama`, dan `kota`.
     starter: |
       INSERT INTO pelanggan (id, nama, kota) VALUES
         -- tambahkan baris
@@ -24,21 +24,23 @@ exercises:
       INSERT INTO pelanggan (id, nama, kota) VALUES (2, 'Citra', 'Bandung');
       SELECT id, nama, kota FROM pelanggan;
   - id: sql-05-02
-    instruction: Ubah status Citra menjadi `lulus`.
-    starter: UPDATE mahasiswa SET status = '' WHERE
+    instruction: Ubah hanya status Citra menjadi `lulus`, lalu tampilkan seluruh tabel mahasiswa dengan kolom `nama` dan `status`.
+    starter: UPDATE mahasiswa SET status = '' WHERE nama = '';
     setupSql: |
       CREATE TABLE mahasiswa (nama TEXT, status TEXT);
-      INSERT INTO mahasiswa VALUES ('Alya', 'lulus'), ('Citra', 'remedial');
+      INSERT INTO mahasiswa VALUES ('Alya', 'lulus'), ('Citra', 'remedial'), ('Deni', 'remedial');
     check:
       type: query
       expectedColumns: [nama, status]
       expectedRows:
+        - [Alya, lulus]
         - [Citra, lulus]
+        - [Deni, remedial]
     hints:
       - Pastikan `WHERE nama = 'Citra'` ada.
     solution: |
       UPDATE mahasiswa SET status = 'lulus' WHERE nama = 'Citra';
-      SELECT nama, status FROM mahasiswa WHERE nama = 'Citra';
+      SELECT nama, status FROM mahasiswa;
   - id: sql-05-03
     instruction: Hapus transaksi dengan id 3, lalu tampilkan id yang tersisa.
     starter: DELETE FROM penjualan WHERE

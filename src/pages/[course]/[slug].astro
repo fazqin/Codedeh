@@ -1,32 +1,42 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Exercise from '../../components/Exercise';
-import ChapterProgress from '../../components/ChapterProgress';
+import ChapterWorkspace from '../../components/ChapterWorkspace';
+import type { ChapterSummary } from '../../lib/chapter-navigation';
 
 export async function getStaticPaths() {
   const chapters = await getCollection('courses');
   if (chapters.length === 0) {
     throw new Error('Koleksi courses kosong. Pastikan src/content/courses berisi file MDX dan loader glob terkonfigurasi.');
   }
+  const allChapters: ChapterSummary[] = chapters.map((item) => ({
+    course: item.data.course,
+    chapter: item.data.chapter,
+    slug: item.data.slug,
+    title: item.data.title,
+  }));
   return chapters.map((chapter) => ({
     params: { course: chapter.data.course, slug: chapter.data.slug },
-    props: { chapter },
+    props: { chapter, allChapters },
   }));
 }
 
-const { chapter } = Astro.props;
+const { chapter, allChapters } = Astro.props;
 const { Content } = await render(chapter);
 ---
 
-<Base title={`${chapter.data.title} — Codingdeh!`}>
-  <main class="mx-auto max-w-3xl space-y-6 px-4 py-8">
-    <article class="prose max-w-none">
+<Base title={`${chapter.data.title} — Codingdeh!`} fullViewport>
+  <main class="flex min-h-0 flex-1 flex-col">
+    <ChapterWorkspace
+      course={chapter.data.course}
+      chapterSlug={chapter.data.slug}
+      chapterTitle={chapter.data.title}
+      chapterNumber={chapter.data.chapter}
+      exercises={chapter.data.exercises}
+      allChapters={allChapters}
+      client:load
+    >
       <Content />
-    </article>
-    <ChapterProgress course={chapter.data.course} chapter={chapter.data.slug} exercises={chapter.data.exercises} client:load />
-    <div class="space-y-6">
-      {chapter.data.exercises.map((exercise) => <Exercise exercise={exercise} course={chapter.data.course} chapter={chapter.data.slug} client:load />)}
-    </div>
+    </ChapterWorkspace>
   </main>
 </Base>

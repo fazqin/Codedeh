@@ -8,9 +8,8 @@ exercises:
     instruction: Simpan harga penutupan 105.0 sebagai `float` di variabel `harga`.
     starter: harga = 0
     check:
-      type: variable
-      name: harga
-      expected: 105.0
+      type: custom
+      code: (isinstance(harga, float) and harga == 105.0, "harga harus bertipe float dan bernilai 105.0")
     hints:
       - Tulis angka dengan titik desimal.
     solution: harga = 105.0
@@ -33,7 +32,7 @@ exercises:
     starter: is_lulus = False
     check:
       type: custom
-      code: isinstance(is_lulus, bool) and is_lulus is True
+      code: (isinstance(is_lulus, bool) and is_lulus is True, "is_lulus harus berupa boolean True")
     hints:
       - Boolean ditulis `True` atau `False`.
     solution: is_lulus = True

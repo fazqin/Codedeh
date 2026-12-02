@@ -16,6 +16,7 @@ const check = z.discriminatedUnion('type', [
     expectedColumns: z.array(z.string()),
     expectedRows: z.array(z.array(z.unknown())),
     ordered: z.boolean().optional(),
+    minRows: z.number().int().nonnegative().optional(),
   }),
   z.object({
     type: z.literal('custom'),
