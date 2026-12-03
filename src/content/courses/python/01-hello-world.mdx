@@ -2,7 +2,7 @@
 course: python
 chapter: 1
 slug: hello-world
-title: Hello World dan print()
+title: "Hello World dan `print()`"
 exercises:
   - id: py-01-01
     instruction: "Cetak teks persis: `Halo, Codingdeh!`."
@@ -38,10 +38,48 @@ exercises:
 
 # Hello World dan `print()`
 
-Python dapat menampilkan teks dengan fungsi `print()`. Teks ditulis sebagai string di antara tanda kutip.
+Di bab ini kamu akan belajar menjalankan program Python pertamamu dan menampilkan teks serta nilai data ke layar, karena memeriksa keluaran adalah langkah paling awal saat mengolah data.
+
+Untuk menampilkan sesuatu di layar, Python menyediakan fungsi `print()`. Segala teks—yang di pemrograman disebut **string**—harus ditulis di dalam tanda kutip ganda (`"..."`) atau kutip tunggal (`'...'`), sedangkan angka boleh ditulis langsung tanpa tanda kutip. Baris yang diawali tanda pagar (`#`) adalah **komentar** (*comment*): Python mengabaikannya, dan kamu memakainya untuk menulis catatan di kode.
+
+Kamu juga bisa menyimpan nilai ke dalam sebuah **variabel** memakai tanda sama dengan (`=`), misalnya `batas_lulus = 70` atau `mata_kuliah = "Statistika"`. Untuk menyisipkan isi variabel ke dalam teks secara rapi, gunakan **f-string** (*formatted string*): tulis huruf `f` tepat sebelum tanda kutip pembuka, lalu letakkan nama variabel di dalam kurung kurawal `{...}`.
+
+## Cara memakai Codingdeh!
+
+Tulis kodemu di panel editor di sebelah kanan. Klik **Run** untuk menjalankan kode dan melihat hasilnya di panel keluaran bernama **Terminal** di bawah editor. Jika sudah yakin dengan jawabanmu, klik **Cek Jawaban** untuk menilai hasilnya secara otomatis. Bila merasa macet, klik **Petunjuk** untuk membuka arahan bertahap. Jika pada kode awal latihan terdapat tanda `___`, ganti bagian tersebut dengan kode yang tepat sebelum menjalankan program.
 
 ```python
-print("Halo, dunia!")
+# Menampilkan teks dan ringkasan nilai mahasiswa
+mata_kuliah = "Sains Data"
+batas_lulus = 70
+
+print("Selamat datang di Codingdeh!")
+print(f"Mata kuliah: {mata_kuliah}")
+print(f"Nilai minimum lulus: {batas_lulus}")
 ```
 
-Coba selesaikan latihan berikut secara berurutan. Tombol **Cek Jawaban** menjalankan kode lalu membandingkan hasilnya dengan aturan latihan.
+**Output:**
+
+```text
+Selamat datang di Codingdeh!
+Mata kuliah: Sains Data
+Nilai minimum lulus: 70
+```
+
+Kalau variabel sudah dibuat dengan nilai awal, misalnya `nilai = 0`, kamu cukup menulis ulang `nilai = 85` di baris baru untuk mengganti isinya.
+
+```python
+nama_mahasiswa = "Alya"
+nilai = 0
+nilai = 85
+
+print(f"Halo, {nama_mahasiswa}! Nilaimu {nilai}")
+```
+
+**Output:**
+
+```text
+Halo, Alya! Nilaimu 85
+```
+
+**Kesalahan umum:** Pemula sering lupa menutup tanda kutip atau menulis teks tanpa tanda kutip seperti `print(Halo)` sehingga muncul error. Hati-hati juga saat memakai f-string: jika kamu lupa menulis huruf `f` di depan tanda kutip, Python akan mencetak tulisan `{nama}` apa adanya alih-alih isinya.

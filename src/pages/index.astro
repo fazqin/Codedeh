@@ -3,8 +3,16 @@ import Base from '../layouts/Base.astro';
 import Navigation from '../components/Navigation';
 import ProgressTools from '../components/ProgressTools';
 import { getCollection } from 'astro:content';
+import { sortChapters, type ChapterSummary } from '../lib/chapter-navigation';
 
-const chapters = await getCollection('courses');
+const chapters: ChapterSummary[] = sortChapters(
+  (await getCollection('courses')).map((item) => ({
+    course: item.data.course,
+    chapter: item.data.chapter,
+    slug: item.data.slug,
+    title: item.data.title,
+  })),
+);
 ---
 
 <Base title="Codingdeh!">

@@ -66,6 +66,52 @@ exercises:
           print(angka)
 ---
 
-# Loop
+# Loop (for, while)
 
-`for` mengulang setiap elemen iterable. `while` mengulang selama kondisi bernilai benar; ubah kondisi di dalam loop agar loop berhenti.
+Di bab ini kamu akan belajar mengulang pekerjaan secara otomatis dengan `for` dan `while`, agar kamu bisa menjumlahkan ratusan transaksi atau menyaring nilai mahasiswa tanpa menyalin kode berulang kali.
+
+**Loop `for`** memproses setiap elemen di dalam `list` satu per satu dari awal hingga akhir. Bentuknya `for item in daftar:` diikuti blok kode berindentasi. Kamu bisa menggabungkan `for` dengan variabel **akumulator** (penyimpan hasil sementara yang diawali `0`) memakai operator `+=`, misalnya `total += nominal` yang artinya `total = total + nominal`. Di dalam `for`, kamu juga bebas menyisipkan `if` untuk menghitung data yang memenuhi syarat saja.
+
+Berbeda dari `for`, **loop `while`** terus mengulang selama suatu kondisi bernilai `True`. Karena itu, kamu wajib mengubah variabel di dalam blok `while` (misalnya `hitung += 1`) supaya kondisinya suatu saat menjadi `False` dan perulangan berhenti.
+
+```python
+transaksi = [75000, 170000, 50000]
+total = 0
+
+for nominal in transaksi:
+    total += nominal
+
+print(f"Total omzet: {total}")
+```
+
+**Output:**
+
+```text
+Total omzet: 295000
+```
+
+Contoh kedua menunjukkan penggabungan `for` dengan `if` untuk menghitung nilai lulus, serta pemakaian `while` dengan batas iterasi yang jelas.
+
+```python
+nilai = [88, 72, 64, 91]
+jumlah_lulus = 0
+for angka in nilai:
+    if angka >= 70:
+        jumlah_lulus += 1
+
+hitung = 0
+while hitung < 3:
+    hitung += 1
+
+print(jumlah_lulus)
+print(hitung)
+```
+
+**Output:**
+
+```text
+3
+3
+```
+
+**Kesalahan umum:** Menulis `total = nominal` di dalam loop `for` alih-alih `total += nominal` sehingga nilai sebelumnya tertimpa. Pada loop `while`, lupa menaikkan nilai penghitung membuat program terjebak berputar selamanya (*infinite loop*) sampai dihentikan batas waktu 10 detik.

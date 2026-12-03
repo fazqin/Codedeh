@@ -4,6 +4,7 @@ import {
   clampStep,
   courseNavigation,
   nextButtonAction,
+  sortChapters,
   stepStatusLabel,
   type ChapterSummary,
 } from '../src/lib/chapter-navigation';
@@ -48,6 +49,24 @@ describe('chapter navigation', () => {
     const last = courseNavigation(sampleChapters, 'python', 'tipe-data');
     expect(last.prevChapter?.slug).toBe('variabel');
     expect(last.nextChapter).toBeNull();
+  });
+
+  it('mengurutkan bab 1..12 secara numerik dari data acak (bab 10 setelah bab 9, bukan bab 1)', () => {
+    const shuffled: ChapterSummary[] = [10, 2, 12, 1, 9, 5, 11, 3, 7, 4, 8, 6].map((num) => ({
+      course: 'python',
+      chapter: num,
+      slug: `bab-${num}`,
+      title: `Bab ${num}`,
+    }));
+    const sorted = sortChapters(shuffled);
+    expect(sorted.map((item) => item.chapter)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(sorted.map((item) => item.slug)).toEqual([
+      'bab-1', 'bab-2', 'bab-3', 'bab-4', 'bab-5', 'bab-6',
+      'bab-7', 'bab-8', 'bab-9', 'bab-10', 'bab-11', 'bab-12',
+    ]);
+
+    const nav9 = courseNavigation(shuffled, 'python', 'bab-9');
+    expect(nav9.nextChapter?.chapter).toBe(10);
   });
 
   it('menentukan tombol Lanjut, Bab berikutnya, dan Selesai', () => {

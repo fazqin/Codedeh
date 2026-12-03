@@ -57,6 +57,54 @@ exercises:
           pass
 ---
 
-# Penanganan error
+# Penanganan error (try/except)
 
-`try/except` menangani error yang diperkirakan, misalnya input yang bukan angka. Tangani exception yang spesifik agar error pemrograman lain tidak tertutup.
+Di bab ini kamu akan belajar menangani kesalahan data—seperti teks bukan angka atau pembagian dengan nol—memakai `try/except` supaya program tidak langsung berhenti mendadak saat memproses data kotor.
+
+Ketika Python menemui masalah saat kode berjalan, ia melempar **exception** (error). Contoh yang paling sering muncul di data adalah **`ValueError`** (misalnya `int("abc")` gagal mengubah huruf jadi angka) dan **`ZeroDivisionError`** (membagi angka dengan `0`).
+
+Dengan blok **`try:`**, kamu menaruh kode yang berisiko gagal di dalamnya. Jika tidak ada error, blok `try` berjalan sampai selesai dan bagian `except` dilewati. Jika error terjadi, Python langsung melompat ke blok **`except NamaError:`** yang cocok untuk menjalankan tindakan cadangan. Biasakan selalu menyebut jenis *exception* yang spesifik, bukan `except:` kosong, agar bug lain tidak ikut tersembunyi.
+
+```python
+teks = "abc"
+
+try:
+    angka = int(teks)
+    print(f"Berhasil: {angka}")
+except ValueError:
+    print("Data bukan angka yang valid")
+```
+
+**Output:**
+
+```text
+Data bukan angka yang valid
+```
+
+Contoh berikut menunjukkan penanganan pembagian dengan nol sekaligus kondisi ketika konversi di dalam `try` berhasil tanpa memicu `except`.
+
+```python
+try:
+    rata_rata = 88 / 0
+except ZeroDivisionError:
+    rata_rata = 0
+    print("Pembagi tidak boleh nol")
+
+aman = False
+try:
+    nilai = int("88")
+    aman = True
+except ValueError:
+    pass
+
+print(rata_rata, aman)
+```
+
+**Output:**
+
+```text
+Pembagi tidak boleh nol
+0 True
+```
+
+**Kesalahan umum:** Menangkap jenis error yang salah, misalnya menaruh `except ZeroDivisionError:` untuk kode `int("abc")` yang menghasilkan `ValueError`—program tetap akan berhenti karena error-nya tidak cocok. Kesalahan lain adalah menaruh kode sukses setelah baris gagal di dalam `try` tanpa menyadarinya akan terlewati bila error terjadi.

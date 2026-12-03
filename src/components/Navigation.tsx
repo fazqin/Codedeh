@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react';
-import type { CollectionEntry } from 'astro:content';
+import { useEffect, useMemo, useState } from 'react';
+import { sortChapters, type ChapterSummary } from '../lib/chapter-navigation';
 import { loadNavigationProgress } from '../lib/progress';
 
-type Chapter = CollectionEntry<'courses'>;
-
 interface Props {
-  chapters: Chapter[];
+  chapters: ChapterSummary[];
 }
 
 export default function Navigation({ chapters }: Props) {
   const [completed, setCompleted] = useState(new Set<string>());
   const [lastPosition, setLastPosition] = useState<{ course: string; chapter: string } | null>(null);
   const [error, setError] = useState('');
+
+  const sortedChapters = useMemo(() => sortChapters(chapters), [chapters]);
 
   useEffect(() => {
     loadNavigationProgress()
@@ -22,18 +22,18 @@ export default function Navigation({ chapters }: Props) {
       .catch((value) => setError(value instanceof Error ? value.message : String(value)));
   }, []);
 
-  const unfinished = chapters.find((chapter) => !completed.has(`${chapter.data.course}/${chapter.data.slug}`));
-  const target = lastPosition && chapters.some(
-    (chapter) => chapter.data.course === lastPosition.course && chapter.data.slug === lastPosition.chapter,
+  const unfinished = sortedChapters.find((chapter) => !completed.has(`${chapter.course}/${chapter.slug}`));
+  const target = lastPosition && sortedChapters.some(
+    (chapter) => chapter.course === lastPosition.course && chapter.slug === lastPosition.chapter,
   )
     ? lastPosition
     : unfinished
-      ? { course: unfinished.data.course, chapter: unfinished.data.slug }
-      : chapters[0]
-        ? { course: chapters[0].data.course, chapter: chapters[0].data.slug }
+      ? { course: unfinished.course, chapter: unfinished.slug }
+      : sortedChapters[0]
+        ? { course: sortedChapters[0].course, chapter: sortedChapters[0].slug }
         : null;
 
-  const courses = [...new Set(chapters.map((chapter) => chapter.data.course))];
+  const courses = [...new Set(sortedChapters.map((chapter) => chapter.course))];
 
   return (
     <section className="space-y-4 rounded border border-slate-200 p-4">
@@ -43,8 +43,8 @@ export default function Navigation({ chapters }: Props) {
       </div>
       {error && <p role="alert" className="text-red-700">Progres belum dimuat: {error}</p>}
       {courses.map((course) => {
-        const courseChapters = chapters.filter((chapter) => chapter.data.course === course);
-        const done = courseChapters.filter((chapter) => completed.has(`${course}/${chapter.data.slug}`)).length;
+        const courseChapters = sortedChapters.filter((chapter) => chapter.course === course);
+        const done = courseChapters.filter((chapter) => completed.has(`${course}/${chapter.slug}`)).length;
         return (
           <section key={course} className="space-y-2">
             <div className="flex items-center justify-between gap-3">
@@ -59,10 +59,10 @@ export default function Navigation({ chapters }: Props) {
             />
             <ul className="space-y-3">
               {courseChapters.map((chapter) => {
-                const key = `${chapter.data.course}/${chapter.data.slug}`;
+                const key = `${chapter.course}/${chapter.slug}`;
                 const isDone = completed.has(key);
                 return <li key={key} className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                  <a href={`/${key}`} className="text-blue-700 underline">{chapter.data.title}</a>
+                  <a href={`/${key}`} className="text-blue-700 underline">{chapter.title}</a>
                   <span className="text-sm text-slate-600">{isDone ? 'Selesai' : 'Belum selesai'}</span>
                 </li>;
               })}

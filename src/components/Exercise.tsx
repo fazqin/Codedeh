@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import CodeEditor from './CodeEditor';
-import { renderInlineCode } from './InlineCode';
+import MarkdownText from './MarkdownText';
 import type { ExerciseDefinition } from '../lib/content-types';
 import { validate, type ValidationResult } from '../lib/validator';
 import { PythonRunner, SqlRunner } from '../lib/runners';
@@ -198,7 +198,7 @@ export default function Exercise({ exercise, course, chapter, runner }: Props) {
   return (
     <section className="space-y-3 rounded border border-slate-200 p-4" aria-labelledby={`${exercise.id}-title`}>
       <h2 id={`${exercise.id}-title`} className="text-xl font-semibold">Latihan {exercise.id} {passed && <span aria-label="Selesai">✓</span>}</h2>
-      <p>{renderInlineCode(exercise.instruction)}</p>
+      <MarkdownText text={exercise.instruction} />
       {exercise.stdin !== undefined && <div>
         <p id={`${exercise.id}-input-label`} className="font-semibold">Masukan simulasi latihan</p>
         <pre aria-labelledby={`${exercise.id}-input-label`} className="overflow-auto whitespace-pre-wrap rounded bg-slate-100 p-3">{exercise.stdin}</pre>
@@ -212,7 +212,7 @@ export default function Exercise({ exercise, course, chapter, runner }: Props) {
         {hasNextHint && <button type="button" onClick={() => setHintIndex((index) => index + 1)} disabled={running} className="rounded border border-slate-400 px-4 py-2">Petunjuk</button>}
         {canShowSolution && <button type="button" onClick={() => setCode(exercise.solution)} disabled={running} className="rounded border border-slate-400 px-4 py-2">Lihat Solusi</button>}
       </div>
-      {hintIndex > 0 && <ol className="list-decimal pl-5">{exercise.hints.slice(0, hintIndex).map((hint) => <li key={hint}>{renderInlineCode(hint)}</li>)}</ol>}
+      {hintIndex > 0 && <ol className="list-decimal space-y-2 pl-5">{exercise.hints.slice(0, hintIndex).map((hint) => <li key={hint}><MarkdownText text={hint} compact /></li>)}</ol>}
       {progressError && <p role="alert" className="rounded bg-red-100 p-3 text-red-800">Progres belum dimuat: {progressError}</p>}
       {feedback && <div role="status" className={feedback.passed ? 'rounded bg-green-100 p-3 text-green-900' : 'rounded bg-amber-100 p-3 text-amber-900'}>
         <p className="font-semibold">{feedback.message}</p>

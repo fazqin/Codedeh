@@ -3,11 +3,45 @@ import type { RunRequest, RunResult } from './types';
 export interface PythonRuntime {
   setStdout(options: { batched: (text: string) => void }): void;
   setStderr(options: { batched: (text: string) => void }): void;
-  setStdin(options: { stdin: () => string }): void;
+  setStdin(options: { stdin: () => string | null | undefined }): void;
   runPythonAsync(code: string): Promise<unknown>;
   getGlobal?: (name: string) => unknown;
   getGlobalRepr?: (name: string) => string | undefined;
 }
+
+const RUNTIME_PREPARE_CODE = `
+def __codingdeh_prepare():
+    import builtins, os, tempfile
+    orig_input = getattr(builtins, "__codingdeh_orig_input", builtins.input)
+    builtins.__codingdeh_orig_input = orig_input
+    def _silent_prompt_input(prompt=""):
+        try:
+            return orig_input("")
+        except EOFError:
+            raise EOFError("Masukan simulasi latihan habis.") from None
+    builtins.input = _silent_prompt_input
+    prev_cwd = os.getcwd()
+    run_dir = tempfile.mkdtemp(prefix="codingdeh_")
+    os.chdir(run_dir)
+    builtins.__codingdeh_run_state = (prev_cwd, run_dir)
+__codingdeh_prepare()
+del __codingdeh_prepare
+`.trim();
+
+const RUNTIME_CLEANUP_CODE = `
+def __codingdeh_cleanup():
+    import builtins, os, shutil
+    state = getattr(builtins, "__codingdeh_run_state", None)
+    if state:
+        prev_cwd, run_dir = state
+        try:
+            os.chdir(prev_cwd)
+        finally:
+            shutil.rmtree(run_dir, ignore_errors=True)
+        delattr(builtins, "__codingdeh_run_state")
+__codingdeh_cleanup()
+del __codingdeh_cleanup
+`.trim();
 
 export function runtimeLoadError(error: unknown): RunResult {
   return {
@@ -38,14 +72,10 @@ export async function executePython(runtime: PythonRuntime, req: RunRequest): Pr
     runtime.setStdout({ batched: (text) => output.push(text) });
     runtime.setStderr({ batched: (text) => output.push(text) });
     runtime.setStdin({
-      stdin: () => {
-        if (inputIndex >= input.length) {
-          throw new Error('Masukan simulasi latihan habis.');
-        }
-        return input[inputIndex++];
-      },
+      stdin: () => (inputIndex < input.length ? input[inputIndex++] : null),
     });
 
+    await runtime.runPythonAsync(RUNTIME_PREPARE_CODE);
     await runtime.runPythonAsync(req.code);
     const result: RunResult = { ok: true, stdout: output.join('\n') };
 
@@ -69,5 +99,11 @@ export async function executePython(runtime: PythonRuntime, req: RunRequest): Pr
     return result;
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  } finally {
+    try {
+      await runtime.runPythonAsync(RUNTIME_CLEANUP_CODE);
+    } catch {
+      // Ignore cleanup errors on mocked or aborted runtimes.
+    }
   }
 }

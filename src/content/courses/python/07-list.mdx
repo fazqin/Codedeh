@@ -44,9 +44,45 @@ exercises:
 
 # List
 
-`list` menyimpan banyak nilai secara berurutan. Akses elemen memakai indeks mulai dari 0, dan `append()` menambahkan elemen di akhir.
+Di bab ini kamu akan belajar menyimpan banyak data secara berurutan di dalam satu wadah bernama `list`, sehingga daftar nilai atau harga saham harian bisa dikelola tanpa membuat puluhan variabel terpisah.
+
+**`list`** dibuat dengan kurung siku `[...]` dan tiap elemen dipisahkan koma, misalnya `nilai = [88, 72, 64]`. Untuk mengambil satu elemen, tuliskan posisinya—yang disebut **indeks** (*index*)—di dalam kurung siku. Ingat bahwa indeks di Python selalu **dimulai dari `0`**, bukan `1`. Jadi `nilai[0]` adalah `88`, dan `nilai[1]` adalah `72`. Kamu juga bisa mengubah elemen tertentu secara langsung, misalnya `nilai[2] = 70`.
+
+Untuk mengetahui banyaknya elemen di dalam `list`, gunakan fungsi **`len()`** (*length*), misalnya `len(nilai)` menghasilkan `3`. Jika ada data baru masuk, gunakan method **`.append()`** untuk menambahkannya ke posisi paling akhir, misalnya `nilai.append(91)`.
 
 ```python
 nilai = [88, 72, 64]
-nilai.append(91)
+pertama = nilai[0]
+nilai[2] = 68
+
+print(f"Nilai pertama: {pertama}")
+print(f"Jumlah data: {len(nilai)}")
+print(nilai)
 ```
+
+**Output:**
+
+```text
+Nilai pertama: 88
+Jumlah data: 3
+[88, 72, 68]
+```
+
+Contoh berikut memperlihatkan cara menambahkan data harga penutupan saham baru ke akhir `list` lalu memeriksa panjang terbarunya.
+
+```python
+harga = [105.0, 103.5, 108.25]
+harga.append(109.75)
+
+print(harga)
+print(f"Total hari pengamatan: {len(harga)}")
+```
+
+**Output:**
+
+```text
+[105.0, 103.5, 108.25, 109.75]
+Total hari pengamatan: 4
+```
+
+**Kesalahan umum:** Mengakses elemen pertama memakai indeks `1` (`nilai[1]` mengambil elemen kedua), atau mengakses indeks yang melebihi panjang list seperti `nilai[3]` pada list berisi 3 item (`IndexError`). Hati-hati juga: `nilai.append(91)` langsung mengubah list aslinya dan tidak perlu ditulis `nilai = nilai.append(91)`.

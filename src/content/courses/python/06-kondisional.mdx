@@ -21,7 +21,7 @@ exercises:
       else:
           print("remedial")
   - id: py-06-02
-    instruction: Simpan `tinggi` jika perubahan harga positif, atau `turun` jika tidak, di variabel `arah`.
+    instruction: Simpan `naik` jika perubahan harga positif, atau `turun` jika tidak, di variabel `arah`.
     starter: |
       buka = 105.0
       tutup = 103.5
@@ -35,7 +35,7 @@ exercises:
     solution: |
       buka = 105.0
       tutup = 103.5
-      arah = "tinggi" if tutup > buka else "turun"
+      arah = "naik" if tutup > buka else "turun"
   - id: py-06-03
     instruction: Buat `kategori` berisi `tinggi` untuk nilai >= 85, `sedang` untuk nilai >= 70, dan `rendah` selainnya.
     starter: |
@@ -56,13 +56,50 @@ exercises:
           kategori = "rendah"
 ---
 
-# Kondisional
+# Kondisional (if/elif/else)
 
-Kondisional memilih blok kode berdasarkan nilai boolean. `elif` menangani kondisi lanjutan, sedangkan `else` menjadi pilihan terakhir.
+Di bab ini kamu akan belajar mengarahkan program mengambil keputusan berbeda berdasarkan syarat tertentu, misalnya menentukan status kelulusan mahasiswa atau arah pergerakan harga saham.
+
+Blok **kondisional** dimulai dengan kata kunci `if` diikuti kondisi boolean dan tanda titik dua (`:`). Baris di dalam blok `if` wajib menjorok ke dalam (**indentasi**, umumnya 4 spasi) agar Python tahu kode mana yang hanya dijalankan saat kondisi bernilai `True`.
+
+Untuk menangani pilihan lain saat kondisi `if` bernilai `False`, tambahkan `else:`. Jika ada lebih dari dua kemungkinan—misalnya membagi nilai ke kategori `tinggi`, `sedang`, dan `rendah`—sisipkan `elif` (*else if*) di antara `if` dan `else`. Python memeriksa kondisi dari atas ke bawah dan langsung berhenti di cabang pertama yang bernilai `True`, jadi urutkan rentang angka dari batas terbesar ke terkecil.
 
 ```python
+nilai = 64
+
 if nilai >= 70:
     status = "lulus"
 else:
     status = "remedial"
+
+print(status)
 ```
+
+**Output:**
+
+```text
+remedial
+```
+
+Contoh kedua menunjukkan percabangan tiga tingkat dengan `if`, `elif`, dan `else` pada data nilai mahasiswa.
+
+```python
+nilai = 88
+
+if nilai >= 85:
+    kategori = "tinggi"
+elif nilai >= 70:
+    kategori = "sedang"
+else:
+    kategori = "rendah"
+
+print(f"Nilai {nilai} masuk kategori {kategori}")
+```
+
+**Output:**
+
+```text
+Nilai 88 masuk kategori tinggi
+```
+
+**Kesalahan umum:** Lupa tanda titik dua (`:`) di akhir baris `if`/`elif`/`else` atau tidak memberi indentasi 4 spasi pada baris di bawahnya (`IndentationError`). Selain itu, menulis `elif nilai >= 70:` sebelum `if nilai >= 85:` akan menjebak nilai `88` masuk ke `"sedang"`.

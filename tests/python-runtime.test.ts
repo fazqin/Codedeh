@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { join } from 'node:path';
 import { executePython, runtimeLoadError, type PythonRuntime } from '../src/lib/runners/python-runtime';
 import { PythonRunner } from '../src/lib/runners';
 
@@ -27,8 +28,8 @@ describe('executePython', () => {
     });
   });
 
-  it('membaca stdin per baris dan menolak input habis', async () => {
-    let readInput: (() => string) | undefined;
+  it('membaca stdin per baris dan mengembalikan null saat habis', async () => {
+    let readInput: (() => string | null | undefined) | undefined;
     const r = runtime(async () => undefined);
     r.setStdin = ({ stdin }) => {
       readInput = stdin;
@@ -37,7 +38,7 @@ describe('executePython', () => {
     expect(result.ok).toBe(true);
     expect(readInput?.()).toBe('satu');
     expect(readInput?.()).toBe('dua');
-    expect(() => readInput?.()).toThrow('Masukan simulasi latihan habis.');
+    expect(readInput?.()).toBeNull();
   });
 
   it('mengembalikan error runtime', async () => {
@@ -46,6 +47,45 @@ describe('executePython', () => {
       timeoutMs: 10_000,
     });
     expect(result).toEqual({ ok: false, error: 'SyntaxError' });
+  });
+
+  it('mengabaikan argumen prompt input() dan tetap memutus saat masukan habis pada Pyodide nyata', async () => {
+    const { loadPyodide } = await import('pyodide');
+    const pyodide = await loadPyodide({ indexURL: join(process.cwd(), 'node_modules', 'pyodide') + '/' });
+    const pyRuntime: PythonRuntime = {
+      setStdout: pyodide.setStdout.bind(pyodide),
+      setStderr: pyodide.setStderr.bind(pyodide),
+      setStdin: pyodide.setStdin.bind(pyodide),
+      runPythonAsync: pyodide.runPythonAsync.bind(pyodide),
+    };
+
+    const okResult = await executePython(pyRuntime, {
+      code: 'nama = input("Nama: ")\nprint(f"Halo, {nama}")',
+      stdin: 'Rani',
+      timeoutMs: 10_000,
+    });
+    expect(okResult).toEqual({ ok: true, stdout: 'Halo, Rani' });
+
+    const emptyResult = await executePython(pyRuntime, {
+      code: 'input("Nama: ")\ninput("Lagi: ")',
+      stdin: 'Rani',
+      timeoutMs: 10_000,
+    });
+    expect(emptyResult.ok).toBe(false);
+    expect(emptyResult.error).toContain('Masukan simulasi latihan habis.');
+
+    const writeResult = await executePython(pyRuntime, {
+      code: 'with open("uji.txt", "w") as f:\n    f.write("Alya")',
+      timeoutMs: 10_000,
+    });
+    expect(writeResult.ok).toBe(true);
+
+    const staleRead = await executePython(pyRuntime, {
+      code: 'with open("uji.txt", "r") as f:\n    print(f.read())',
+      timeoutMs: 10_000,
+    });
+    expect(staleRead.ok).toBe(false);
+    expect(staleRead.error).toContain('FileNotFoundError');
   });
 });
 

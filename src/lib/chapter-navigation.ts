@@ -45,6 +45,22 @@ export function stepStatusLabel(step: number, exerciseCount: number): string {
   return `Latihan ${current} / ${exerciseCount}`;
 }
 
+const COURSE_ORDER: Record<ChapterSummary['course'], number> = {
+  python: 0,
+  sql: 1,
+  javascript: 2,
+};
+
+/** Sort chapters by course order and numerically ascending by frontmatter `chapter`. */
+export function sortChapters<T extends ChapterSummary>(chapters: readonly T[]): T[] {
+  return [...chapters].sort((left, right) => {
+    if (left.course !== right.course) {
+      return (COURSE_ORDER[left.course] ?? 99) - (COURSE_ORDER[right.course] ?? 99);
+    }
+    return left.chapter - right.chapter;
+  });
+}
+
 /** Return chapters of the target course sorted ascending by chapter number, plus adjacent chapters. */
 export function courseNavigation(
   allChapters: ChapterSummary[],
@@ -55,9 +71,7 @@ export function courseNavigation(
   prevChapter: ChapterSummary | null;
   nextChapter: ChapterSummary | null;
 } {
-  const courseChapters = allChapters
-    .filter((item) => item.course === course)
-    .sort((left, right) => left.chapter - right.chapter);
+  const courseChapters = sortChapters(allChapters).filter((item) => item.course === course);
   const currentIndex = courseChapters.findIndex((item) => item.slug === currentSlug);
   return {
     courseChapters,

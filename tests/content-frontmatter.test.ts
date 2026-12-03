@@ -16,14 +16,25 @@ async function mdxFiles(root: string): Promise<string[]> {
 }
 
 describe('frontmatter konten', () => {
-  it('mem-parse dan memvalidasi semua file MDX dengan schema konten', async () => {
+  it('mem-parse dan memvalidasi semua file MDX dengan schema konten dan ID unik', async () => {
     const files = await mdxFiles(join(process.cwd(), 'src', 'content', 'courses'));
     expect(files).toHaveLength(22);
+    const seenIds = new Set<string>();
+
     for (const file of files) {
       const source = await readFile(file, 'utf8');
       const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---/u);
       expect(match, file).not.toBeNull();
-      expect(() => courseSchema.parse(parse(match?.[1] ?? '')), file).not.toThrow();
+      const parsed = courseSchema.parse(parse(match?.[1] ?? ''));
+      for (const exercise of parsed.exercises) {
+        expect(seenIds.has(exercise.id), exercise.id).toBe(false);
+        seenIds.add(exercise.id);
+      }
+      if (parsed.course === 'python' && [5, 9, 12].includes(parsed.chapter)) {
+        for (const exercise of parsed.exercises) {
+          expect(exercise.hints.length, exercise.id).toBeGreaterThanOrEqual(3);
+        }
+      }
     }
   });
 });

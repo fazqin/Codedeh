@@ -5,8 +5,26 @@ slug: dictionary-tuple-set
 title: Dictionary, tuple, set
 exercises:
   - id: py-09-01
-    instruction: Buat `profil` dengan kunci `nama` bernilai `Alya` dan `jurusan` bernilai `Informatika`.
-    starter: profil = {}
+    instruction: |
+      Buat dictionary bernama `profil` dengan kunci `"nama"` bernilai `"Alya"` dan kunci `"jurusan"` bernilai `"Informatika"`.
+
+      **Contoh serupa:**
+      ```python
+      produk = {"kode": "NB-01", "kategori": "Alat tulis"}
+      print(produk)
+      ```
+      Output:
+      ```text
+      {'kode': 'NB-01', 'kategori': 'Alat tulis'}
+      ```
+
+      **Langkah:**
+      1. Gunakan tanda kurung kurawal `{...}` di variabel `profil`.
+      2. Isi nilai kunci `"nama"` dengan string `"Alya"`.
+      3. Isi nilai kunci `"jurusan"` dengan string `"Informatika"`.
+    starter: |
+      # Lengkapi nilai untuk masing-masing kunci di dictionary profil
+      profil = {"nama": ___, "jurusan": ___}
     check:
       type: variable
       name: profil
@@ -14,31 +32,134 @@ exercises:
         nama: Alya
         jurusan: Informatika
     hints:
-      - Dictionary memakai pasangan kunci dan nilai.
+      - |
+        Dictionary memakai pasangan kunci dan nilai berbentuk `{"kunci_1": "nilai_1", "kunci_2": "nilai_2"}` (lihat contoh `produk` di atas).
+      - |
+        Isi dua nilai string pada kerangka berikut:
+        ```python
+        profil = {"nama": "___", "jurusan": "___"}
+        ```
+      - |
+        Ganti `___` pertama dengan `Alya` dan `___` kedua dengan `Informatika` (perhatikan huruf kapital awal).
     solution: |
       profil = {"nama": "Alya", "jurusan": "Informatika"}
   - id: py-09-02
-    instruction: Cetak kota unik dari `['Bandung', 'Jakarta', 'Bandung']` dalam urutan alfabet.
-    starter: kota = ["Bandung", "Jakarta", "Bandung"]
+    instruction: |
+      Ambil nama kota yang unik dari list `kota`, urutkan sesuai abjad, lalu cetak dalam satu baris dipisahkan koma dan spasi (hasil akhir persis `Bandung, Jakarta`).
+
+      **Contoh serupa:**
+      ```python
+      divisi = ["Riset", "Data", "Riset"]
+      hasil = ", ".join(sorted(set(divisi)))
+      print(hasil)
+      ```
+      Output:
+      ```text
+      Data, Riset
+      ```
+
+      **Langkah:**
+      1. Saring item unik dari `kota` memakai `set(kota)`.
+      2. Urutkan hasilnya memakai `sorted(...)` dan simpan ke `unik_urut`.
+      3. Gabungkan list `unik_urut` menjadi satu teks dengan pemisah `", "` memakai `.join(...)`, lalu cetak dengan `print(...)`.
+    starter: |
+      kota = ["Bandung", "Jakarta", "Bandung"]
+      # 1. Buang duplikat lalu urutkan sesuai abjad
+      unik_urut = sorted(___(kota))
+      # 2. Gabungkan dengan ", " lalu cetak
+      print(", ".join(___))
     check:
       type: stdout
       expected: "Bandung, Jakarta"
     hints:
-      - Gunakan `set`, `sorted`, dan `join`.
+      - |
+        Bungkus dari dalam ke luar: `set(daftar)` membuang duplikat, `sorted(...)` mengurutkan abjad, lalu `"pemisah".join(daftar_teks)` menyatukan itemnya.
+      - |
+        Lengkapi dua langkah pada kerangka berikut:
+        ```python
+        unik_urut = sorted(set(___))
+        print(", ".join(___))
+        ```
+      - |
+        Isi `___` pertama dengan `kota` dan `___` kedua dengan `unik_urut`.
     solution: |
       kota = ["Bandung", "Jakarta", "Bandung"]
       print(", ".join(sorted(set(kota))))
   - id: py-09-03
-    instruction: Buat `koordinat` sebagai tuple `(6.9, 107.6)`.
-    starter: koordinat = ()
+    instruction: |
+      Simpan pasangan angka desimal `6.9` dan `107.6` sebagai **tuple** (bukan list) di variabel `koordinat`.
+
+      **Contoh serupa:**
+      ```python
+      rentang = (70.0, 100.0)
+      print(type(rentang), rentang)
+      ```
+      Output:
+      ```text
+      <class 'tuple'> (70.0, 100.0)
+      ```
+
+      **Langkah:**
+      1. Pertahankan tanda kurung biasa `(...)` agar tipenya menjadi `tuple`.
+      2. Isi elemen pertama dengan angka `6.9` dan elemen kedua dengan `107.6` (tanpa tanda kutip).
+      3. Simpan hasilnya di variabel `koordinat`.
+    starter: |
+      # Isi kedua angka float untuk membentuk tuple koordinat
+      koordinat = (___, ___)
     check:
       type: custom
       code: (isinstance(koordinat, tuple) and koordinat == (6.9, 107.6), "koordinat harus berupa tuple (6.9, 107.6)")
     hints:
-      - Tuple memakai tanda kurung.
+      - |
+        Tuple ditulis dengan tanda kurung biasa `(nilai_1, nilai_2)`, berbeda dari list yang memakai kurung siku `[...]`.
+      - |
+        Lengkapi angka kedua pada kerangka berikut:
+        ```python
+        koordinat = (6.9, ___)
+        ```
+      - |
+        Ganti `___` dengan angka desimal `107.6` (pakai titik, bukan koma).
     solution: koordinat = (6.9, 107.6)
 ---
 
 # Dictionary, tuple, set
 
-`dictionary` cocok untuk pasangan kunci-nilai, `tuple` untuk kumpulan tetap, dan `set` untuk nilai unik.
+Di bab ini kamu akan mengenal tiga struktur koleksi selain `list`—yaitu `dictionary`, `tuple`, dan `set`—untuk menyimpan data berlabel, data tetap, serta menyaring nilai unik.
+
+**`dictionary`** (`dict`) menyimpan pasangan **kunci** (*key*) dan **nilai** (*value*) di dalam kurung kurawal `{...}`, misalnya `{"nama": "Alya", "nilai": 88}`. Alih-alih memakai indeks angka, kamu mengakses nilainya lewat nama kunci seperti `profil["nama"]`.
+
+**`tuple`** memakai tanda kurung biasa `(...)`, misalnya `(6.9, 107.6)`. Bentuknya mirip `list`, tetapi isinya **tetap** (tidak bisa diubah atau ditambah setelah dibuat), cocok untuk pasangan koordinat atau data yang tidak boleh berubah.
+
+**`set`** menyimpan kumpulan nilai **unik** tanpa duplikasi. Memanggil `set(daftar)` langsung membuang item kembar. Jika ingin mengurutkan hasilnya secara alfabet atau angka, bungkus dengan **`sorted(...)`** (yang mengembalikan `list` terurut). Untuk menggabungkan `list` berisi string menjadi satu teks dengan pemisah rapi, gunakan **`", ".join(daftar)`**.
+
+```python
+profil = {"nama": "Alya", "jurusan": "Informatika"}
+koordinat = (6.9, 107.6)
+
+print(profil["nama"])
+print(koordinat)
+```
+
+**Output:**
+
+```text
+Alya
+(6.9, 107.6)
+```
+
+Berikut contoh menyaring data duplikat memakai `set()`, mengurutkannya dengan `sorted()`, lalu menggabungkannya dengan `", ".join(...)`.
+
+```python
+jurusan = ["Statistika", "Informatika", "Statistika"]
+unik_urut = sorted(set(jurusan))
+
+print(", ".join(unik_urut))
+```
+
+**Output:**
+
+```text
+Informatika, Statistika
+```
+
+**Kesalahan umum:** Tertukar tanda kurung antara `list` `[...]`, `tuple` `(...)`, dan `dictionary` `{kunci: nilai}`. Kesalahan lain adalah memanggil `", ".join(...)` pada elemen angka tanpa mengubahnya ke string, atau lupa memakai `set()` sehingga data duplikat tetap tercetak.

@@ -5,39 +5,120 @@ slug: input-pengguna
 title: Input pengguna
 exercises:
   - id: py-05-01
-    instruction: Baca nama dari masukan simulasi dengan `input()` tanpa prompt, lalu cetak `Halo, ` diikuti nama.
+    instruction: |
+      Baca nama dari masukan simulasi memakai `input()`, lalu cetak sapaan `Halo, ` diikuti nama (contoh untuk masukan `Rani`, hasilnya `Halo, Rani`).
+
+      **Contoh serupa:**
+      ```python
+      kota = input()
+      print(f"Asal: {kota}")
+      ```
+      Output (masukan `Bandung`):
+      ```text
+      Asal: Bandung
+      ```
+
+      **Langkah:**
+      1. Pastikan `nama = input()` tetap ada untuk membaca masukan simulasi.
+      2. Ganti tanda `___` (bagian kosong yang harus diisi) di dalam `print(...)` dengan f-string.
+      3. Pastikan keluaran untuk masukan `Rani` persis `Halo, Rani` (koma diikuti satu spasi).
     stdin: Rani
-    starter: nama = input()
+    starter: |
+      # 1. Baca masukan ke variabel nama
+      nama = input()
+      # 2. Ganti ___ dengan f-string agar mencetak Halo, <nama>
+      print(___)
     check:
       type: stdout
       expected: "Halo, Rani"
     hints:
-      - Gunakan f-string setelah `input()`.
+      - |
+        Untuk menggabungkan teks tetap dengan isi variabel, pakai bentuk umum f-string `f"Teks, {nama_variabel}"` seperti contoh `f"Asal: {kota}"`.
+      - |
+        Lengkapi kerangka `print` dengan f-string berikut:
+        ```python
+        print(f"Halo, {___}")
+        ```
+      - |
+        Ganti `___` dengan nama variabel penyimpan masukan, yaitu `nama`, tanpa spasi tambahan di dalam kurung kurawal.
     solution: |
       nama = input()
       print(f"Halo, {nama}")
   - id: py-05-02
-    instruction: Baca jumlah dari masukan simulasi dengan `input()`, ubah ke integer, dan simpan di `jumlah`.
+    instruction: |
+      Baca angka dari masukan simulasi dengan `input()`, ubah ke tipe integer (`int`), lalu simpan hasilnya ke variabel `jumlah`.
+
+      **Contoh serupa:**
+      ```python
+      umur = int(input())
+      print(umur + 1)
+      ```
+      Output (masukan `19`):
+      ```text
+      20
+      ```
+
+      **Langkah:**
+      1. Baca masukan baris pertama dengan `input()`.
+      2. Bungkus hasil `input()` memakai fungsi konversi integer sebelum disimpan ke `jumlah`.
+      3. Pastikan variabel `jumlah` bertipe `int` (bernilai `4` untuk masukan `"4"`), bukan `str`.
     stdin: "4"
-    starter: jumlah = 0
+    starter: |
+      # Ganti ___ dengan fungsi pengubah teks ke integer
+      jumlah = ___(input())
     check:
       type: variable
       name: jumlah
       expected: 4
     hints:
-      - Bungkus `input()` dengan `int()`.
+      - |
+        Fungsi `input()` selalu mengembalikan teks (`str`). Pakai fungsi konversi `fungsi_konversi(teks)` untuk mengubah teks angka bulat menjadi bilangan bulat (lihat `int(input("Nilai: "))` di materi).
+      - |
+        Lengkapi kerangka konversi ini:
+        ```python
+        jumlah = int(___)
+        ```
+      - |
+        Pastikan di dalam `int(...)` terdapat `input()`, yaitu `int(input())`.
     solution: jumlah = int(input())
   - id: py-05-03
-    instruction: Baca nilai dari masukan simulasi dengan `input()`, lalu buat `lulus` True bila nilai minimal 70.
+    instruction: |
+      Baca nilai dari masukan simulasi sebagai `int`, lalu simpan status kelulusan (`True` jika nilai minimal `70`) ke variabel boolean `lulus`.
+
+      **Contoh serupa:**
+      ```python
+      terjual = int(input())
+      capai_target = terjual >= 10
+      print(capai_target)
+      ```
+      Output (masukan `12`):
+      ```text
+      True
+      ```
+
+      **Langkah:**
+      1. Gunakan variabel `nilai` yang sudah dibaca sebagai `int` pada kode awal.
+      2. Bandingkan `nilai` dengan angka `70` memakai operator perbandingan minimal (`>=`).
+      3. Simpan hasil boolean tersebut ke variabel `lulus` (bernilai `True` untuk masukan `"75"`).
     stdin: "75"
     starter: |
+      # 1. Baca nilai sebagai integer
       nilai = int(input())
-      lulus = False
+      # 2. Ganti ___ dengan perbandingan apakah nilai minimal 70
+      lulus = ___
     check:
       type: custom
       code: (lulus is True, "lulus harus bernilai True")
     hints:
-      - Bandingkan nilai dengan 70.
+      - |
+        Operator perbandingan seperti `variabel >= batas` langsung menghasilkan nilai boolean `True` atau `False` tanpa memerlukan `if/else`.
+      - |
+        Lengkapi perbandingan pada kerangka berikut:
+        ```python
+        lulus = nilai ___ 70
+        ```
+      - |
+        Ganti `___` dengan operator "lebih besar atau sama dengan", yaitu `>=`.
     solution: |
       nilai = int(input())
       lulus = nilai >= 70
@@ -45,9 +126,42 @@ exercises:
 
 # Input pengguna
 
-`input()` membaca teks. Untuk angka, konversi hasilnya dengan `int()` atau `float()` sebelum melakukan operasi.
+Di bab ini kamu akan belajar membaca data masukan dengan `input()` dan mengubahnya menjadi angka, agar program dapat merespons data yang berbeda tanpa menulis ulang kodenya.
+
+Fungsi `input()` membaca satu baris teks dari pengguna. Di halaman latihan browser ini, masukan disediakan melalui kotak **Masukan simulasi latihan** yang tampil di atas editor, dan setiap pemanggilan `input()` mengambil satu baris secara berurutan. Teks di dalam `input("...")` tidak ditampilkan di Codingdeh!, tetapi di Python biasa akan muncul di layar sebagai keterangan sebelum pengguna mengetik.
+
+Hal terpenting yang perlu diingat: `input()` **selalu menghasilkan `str` (teks)**, meskipun masukannya berupa angka seperti `"4"` atau `"75"`. Jika kamu ingin menghitung atau membandingkan angka tersebut, konversi dulu memakai `int()` untuk bilangan bulat atau `float()` untuk bilangan desimal.
+
+```python stdin="Alya\n88"
+nama = input("Nama: ")
+nilai = int(input("Nilai: "))
+print(f"Mahasiswa {nama} mendapat nilai {nilai}")
+```
+
+**Output:**
+
+```text
+Mahasiswa Alya mendapat nilai 88
+```
+
+Contoh berikut memperlihatkan cara kerja konversi teks angka memakai `int()` dan `float()` sebelum dipakai berhitung dan membandingkan kelulusan.
 
 ```python
-nilai = int(input())
-print(nilai + 5)
+teks_jumlah = "4"
+jumlah = int(teks_jumlah)
+total = jumlah * 25000
+
+teks_nilai = "75.5"
+nilai = float(teks_nilai)
+print(total)
+print(nilai >= 70)
 ```
+
+**Output:**
+
+```text
+100000
+True
+```
+
+**Kesalahan umum:** Langsung menghitung atau membandingkan hasil `input()` tanpa `int()` atau `float()`, misalnya menulis `jumlah = input()` saat diminta tipe `int`, atau `nilai >= 70` ketika `nilai` masih berupa `str` (memicu `TypeError`). Memanggil `input()` lebih banyak daripada jumlah baris di kotak masukan simulasi juga akan memunculkan error masukan habis.

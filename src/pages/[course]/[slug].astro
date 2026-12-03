@@ -2,19 +2,21 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ChapterWorkspace from '../../components/ChapterWorkspace';
-import type { ChapterSummary } from '../../lib/chapter-navigation';
+import { sortChapters, type ChapterSummary } from '../../lib/chapter-navigation';
 
 export async function getStaticPaths() {
   const chapters = await getCollection('courses');
   if (chapters.length === 0) {
     throw new Error('Koleksi courses kosong. Pastikan src/content/courses berisi file MDX dan loader glob terkonfigurasi.');
   }
-  const allChapters: ChapterSummary[] = chapters.map((item) => ({
-    course: item.data.course,
-    chapter: item.data.chapter,
-    slug: item.data.slug,
-    title: item.data.title,
-  }));
+  const allChapters: ChapterSummary[] = sortChapters(
+    chapters.map((item) => ({
+      course: item.data.course,
+      chapter: item.data.chapter,
+      slug: item.data.slug,
+      title: item.data.title,
+    })),
+  );
   return chapters.map((chapter) => ({
     params: { course: chapter.data.course, slug: chapter.data.slug },
     props: { chapter, allChapters },

@@ -40,9 +40,51 @@ exercises:
 
 # Tipe data dan string
 
-Python memiliki tipe seperti `int`, `float`, `str`, dan `bool`. `f-string` menyisipkan nilai variabel ke dalam teks tanpa penggabungan manual.
+Di bab ini kamu akan belajar membedakan tipe data dasar Python dan menyusun teks berformat, karena analisis data memperlakukan angka, teks, dan status benar/salah secara berbeda.
+
+Setiap nilai di Python punya **tipe data** (*data type*). Empat tipe paling dasar adalah:
+- **`int`** (*integer*): bilangan bulat tanpa titik desimal, misalnya `1200` atau `88`.
+- **`float`**: bilangan desimal memakai titik, misalnya `105.0` atau `108.25`. Angka `105` dibaca `int`, sedangkan `105.0` dibaca `float`.
+- **`str`** (*string*): teks di antara tanda kutip, misalnya `"DATA"` atau `"Bandung"`.
+- **`bool`** (*boolean*): nilai kebenaran, hanya ada dua: `True` atau `False` (huruf pertama kapital, tanpa tanda kutip).
+
+Untuk mengecek tipe data sebuah variabel, gunakan fungsi `type()`. Untuk menggabungkan teks dan angka menjadi satu kalimat, cara paling rapi adalah memakai **f-string** karena `f"{ticker} ditutup pada {harga}"` otomatis mengubah angka menjadi teks di dalam string.
 
 ```python
-harga = 105.0
-print(f"Harga: {harga}")
+ticker = "DATA"
+harga_tutup = 105.0
+volume = 1200
+is_naik = True
+
+print(type(ticker))
+print(type(harga_tutup))
+print(type(volume))
+print(type(is_naik))
 ```
+
+**Output:**
+
+```text
+<class 'str'>
+<class 'float'>
+<class 'int'>
+<class 'bool'>
+```
+
+Berikut contoh penyusunan ringkasan harga saham harian dengan `f-string` dari beberapa tipe data sekaligus.
+
+```python
+ticker = "DATA"
+harga = 108.25
+volume = 1500
+
+print(f"Saham {ticker} ditutup pada {harga} (volume {volume})")
+```
+
+**Output:**
+
+```text
+Saham DATA ditutup pada 108.25 (volume 1500)
+```
+
+**Kesalahan umum:** Menulis `harga = 105` saat diminta `float` (Python akan menyimpannya sebagai `int`), atau menulis `is_lulus = "True"` dengan tanda kutip sehingga nilainya berubah menjadi `str`, bukan `bool`.

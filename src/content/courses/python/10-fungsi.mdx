@@ -56,4 +56,46 @@ exercises:
 
 # Fungsi
 
-Fungsi membungkus pekerjaan yang dapat dipakai ulang. Parameter menerima input, sedangkan `return` mengirim hasil ke pemanggil.
+Di bab ini kamu akan belajar membungkus potongan logika ke dalam **fungsi** agar perhitungan seperti total transaksi atau kategori nilai dapat dipakai ulang berkali-kali tanpa menyalin kode.
+
+Fungsi didefinisikan dengan kata kunci **`def`** diikuti nama fungsi, daftar **parameter** di dalam tanda kurung `(...)`, dan titik dua `:`. Di kode awal latihan sering ada kata kunci **`pass`**, yaitu pengisi baris sementara yang tidak melakukan apa-apa agar fungsi yang masih kosong tidak memicu error; hapus `pass` saat kamu mengisi badan fungsi.
+
+Perbedaan penting yang harus kamu pahami: **`print()`** hanya menampilkan teks ke layar, sedangkan **`return`** mengirim nilai hasil kembali ke pemanggil fungsi supaya bisa disimpan di variabel atau dihitung lagi. Begitu `return` dijalankan, fungsi langsung selesai dan keluar.
+
+```python
+def hitung_omzet(jumlah, harga):
+    return jumlah * harga
+
+omzet_a = hitung_omzet(3, 25000)
+omzet_b = hitung_omzet(2, 85000)
+
+print(f"Transaksi A: {omzet_a}")
+print(f"Total keduanya: {omzet_a + omzet_b}")
+```
+
+**Output:**
+
+```text
+Transaksi A: 75000
+Total keduanya: 245000
+```
+
+Fungsi juga boleh berisi percabangan `if` dengan beberapa titik `return`, atau hanya mencetak pesan jika memang tidak perlu mengembalikan nilai.
+
+```python
+def label_nilai(nilai):
+    if nilai >= 70:
+        return "lulus"
+    return "remedial"
+
+hasil = label_nilai(88)
+print(hasil)
+```
+
+**Output:**
+
+```text
+lulus
+```
+
+**Kesalahan umum:** Memakai `print()` di dalam fungsi saat instruksi meminta *mengembalikan* nilai (`return`). Akibatnya variabel penerima seperti `total = total_harga(3, 25000)` akan berisi `None` (kosong), bukan `75000`. Lupa memanggil fungsi dengan tanda kurung `()` juga membuat kodenya tidak pernah dijalankan.

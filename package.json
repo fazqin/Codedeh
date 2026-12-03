@@ -10,6 +10,7 @@
     "check": "astro check",
     "test": "vitest run",
     "verify-content": "tsx scripts/verify-content.ts",
+    "verify-examples": "tsx scripts/verify-examples.ts",
     "audit-answers": "tsx scripts/audit-alt-answers.ts"
   },
   "devDependencies": {

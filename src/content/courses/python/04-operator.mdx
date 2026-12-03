@@ -21,7 +21,7 @@ exercises:
       harga = 25000
       total = jumlah * harga
   - id: py-04-02
-    instruction: Cetak `naik` karena harga buka 102.5 lebih kecil dari harga tutup 105.0.
+    instruction: Cetak `naik` jika harga `tutup` 105.0 lebih besar dari `buka` 102.5, selain itu cetak `turun`.
     starter: |
       buka = 102.5
       tutup = 105.0
@@ -30,7 +30,7 @@ exercises:
       type: stdout
       expected: naik
     hints:
-      - Bandingkan `tutup` dan `buka`.
+      - Bandingkan `tutup > buka` memakai ekspresi `A if kondisi else B`.
     solution: |
       buka = 102.5
       tutup = 105.0
@@ -52,9 +52,48 @@ exercises:
 
 # Operator
 
-Operator aritmetika menghitung nilai, operator perbandingan menghasilkan boolean, dan operator logika menggabungkan kondisi.
+Di bab ini kamu akan belajar menghitung angka, membandingkan nilai, dan menggabungkan syarat logika memakai operator Python agar data mentah bisa diolah menjadi informasi.
+
+**Operator aritmetika** mengolah angka: `+` (tambah), `-` (kurang), `*` (kali), `/` (bagi desimal), `//` (bagi bulat), `%` (sisa bagi), dan `**` (pangkat). Seperti di matematika, perkalian dan pembagian dikerjakan lebih dulu daripada penjumlahan. Gunakan tanda kurung `()` agar urutan perhitungan jelas, misalnya `(88 + 72) / 2`.
+
+**Operator perbandingan** membandingkan dua nilai dan menghasilkan `bool` (`True` atau `False`): `==` (sama dengan), `!=` (tidak sama), `>` (lebih besar), `<` (lebih kecil), `>=` (minimal), dan `<=` (maksimal). Untuk memilih satu dari dua teks singkat berdasarkan perbandingan, kamu dapat menulis `"naik" if tutup > buka else "turun"` (percabangan penuh akan kita pelajari di Bab 6).
+
+**Operator logika** menggabungkan kondisi: `and` bernilai `True` jika kedua sisi benar, `or` bernilai `True` jika minimal satu sisi benar, dan `not` membalik nilai boolean. Untuk rentang nilai, Python mengizinkan penulisan `nilai >= 70 and nilai <= 100` atau disingkat menjadi `70 <= nilai <= 100`.
 
 ```python
-total = jumlah * harga
-layak = 70 <= nilai <= 100
+jumlah = 3
+harga_satuan = 25000
+total = jumlah * harga_satuan
+rata_rata = (88 + 72) / 2
+
+print(f"Total belanja: {total}")
+print(f"Rata-rata nilai: {rata_rata}")
 ```
+
+**Output:**
+
+```text
+Total belanja: 75000
+Rata-rata nilai: 80.0
+```
+
+Berikut contoh memakai perbandingan, operator logika, dan pilihan singkat satu baris pada data mahasiswa serta saham.
+
+```python
+nilai = 88
+layak = nilai >= 70 and nilai <= 100
+buka = 102.5
+tutup = 105.0
+
+print(layak)
+print("naik" if tutup > buka else "turun")
+```
+
+**Output:**
+
+```text
+True
+naik
+```
+
+**Kesalahan umum:** Tertukar antara `=` (mengisi variabel) dan `==` (membandingkan sama dengan), misalnya menulis `if nilai = 88` akan menghasilkan `SyntaxError`. Lupa tanda kurung pada `(88 + 72) / 2` juga sering terjadi: tanpa kurung, Python menghitung `88 + (72 / 2) = 124.0`.

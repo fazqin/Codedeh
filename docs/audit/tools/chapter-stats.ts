@@ -15,6 +15,12 @@ async function main() {
       const fm = parse(match[1]) as ChapterData;
       const body = match[2].trim();
       const bodyWords = body ? body.split(/\s+/u).length : 0;
+      const prose = body
+        .replace(/```[\s\S]*?```/gu, '')
+        .replace(/^#.*$/gmu, '')
+        .replace(/\*\*Output[^:]*:\*\*/gu, '')
+        .trim();
+      const proseWords = prose ? prose.split(/\s+/u).length : 0;
       const hasCodeBlock = /```/.test(body);
       const instrBackticks = fm.exercises.filter((e) => /`/.test(e.instruction)).map((e) => e.id);
       const hintBackticks = fm.exercises.filter((e) => e.hints.some((h) => /`/.test(h))).map((e) => e.id);
@@ -25,6 +31,7 @@ async function main() {
         title: fm.title,
         file,
         bodyWords,
+        proseWords,
         hasCodeBlock,
         exercises: fm.exercises.length,
         instrBackticks,

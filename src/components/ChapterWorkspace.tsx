@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import CodeEditor from './CodeEditor';
 import TerminalPanel from './TerminalPanel';
-import { renderInlineCode } from './InlineCode';
+import MarkdownText from './MarkdownText';
 import type { ExerciseDefinition } from '../lib/content-types';
 import {
   buildChapterSteps,
@@ -431,9 +431,9 @@ export default function ChapterWorkspace({
                       </span>
                       <span className="font-mono text-xs text-slate-600">{activeExercise.id}</span>
                     </div>
-                    <p className="text-base leading-relaxed text-slate-900">
-                      {renderInlineCode(activeExercise.instruction)}
-                    </p>
+                    <div className="text-base text-slate-900">
+                      <MarkdownText text={activeExercise.instruction} />
+                    </div>
                   </div>
 
                   {activeExercise.stdin !== undefined && (
@@ -471,9 +471,11 @@ export default function ChapterWorkspace({
                           Klik tombol <strong>Petunjuk</strong> bila butuh arahan bertahap.
                         </p>
                       ) : (
-                        <ol className="list-decimal space-y-1.5 pl-5 text-sm text-slate-700">
+                        <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700">
                           {activeExercise.hints.slice(0, activeState.hintIndex).map((hint) => (
-                            <li key={hint}>{renderInlineCode(hint)}</li>
+                            <li key={hint}>
+                              <MarkdownText text={hint} compact />
+                            </li>
                           ))}
                         </ol>
                       )}

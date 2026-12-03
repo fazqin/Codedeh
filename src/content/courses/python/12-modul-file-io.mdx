@@ -5,55 +5,187 @@ slug: modul-file-io
 title: Modul dan file I/O
 exercises:
   - id: py-12-01
-    instruction: Gunakan modul `math` untuk menyimpan pembulatan ke atas dari 2.1 di `hasil`.
+    instruction: |
+      Gunakan modul `math` untuk membulatkan angka `2.1` ke atas, lalu simpan hasilnya (`3`) ke variabel `hasil`.
+
+      **Contoh serupa:**
+      ```python
+      import math
+      bulat = math.ceil(4.2)
+      print(bulat)
+      ```
+      Output:
+      ```text
+      5
+      ```
+
+      **Langkah:**
+      1. Biarkan `import math` di baris paling atas agar modul siap dipakai.
+      2. Panggil fungsi pembulatan ke atas `ceil(2.1)` dari modul `math`.
+      3. Simpan hasilnya ke variabel `hasil`.
     starter: |
       import math
-      hasil = 0
+
+      # Ganti ___ dengan nama fungsi pembulatan ke atas di modul math
+      hasil = math.___(2.1)
     check:
       type: variable
       name: hasil
       expected: 3
     hints:
-      - Gunakan `math.ceil()`.
+      - |
+        Untuk memakai fungsi dari modul yang sudah diimpor, tulis `nama_modul.nama_fungsi(nilai)` (lihat contoh `math.sqrt` dan `math.ceil` di materi).
+      - |
+        Lengkapi nama fungsi pada kerangka berikut:
+        ```python
+        hasil = math.___(2.1)
+        ```
+      - |
+        Ganti `___` dengan `ceil` (bukan `floor` atau `round`).
     solution: |
       import math
       hasil = math.ceil(2.1)
   - id: py-12-02
-    instruction: Baca teks `ringkasan nilai` dari file virtual lalu cetak isinya.
+    instruction: |
+      Baca isi file `"laporan.txt"` (yang sudah ditulis di kode awal dengan teks `"ringkasan nilai"`) memakai `open("laporan.txt", "r")`, lalu cetak seluruh isinya.
+
+      **Contoh serupa:**
+      ```python
+      with open("catatan.txt", "w") as f:
+          f.write("data siap")
+
+      with open("catatan.txt", "r") as f:
+          print(f.read())
+      ```
+      Output:
+      ```text
+      data siap
+      ```
+
+      **Langkah:**
+      1. Pertahankan blok penulisan `"laporan.txt"` di bagian atas kode awal.
+      2. Pada blok `with` kedua, buka file `"laporan.txt"` dengan mode `"r"`.
+      3. Panggil method pembacaan seluruh isi file pada `f` lalu cetak dengan `print(...)`.
     starter: |
-      from io import StringIO
-      file = StringIO("ringkasan nilai")
-      # baca file
+      with open("laporan.txt", "w") as f:
+          f.write("ringkasan nilai")
+
+      # Ganti ___ dengan nama file dan method pembacaan isi file
+      with open(___, "r") as f:
+          print(f.___())
     check:
       type: stdout
       expected: "ringkasan nilai"
     hints:
-      - Gunakan method `read()`.
+      - |
+        Gunakan bentuk `with open(nama_file, "r") as f:` untuk membuka file mode baca, lalu panggil method `.read()` pada objek file `f`.
+      - |
+        Lengkapi kerangka blok baca ini:
+        ```python
+        with open("laporan.txt", "r") as f:
+            print(f.___())
+        ```
+      - |
+        Ganti `___` di `f.___()` dengan `read`.
     solution: |
-      from io import StringIO
-      file = StringIO("ringkasan nilai")
-      print(file.read())
+      with open("laporan.txt", "w") as f:
+          f.write("ringkasan nilai")
+
+      with open("laporan.txt", "r") as f:
+          print(f.read())
   - id: py-12-03
-    instruction: Gunakan `StringIO` dan simpan hasil pembacaan file ke `isi`.
+    instruction: |
+      Tulis teks `"Alya,88"` ke file `"nilai.txt"` dengan mode `"w"`, lalu baca kembali `"nilai.txt"` dengan mode `"r"` dan simpan isinya ke variabel `isi`.
+
+      **Contoh serupa:**
+      ```python
+      with open("stok.txt", "w") as f:
+          f.write("Pulpen,10")
+
+      with open("stok.txt", "r") as f:
+          data = f.read()
+      print(data)
+      ```
+      Output:
+      ```text
+      Pulpen,10
+      ```
+
+      **Langkah:**
+      1. Buka `"nilai.txt"` dalam mode `"w"` dan tulis string `"Alya,88"` lewat `f.write(...)`.
+      2. Buka kembali `"nilai.txt"` dalam mode `"r"` pada blok `with` kedua.
+      3. Simpan hasil pembacaan `f.read()` ke variabel `isi` (harus bernilai `"Alya,88"` dan file `"nilai.txt"` ada).
     starter: |
-      from io import StringIO
       isi = ""
+      # 1. Tulis "Alya,88" ke "nilai.txt" dengan mode "w"
+      with open("nilai.txt", ___) as f:
+          f.write(___)
+
+      # 2. Baca kembali "nilai.txt" dengan mode "r" ke variabel isi
+      with open("nilai.txt", "r") as f:
+          isi = ___
     check:
       type: custom
-      code: (isi == "Alya,88", "isi harus berisi Alya,88")
+      code: (isi == "Alya,88" and __import__("os").path.exists("nilai.txt") and open("nilai.txt", "r").read() == "Alya,88", "tulis Alya,88 ke nilai.txt lalu baca ke isi")
     hints:
-      - Buat `StringIO("Alya,88")` lalu panggil `read()`.
+      - |
+        Mode `"w"` membuka file untuk menulis (`f.write(teks)`), sedangkan mode `"r"` membuka file untuk dibaca ulang (`f.read()`).
+      - |
+        Lengkapi mode, teks yang ditulis, dan method baca pada kerangka ini:
+        ```python
+        with open("nilai.txt", "w") as f:
+            f.write("Alya,88")
+
+        with open("nilai.txt", "r") as f:
+            isi = f.___()
+        ```
+      - |
+        Ganti `___` pada `f.___()` dengan `read` (tanpa tanda kutip).
     solution: |
-      from io import StringIO
-      isi = StringIO("Alya,88").read()
+      with open("nilai.txt", "w") as f:
+          f.write("Alya,88")
+
+      with open("nilai.txt", "r") as f:
+          isi = f.read()
   - id: py-12-04
-    instruction: Cetak jumlah baris dari teks laporan dua baris.
-    starter: laporan = "Alya,88\nBima,72"
+    instruction: |
+      Hitung dan cetak jumlah baris pada string multi-baris `laporan` (`"Alya,88\nBima,72"`), sehingga menghasilkan angka `2`.
+
+      **Contoh serupa:**
+      ```python
+      daftar = "Bandung\nJakarta\nSurabaya"
+      baris = daftar.splitlines()
+      print(len(baris))
+      ```
+      Output:
+      ```text
+      3
+      ```
+
+      **Langkah:**
+      1. Pecah string `laporan` menjadi list baris dengan memanggil `.splitlines()`.
+      2. Simpan hasilnya di variabel `baris`.
+      3. Hitung banyaknya item pada `baris` memakai `len(...)` lalu cetak dengan `print(...)`.
+    starter: |
+      laporan = "Alya,88\nBima,72"
+      # 1. Pecah laporan menjadi list tiap baris
+      baris = laporan.___()
+      # 2. Cetak jumlah baris dengan len()
+      print(___)
     check:
       type: stdout
       expected: "2"
     hints:
-      - Gunakan `splitlines()` dan `len()`.
+      - |
+        Method `.splitlines()` memotong string pada setiap ganti baris (`\n`) menjadi `list`, lalu `len(daftar)` menghitung jumlah elemennya.
+      - |
+        Lengkapi pemanggilan method dan argumen `len` berikut:
+        ```python
+        baris = laporan.splitlines()
+        print(len(___))
+        ```
+      - |
+        Masukkan variabel `baris` ke dalam `len(___)` agar mencetak `2`.
     solution: |
       laporan = "Alya,88\nBima,72"
       print(len(laporan.splitlines()))
@@ -61,9 +193,54 @@ exercises:
 
 # Modul dan file I/O
 
-Modul standard library menyediakan fungsi siap pakai. File I/O membaca atau menulis teks; latihan memakai `StringIO` agar contoh tetap aman dijalankan di browser.
+Di bab ini kamu akan belajar memakai **modul** bawaan Python dan membaca serta menulis file teks dengan `open()`, sebagai jembatan menuju pengolahan file data seperti CSV.
+
+**Modul** adalah kumpulan fungsi siap pakai. Kamu memuatnya dengan **`import`**, misalnya `import math` lalu memanggil `math.sqrt(16)` (akar kuadrat, `4.0`) atau `math.ceil(4.2)` (membulatkan ke atas menjadi `5`).
+
+Untuk **file I/O** (*input/output*), gunakan `with open(nama_file, mode) as f:`. Mode **`"w"`** (*write*) membuat atau menimpa file dan menulis teks lewat `f.write(...)`, sedangkan mode **`"r"`** (*read*) membaca seluruh isi teks lewat `f.read()`. Blok `with` otomatis menutup file setelah selesai. Di browser ini (Pyodide), file tersimpan di **memori browser**—bersifat bersih tiap kali kode dijalankan dan **hilang saat halaman dimuat ulang**. Sebagai pelengkap, modul `io` menyediakan `StringIO` untuk memperlakukan string sebagai *stream* teks di memori tanpa membuat file nyata.
+
+Jika isi teks memiliki beberapa baris, method **`.splitlines()`** memecahnya menjadi `list` berisi tiap baris agar mudah dihitung dengan `len()`.
+
+```python
+import math
+
+akar = math.sqrt(16)
+pembulatan = math.ceil(4.2)
+
+with open("nilai.txt", "w") as f:
+    f.write("Alya,88\nBima,72")
+
+with open("nilai.txt", "r") as f:
+    isi = f.read()
+
+baris = isi.splitlines()
+print(akar, pembulatan)
+print(isi)
+print(f"Jumlah baris: {len(baris)}")
+```
+
+**Output:**
+
+```text
+4.0 5
+Alya,88
+Bima,72
+Jumlah baris: 2
+```
+
+Sebagai pembanding, berikut contoh singkat memakai `StringIO` saat kamu hanya ingin membaca teks dari variabel string seperti layaknya file.
 
 ```python
 from io import StringIO
-isi = StringIO("Alya,88").read()
+
+teks_sementara = StringIO("DATA,105.0").read()
+print(teks_sementara)
 ```
+
+**Output:**
+
+```text
+DATA,105.0
+```
+
+**Kesalahan umum:** Membuka file dengan mode `"r"` sebelum file tersebut dibuat dengan mode `"w"` akan memicu `FileNotFoundError`. Hati-hati juga: memanggil `print(f)` mencetak objek file, bukan isinya—selalu panggil `f.read()` untuk mengambil teksnya.

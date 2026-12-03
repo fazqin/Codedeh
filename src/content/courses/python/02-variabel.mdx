@@ -45,10 +45,44 @@ exercises:
 
 # Variabel
 
-Variabel menyimpan nilai yang akan dipakai ulang. Pilih nama yang menggambarkan data, misalnya `nilai_akhir` atau `nama_mahasiswa`.
+Di bab ini kamu akan belajar menyimpan dan memperbarui data di dalam variabel dengan nama yang jelas, supaya data seperti nilai mahasiswa atau nama jurusan mudah dipakai ulang di banyak baris kode.
+
+**Variabel** bekerja seperti kotak berlabel di memori komputer. Proses mengisi nilai ke variabel memakai tanda `=` disebut **assignment**. Di sebelah kiri `=` adalah nama variabel, dan di sebelah kanan adalah nilainya. Ketika sebuah variabel diisi nilai baru, nilai lamanya otomatis terganti.
+
+Supaya kode mudah dibaca, pilih nama yang menggambarkan isi datanya menggunakan gaya **snake_case**, yaitu huruf kecil semua dengan garis bawah (`_`) sebagai pemisah kata, seperti `nilai_akhir` atau `nama_mahasiswa`. Nama variabel tidak boleh mengandung spasi dan tidak boleh diawali angka. Selain itu, Python bersifat **case-sensitive** (peka huruf besar-kecil), artinya `status` dan `Status` dianggap dua variabel berbeda, begitu juga nilai string `"lulus"` berbeda dari `"Lulus"`.
 
 ```python
 nama = "Alya"
+jurusan = "Informatika"
 nilai = 88
-print(f"{nama}: {nilai}")
+status = "lulus"
+
+print(f"{jurusan}: {nilai}")
+print(f"{nama} dinyatakan {status}")
 ```
+
+**Output:**
+
+```text
+Informatika: 88
+Alya dinyatakan lulus
+```
+
+Pada contoh kedua di bawah, variabel diisi nilai awal terlebih dahulu lalu diperbarui dengan data terbaru sebelum dicetak.
+
+```python
+nilai_akhir = 64
+status = "remedial"
+nilai_akhir = 72
+status = "lulus"
+
+print(f"Nilai terbaru: {nilai_akhir} ({status})")
+```
+
+**Output:**
+
+```text
+Nilai terbaru: 72 (lulus)
+```
+
+**Kesalahan umum:** Menggunakan spasi di nama variabel (misalnya `nilai akhir = 88`) akan langsung memicu `SyntaxError`. Kesalahan lain yang sering terjadi adalah salah kapitalisasi isi teks, misalnya menulis `"Lulus"` padahal yang diminta `"lulus"`.
