@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { courseSchema } from '../src/content/schema';
+import { extractFrontmatter } from '../src/lib/frontmatter';
 
 async function mdxFiles(root: string): Promise<string[]> {
   const result: string[] = [];
@@ -23,9 +24,8 @@ describe('frontmatter konten', () => {
 
     for (const file of files) {
       const source = await readFile(file, 'utf8');
-      const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---/u);
-      expect(match, file).not.toBeNull();
-      const parsed = courseSchema.parse(parse(match?.[1] ?? ''));
+      const { frontmatter } = extractFrontmatter(source, file);
+      const parsed = courseSchema.parse(parse(frontmatter));
       for (const exercise of parsed.exercises) {
         expect(seenIds.has(exercise.id), exercise.id).toBe(false);
         seenIds.add(exercise.id);
@@ -36,5 +36,23 @@ describe('frontmatter konten', () => {
         }
       }
     }
+  });
+
+  it('menolak file yang tidak diawali "---" tepat di baris pertama (mis. "chec---")', () => {
+    expect(() => extractFrontmatter('chec---\ncourse: python\n---')).toThrow(
+      'file harus diawali "---" tepat pada baris pertama',
+    );
+    expect(() => extractFrontmatter('\n---\ncourse: python\n---')).toThrow(
+      'file harus diawali "---" tepat pada baris pertama',
+    );
+    expect(() => extractFrontmatter('---\ncourse: python\n---extra')).toThrow(
+      'file harus diawali "---" tepat pada baris pertama',
+    );
+  });
+
+  it('menerima BOM UTF-8 dan CRLF pada frontmatter yang valid', () => {
+    const parsed = extractFrontmatter('\uFEFF---\r\ncourse: python\r\n---\r\n# Judul\r\n');
+    expect(parsed.frontmatter).toBe('course: python');
+    expect(parsed.body).toBe('# Judul\r\n');
   });
 });

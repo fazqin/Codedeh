@@ -1,6 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { extractFrontmatter } from '../src/lib/frontmatter';
 import { executePython, type PythonRuntime } from '../src/lib/runners/python-runtime';
 import { executeSql } from '../src/lib/runners/sql-runtime';
 import { validate } from '../src/lib/validator';
@@ -597,9 +598,8 @@ async function main() {
     const files = (await readdir(dir)).filter((f) => f.endsWith('.mdx')).sort();
     for (const file of files) {
       const src = await readFile(join(dir, file), 'utf8');
-      const fm = src.match(/^---\r?\n([\s\S]*?)\r?\n---/u);
-      if (!fm) throw new Error(`No frontmatter in ${file}`);
-      const chapter = parse(fm[1]) as ChapterData;
+      const { frontmatter } = extractFrontmatter(src, `${course}/${file}`);
+      const chapter = parse(frontmatter) as ChapterData;
       for (const ex of chapter.exercises) {
         exercises.push({ course, file: `${course}/${file}`, ex });
       }

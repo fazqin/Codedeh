@@ -1,16 +1,12 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
+import { extractFrontmatter } from '../src/lib/frontmatter';
 import { executePython, type PythonRuntime } from '../src/lib/runners/python-runtime';
 
 interface ExampleFailure {
   file: string;
   exampleIndex: number;
   reason: string;
-}
-
-function stripFrontmatter(source: string): string {
-  const match = source.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n?([\s\S]*)$/u);
-  return match ? match[1] : source;
 }
 
 function parseMetaStdin(meta: string): string | undefined {
@@ -70,7 +66,7 @@ async function main(): Promise<void> {
   for (const file of files) {
     const label = relative(process.cwd(), file);
     const source = await readFile(file, 'utf8');
-    const body = stripFrontmatter(source);
+    const { body } = extractFrontmatter(source, label);
     const blockRegex = /```python([^\r\n]*)\r?\n([\s\S]*?)```/gu;
     let match: RegExpExecArray | null;
     let index = 0;

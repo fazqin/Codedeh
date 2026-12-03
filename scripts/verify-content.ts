@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { executePython, type PythonRuntime } from '../src/lib/runners/python-runtime';
 import { validate } from '../src/lib/validator';
+import { extractFrontmatter } from '../src/lib/frontmatter';
 import type { ChapterData } from '../src/lib/content-types';
 
 const contentRoot = join(process.cwd(), 'src', 'content', 'courses');
@@ -25,14 +26,17 @@ const exerciseIds = new Set<string>();
 const frontmatterErrors: string[] = [];
 for (const file of mdxFiles) {
   const source = await readFile(file, 'utf8');
-  const frontmatterMatch = source.match(/^---\r?\n([\s\S]*?)\r?\n---/u);
-  if (!frontmatterMatch) {
-    frontmatterErrors.push(`${file}:1 frontmatter tidak ditemukan`);
+  let frontmatter: string;
+  try {
+    ({ frontmatter } = extractFrontmatter(source, file));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    frontmatterErrors.push(`${file}:1 ${message}`);
     continue;
   }
   let chapter: ChapterData;
   try {
-    chapter = parse(frontmatterMatch[1]) as ChapterData;
+    chapter = parse(frontmatter) as ChapterData;
   } catch (error) {
     const line = error && typeof error === 'object' && 'linePos' in error
       ? Number((error as { linePos?: Array<{ line?: number }> }).linePos?.[0]?.line ?? 0) + 2
