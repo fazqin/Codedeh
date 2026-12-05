@@ -1,10 +1,18 @@
 import { z } from 'astro/zod';
 
+const stdoutCase = z.object({
+  stdin: z.string(),
+  expected: z.string(),
+});
+
 const check = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('stdout'),
-    expected: z.string(),
+    expected: z.string().optional(),
+    cases: z.array(stdoutCase).min(1).optional(),
     ignoreCase: z.boolean().optional(),
+  }).refine((value) => value.expected !== undefined || (value.cases !== undefined && value.cases.length > 0), {
+    message: 'Check stdout wajib memiliki expected atau minimal 1 kasus di cases.',
   }),
   z.object({
     type: z.literal('variable'),

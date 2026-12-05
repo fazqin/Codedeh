@@ -1,32 +1,56 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource/press-start-2p/400.css";
+@import "@fontsource/pixelify-sans/400.css";
+@import "@fontsource/pixelify-sans/500.css";
+@import "@fontsource/pixelify-sans/600.css";
+@import "@fontsource/pixelify-sans/700.css";
+
+@custom-variant dark (&:is(.dark *));
+
+.mdx-content > h1:first-child {
+  display: none;
+}
 
 .mdx-content h1 {
   font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.3;
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.5;
   margin-bottom: 0.75rem;
-  color: #0f172a;
+  color: var(--pixel-text);
+  font-family: "Press Start 2P", monospace;
 }
 
 .mdx-content h2 {
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 600;
   margin-top: 1.25rem;
   margin-bottom: 0.5rem;
-  color: #0f172a;
+  color: var(--pixel-accent-soft);
+}
+
+.mdx-content h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 1.15rem;
+  margin-bottom: 0.375rem;
+  color: var(--pixel-text);
 }
 
 .mdx-content p {
   margin-bottom: 0.75rem;
-  line-height: 1.65;
-  color: #334155;
+  line-height: 1.7;
+  color: var(--pixel-text-secondary);
 }
 
 .mdx-content ul,
 .mdx-content ol {
   margin-bottom: 0.75rem;
   padding-left: 1.25rem;
-  color: #334155;
+  color: var(--pixel-text-secondary);
 }
 
 .mdx-content ul {
@@ -39,30 +63,824 @@
 
 .mdx-content li {
   margin-bottom: 0.25rem;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .mdx-content code {
-  border-radius: 0.25rem;
-  background-color: #f1f5f9;
+  border-radius: 0;
+  border: 1px solid var(--pixel-border);
+  background-color: var(--pixel-surface);
   padding: 0.125rem 0.375rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.875em;
-  color: #0f172a;
+  color: var(--pixel-accent-soft);
 }
 
 .mdx-content pre {
   margin-bottom: 1rem;
   overflow-x: auto;
-  border-radius: 0.5rem;
-  background-color: #0f172a;
+  border-radius: 0;
+  border: 2px solid var(--pixel-border);
+  background-color: var(--pixel-terminal);
   padding: 0.875rem 1rem;
-  color: #f8fafc;
+  color: var(--pixel-text);
 }
 
 .mdx-content pre code {
+  border: none;
   background-color: transparent;
   padding: 0;
   color: inherit;
   font-size: 0.875rem;
+}
+
+.mdx-content blockquote {
+  margin-bottom: 0.75rem;
+  border-left: 4px solid var(--pixel-accent);
+  background-color: var(--pixel-surface);
+  padding: 0.5rem 0.75rem;
+  color: var(--pixel-text-secondary);
+}
+
+.mdx-content strong {
+  font-weight: 600;
+  color: var(--pixel-text);
+}
+
+.mdx-content table {
+  margin-bottom: 0.75rem;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.mdx-content th,
+.mdx-content td {
+  border: 1px solid var(--pixel-border);
+  padding: 0.375rem 0.625rem;
+  text-align: left;
+  color: var(--pixel-text-secondary);
+}
+
+.mdx-content th {
+  background-color: var(--pixel-surface);
+  font-weight: 600;
+  color: var(--pixel-text);
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --pixel-bg: #0F1A17;
+  --pixel-panel: #1A2B26;
+  --pixel-surface: #223831;
+  --pixel-editor: #12201C;
+  --pixel-terminal: #0B1411;
+  --pixel-text: #F2EAD3;
+  --pixel-text-secondary: #C5D1CA;
+  --pixel-muted: #8FA39B;
+  --pixel-primary: #3FBF8F;
+  --pixel-primary-hover: #52D1A1;
+  --pixel-primary-shadow: #1F7A58;
+  --pixel-primary-fg: #0F1A17;
+  --pixel-accent: #FFC857;
+  --pixel-accent-hover: #ffd374;
+  --pixel-accent-shadow: #9e7015;
+  --pixel-accent-fg: #0F1A17;
+  --pixel-accent-soft: #FFC857;
+  --pixel-rune: #8B6FD6;
+  --pixel-rune-text: #A892F0;
+  --pixel-info: #A892F0;
+  --pixel-success: #3FBF8F;
+  --pixel-success-surface: #113026;
+  --pixel-success-text: #8CE5C2;
+  --pixel-error: #F0796B;
+  --pixel-error-surface: #2E1513;
+  --pixel-error-text: #FADBD7;
+  --pixel-warning: #FFC857;
+  --pixel-border: #2E4A41;
+  --pixel-input-focus: #2dd4bf;
+  --login-rock-fg: #f3f4f6;
+  --login-rock-shadow: #111111;
+  --scroll-ink: #3b2314;
+  --scroll-ink-hover: #8b0000;
+  --background: #0F1A17;
+  --foreground: #F2EAD3;
+  --card: #1A2B26;
+  --card-foreground: #F2EAD3;
+  --popover: #1A2B26;
+  --popover-foreground: #F2EAD3;
+  --primary: #3FBF8F;
+  --primary-foreground: #0F1A17;
+  --secondary: #223831;
+  --secondary-foreground: #F2EAD3;
+  --muted: #223831;
+  --muted-foreground: #8FA39B;
+  --accent: #2B453C;
+  --accent-foreground: #F2EAD3;
+  --destructive: #F0796B;
+  --border: #2E4A41;
+  --input: #223831;
+  --ring: #8B6FD6;
+  --chart-1: #3FBF8F;
+  --chart-2: #FFC857;
+  --chart-3: #8B6FD6;
+  --chart-4: #A892F0;
+  --chart-5: #F0796B;
+  --radius: 0px;
+  --sidebar: #1A2B26;
+  --sidebar-foreground: #F2EAD3;
+  --sidebar-primary: #3FBF8F;
+  --sidebar-primary-foreground: #0F1A17;
+  --sidebar-accent: #223831;
+  --sidebar-accent-foreground: #F2EAD3;
+  --sidebar-border: #2E4A41;
+  --sidebar-ring: #8B6FD6;
+}
+
+.dark {
+  --background: #0F1A17;
+  --foreground: #F2EAD3;
+  --card: #1A2B26;
+  --card-foreground: #F2EAD3;
+  --popover: #1A2B26;
+  --popover-foreground: #F2EAD3;
+  --primary: #3FBF8F;
+  --primary-foreground: #0F1A17;
+  --secondary: #223831;
+  --secondary-foreground: #F2EAD3;
+  --muted: #223831;
+  --muted-foreground: #8FA39B;
+  --accent: #2B453C;
+  --accent-foreground: #F2EAD3;
+  --destructive: #F0796B;
+  --border: #2E4A41;
+  --input: #223831;
+  --ring: #8B6FD6;
+  --radius: 0px;
+  --chart-1: #3FBF8F;
+  --chart-2: #FFC857;
+  --chart-3: #8B6FD6;
+  --chart-4: #A892F0;
+  --chart-5: #F0796B;
+  --sidebar: #1A2B26;
+  --sidebar-foreground: #F2EAD3;
+  --sidebar-primary: #3FBF8F;
+  --sidebar-primary-foreground: #0F1A17;
+  --sidebar-accent: #223831;
+  --sidebar-accent-foreground: #F2EAD3;
+  --sidebar-border: #2E4A41;
+  --sidebar-ring: #8B6FD6;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+.font-pixel-display {
+  font-family: "Press Start 2P", monospace;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.02em;
+}
+
+.font-pixel-ui {
+  font-family: "Pixelify Sans", "Geist Variable", sans-serif;
+  letter-spacing: 0.02em;
+}
+
+body[data-pixel-shell="true"] > header {
+  background-color: var(--pixel-panel);
+  border-color: var(--pixel-border);
+  color: var(--pixel-text);
+}
+
+body[data-pixel-shell="true"] > header a:first-child {
+  font-family: "Press Start 2P", monospace;
+  color: var(--pixel-accent-soft);
+}
+
+body[data-pixel-shell="true"] > header a:not(:first-child) {
+  font-family: "Pixelify Sans", "Geist Variable", sans-serif;
+  color: var(--pixel-text-secondary);
+}
+
+body[data-pixel-shell="true"] > header a:not(:first-child):hover {
+  color: var(--pixel-text);
+}
+
+body[data-pixel-shell="true"] > header button:not(.stone-btn) {
+  font-family: "Pixelify Sans", "Geist Variable", sans-serif;
+  border-radius: 0;
+  border-color: var(--pixel-border);
+  background-color: var(--pixel-surface);
+  color: var(--pixel-text);
+}
+
+body[data-pixel-shell="true"] > header button:not(.stone-btn):hover {
+  background-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  button:active {
+    transform: none !important;
+  }
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.animate-hero-float {
+  animation: hero-float 4s ease-in-out infinite;
+  will-change: transform;
+}
+
+html.hide-scrollbar,
+html.hide-scrollbar body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.hide-scrollbar::-webkit-scrollbar,
+html.hide-scrollbar body::-webkit-scrollbar,
+.panel-hide-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.panel-hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+@keyframes kinton-trail-flow {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: -96px 0;
+  }
+}
+
+.kinton-trail-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(254, 240, 138, 0.25) 25%,
+    rgba(255, 253, 219, 0.92) 46%,
+    rgba(251, 191, 36, 0.5) 62%,
+    transparent 82%
+  );
+  background-size: 96px 100%;
+  background-repeat: repeat-x;
+  animation: kinton-trail-flow 0.85s linear infinite;
+}
+
+.petir-trail-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(10, 238, 253, 0.3) 25%,
+    rgba(255, 255, 255, 0.95) 48%,
+    rgba(2, 177, 253, 0.55) 64%,
+    transparent 84%
+  );
+  background-size: 96px 100%;
+  background-repeat: repeat-x;
+  animation: kinton-trail-flow 0.7s linear infinite;
+}
+
+@keyframes petir-crackle {
+  0% {
+    background-position: 0 0;
+    opacity: 0.92;
+    filter: drop-shadow(0 0 4px rgba(10, 238, 253, 0.65));
+  }
+  20% {
+    background-position: -32px 0;
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(131, 242, 251, 0.95));
+  }
+  40% {
+    background-position: -64px 0;
+    opacity: 0.78;
+    filter: drop-shadow(0 0 3px rgba(2, 177, 253, 0.55));
+  }
+  60% {
+    background-position: -96px 0;
+    opacity: 1;
+    filter: drop-shadow(0 0 9px rgba(255, 255, 255, 0.9));
+  }
+  80% {
+    background-position: -128px 0;
+    opacity: 0.86;
+    filter: drop-shadow(0 0 5px rgba(10, 238, 253, 0.7));
+  }
+  100% {
+    background-position: -160px 0;
+    opacity: 0.95;
+    filter: drop-shadow(0 0 6px rgba(10, 238, 253, 0.8));
+  }
+}
+
+.petir-lightning-arc {
+  background-image: url("/petir_bar.png");
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  animation: petir-crackle 0.55s steps(1, end) infinite;
+}
+
+.kinton-bar-fill {
+  background: linear-gradient(180deg, #ec7801 0%, #fded70 24%, #fded70 64%, #fcae33 84%, #ef7703 100%);
+}
+
+.petir-bar-fill {
+  background: linear-gradient(180deg, #0133d6 0%, #009dfb 22%, #83f2fb 42%, #ffffff 52%, #0aeefd 68%, #026dfb 86%, #0122e4 100%);
+}
+
+.kinton-bar-edge {
+  background: linear-gradient(to left, rgba(255, 249, 214, 0.8), rgba(253, 224, 71, 0.3), transparent);
+}
+
+.petir-bar-edge {
+  background: linear-gradient(to left, rgba(255, 255, 255, 0.85), rgba(10, 238, 253, 0.35), transparent);
+}
+
+.petir-spark-tip {
+  background-color: #ffffff;
+  box-shadow: 0 0 10px 3px #0aeefd;
+}
+
+.kinton-cloud-glow {
+  filter: drop-shadow(0 0 6px rgba(255, 200, 87, 0.45));
+}
+
+/* Chiseled pixel-art carved stone button texture (inspired by public/stone-pixel-buttons.jpg) */
+.stone-btn {
+  --stone-bg: #58726a;
+  --stone-bg-hover: #67837a;
+  --stone-fg: #f2ead3;
+  --stone-text-shadow: 0 1px 0 rgba(9, 18, 16, 0.9);
+  --stone-outline: #091210;
+  --stone-highlight: rgba(255, 255, 255, 0.36);
+  --stone-side-light: rgba(255, 255, 255, 0.16);
+  --stone-side-dark: rgba(9, 18, 16, 0.28);
+  --stone-bevel: rgba(9, 18, 16, 0.42);
+  --stone-glint: rgba(242, 250, 246, 0.72);
+  position: relative;
+  border-radius: 0 !important;
+  border: none !important;
+  background-color: var(--stone-bg);
+  color: var(--stone-fg);
+  text-shadow: var(--stone-text-shadow);
+  background-image:
+    /* bottom chiseled vertical facet striations */
+    repeating-linear-gradient(
+      90deg,
+      rgba(9, 18, 16, 0.16) 0 4px,
+      transparent 4px 10px,
+      rgba(255, 255, 255, 0.06) 10px 12px
+    ),
+    /* top-to-bottom stone shading */
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      transparent 35%,
+      transparent 70%,
+      rgba(9, 18, 16, 0.22) 100%
+    ),
+    /* crisp 24x16 pixelated stone grain & mortar speckles */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16' shape-rendering='crispEdges'%3E%3Crect x='2' y='2' width='2' height='2' fill='%23ffffff' fill-opacity='0.08'/%3E%3Crect x='14' y='1' width='3' height='1' fill='%23ffffff' fill-opacity='0.10'/%3E%3Crect x='8' y='4' width='2' height='2' fill='%2308100d' fill-opacity='0.14'/%3E%3Crect x='19' y='5' width='2' height='1' fill='%2308100d' fill-opacity='0.12'/%3E%3Crect x='4' y='8' width='4' height='1' fill='%2308100d' fill-opacity='0.10'/%3E%3Crect x='15' y='9' width='2' height='2' fill='%23ffffff' fill-opacity='0.07'/%3E%3Crect x='1' y='12' width='2' height='2' fill='%2308100d' fill-opacity='0.15'/%3E%3Crect x='11' y='13' width='3' height='1' fill='%23ffffff' fill-opacity='0.06'/%3E%3Crect x='21' y='11' width='2' height='2' fill='%2308100d' fill-opacity='0.12'/%3E%3C/svg%3E");
+  background-size: 100% 5px, 100% 100%, 24px 16px;
+  background-position: bottom left, top left, top left;
+  background-repeat: no-repeat, no-repeat, repeat;
+  box-shadow:
+    0 -2px 0 0 var(--stone-outline),
+    0 2px 0 0 var(--stone-outline),
+    -2px 0 0 0 var(--stone-outline),
+    2px 0 0 0 var(--stone-outline),
+    0 4px 0 0 rgba(5, 11, 9, 0.7),
+    inset 0 2px 0 0 var(--stone-highlight),
+    inset 2px 0 0 0 var(--stone-side-light),
+    inset -2px 0 0 0 var(--stone-side-dark),
+    inset 0 -4px 0 0 var(--stone-bevel);
+  transition: transform 80ms steps(2, end), background-color 120ms ease, box-shadow 80ms steps(2, end);
+}
+
+/* Signature pixel specular glint in upper-left corner */
+.stone-btn::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 3px;
+  width: 2px;
+  height: 6px;
+  background-color: var(--stone-glint);
+  box-shadow: 2px -2px 0 0 rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+.stone-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--stone-bg-hover);
+}
+
+.stone-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(2px);
+  box-shadow:
+    0 -2px 0 0 var(--stone-outline),
+    0 2px 0 0 var(--stone-outline),
+    -2px 0 0 0 var(--stone-outline),
+    2px 0 0 0 var(--stone-outline),
+    0 2px 0 0 rgba(5, 11, 9, 0.6),
+    inset 0 2px 0 0 var(--stone-highlight),
+    inset 2px 0 0 0 var(--stone-side-light),
+    inset -2px 0 0 0 var(--stone-side-dark),
+    inset 0 -2px 0 0 var(--stone-bevel);
+}
+
+.stone-btn:focus-visible {
+  outline: 2px solid #ffc857;
+  outline-offset: 4px;
+}
+
+.stone-btn:disabled,
+.stone-btn[aria-disabled="true"] {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+/* Carved jade stone — primary CTA (Hijau jamur #3FBF8F, teks selalu #0F1A17) */
+.stone-btn-primary {
+  --stone-bg: var(--pixel-primary);
+  --stone-bg-hover: var(--pixel-primary-hover);
+  --stone-fg: var(--pixel-bg);
+  --stone-text-shadow: 0 1px 0 rgba(198, 250, 229, 0.45);
+  --stone-highlight: rgba(212, 255, 238, 0.58);
+  --stone-side-light: rgba(212, 255, 238, 0.25);
+  --stone-bevel: rgba(18, 79, 56, 0.55);
+  --stone-glint: rgba(236, 255, 248, 0.85);
+}
+
+/* Carved amethyst rune stone — Run / Playground / Secondary highlight (Ungu rune #8B6FD6) */
+.stone-btn-rune {
+  --stone-bg: var(--pixel-rune);
+  --stone-bg-hover: #7c62c7;
+  --stone-fg: var(--pixel-text);
+  --stone-text-shadow: 0 1px 0 rgba(21, 14, 46, 0.9);
+  --stone-highlight: rgba(216, 202, 255, 0.42);
+  --stone-side-light: rgba(216, 202, 255, 0.2);
+  --stone-bevel: rgba(34, 21, 74, 0.58);
+  --stone-glint: rgba(237, 231, 255, 0.8);
+}
+
+/* Carved lantern-gold stone — Active highlight (Kuning lentera #FFC857, teks selalu #0F1A17) */
+.stone-btn-accent,
+.stone-btn[data-state="active"],
+.stone-btn[aria-selected="true"] {
+  --stone-bg: var(--pixel-accent);
+  --stone-bg-hover: #ffd374;
+  --stone-fg: var(--pixel-bg);
+  --stone-text-shadow: 0 1px 0 rgba(255, 243, 204, 0.55);
+  --stone-highlight: rgba(255, 246, 209, 0.65);
+  --stone-side-light: rgba(255, 246, 209, 0.28);
+  --stone-bevel: rgba(133, 86, 12, 0.55);
+  --stone-glint: rgba(255, 252, 235, 0.9);
+}
+
+/* Carved jade-emerald slab — Completed / Done (teks atas tombol hijau selalu #0F1A17) */
+.stone-btn-success {
+  --stone-bg: #35a67c;
+  --stone-bg-hover: var(--pixel-primary);
+  --stone-fg: var(--pixel-bg);
+  --stone-text-shadow: 0 1px 0 rgba(198, 250, 229, 0.4);
+  --stone-highlight: rgba(200, 252, 232, 0.5);
+  --stone-bevel: rgba(15, 64, 45, 0.58);
+  --stone-glint: rgba(236, 255, 248, 0.78);
+}
+
+/* Carved coral-crimson stone — Stop / Destructive */
+.stone-btn-danger {
+  --stone-bg: #9e3a32;
+  --stone-bg-hover: #b8453c;
+  --stone-fg: var(--pixel-text);
+  --stone-text-shadow: 0 1px 0 rgba(35, 8, 14, 0.9);
+  --stone-highlight: rgba(250, 219, 215, 0.36);
+  --stone-bevel: rgba(54, 15, 12, 0.62);
+  --stone-glint: rgba(250, 219, 215, 0.75);
+}
+
+/* Carved dark moss stone plate — wide accordion / preset / nav tab buttons */
+.stone-btn-plate {
+  --stone-bg: #243b33;
+  --stone-bg-hover: #2d4940;
+  --stone-fg: #f2ead3;
+  --stone-highlight: rgba(167, 201, 188, 0.22);
+  --stone-side-light: rgba(167, 201, 188, 0.1);
+  --stone-bevel: rgba(9, 18, 16, 0.5);
+  --stone-glint: rgba(209, 230, 222, 0.45);
+}
+
+.stone-btn-compact::before {
+  top: 3px;
+  left: 2px;
+  height: 4px;
+  box-shadow: none;
+}
+
+.stone-btn.stone-btn-press-lg:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(4px);
+}
+
+/* 16-bit medieval gloomy cavern video scrim, eerie spores, and cracked mossy old-stone RPG form */
+.login-gloomy-scrim {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(8, 16, 13, 0.56) 0%, rgba(5, 11, 9, 0.78) 58%, rgba(2, 5, 4, 0.94) 100%);
+}
+
+@keyframes cavern-spore-float {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  55% {
+    transform: translate3d(var(--spore-drift, 10px), -42vh, 0);
+    opacity: 0.55;
+  }
+  85% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translate3d(calc(var(--spore-drift, 10px) * -0.6), -88vh, 0);
+    opacity: 0;
+  }
+}
+
+.login-spore {
+  background-color: var(--pixel-input-focus);
+  box-shadow: 0 0 6px 1px rgba(45, 212, 191, 0.42);
+  animation: cavern-spore-float var(--spore-duration, 10s) steps(24, end) infinite;
+  animation-delay: var(--spore-delay, 0s);
+  will-change: transform, opacity;
+}
+
+/* Login page 16-bit PNG border-image-slice frames, inputs, and rune stone buttons */
+.login-frame-card {
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 34px 36px 34px 36px;
+  border-image-source: url("/Login_form.png");
+  border-image-slice: 190 260 190 260 fill;
+  border-image-width: 34px 36px 34px 36px;
+  border-image-repeat: stretch;
+  background-color: transparent;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 18px 34px rgba(2, 6, 5, 0.85));
+}
+
+@media (min-width: 640px) {
+  .login-frame-card {
+    border-width: 44px 54px 44px 54px;
+    border-image-width: 44px 54px 44px 54px;
+  }
+}
+
+.login-stone-input {
+  box-sizing: border-box;
+  width: 100%;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 14px 32px 14px 32px;
+  border-image-width: 14px 32px 14px 32px;
+  border-image-repeat: stretch;
+  background-color: transparent;
+  color: var(--pixel-text);
+  caret-color: var(--pixel-input-focus);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  outline: none;
+  transition: filter 120ms ease;
+}
+
+.login-stone-input::placeholder {
+  color: var(--pixel-muted);
+}
+
+.login-stone-input-email {
+  border-image-source: url("/Button_polos_1.png");
+  border-image-slice: 90 185 88 185 fill;
+}
+
+.login-stone-input-password {
+  border-image-source: url("/Button_polos_2.png");
+  border-image-slice: 98 185 82 185 fill;
+}
+
+.login-stone-input:focus,
+.login-stone-input:focus-visible {
+  filter: drop-shadow(0 0 8px rgba(45, 212, 191, 0.78)) brightness(1.08);
+}
+
+.login-stone-input:-webkit-autofill,
+.login-stone-input:-webkit-autofill:hover,
+.login-stone-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f2ead3;
+  transition: background-color 9999s ease-out 0s;
+}
+
+.login-rock-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 12px 22px 16px 22px;
+  border-image-source: url("/button_rock_normal.png");
+  border-image-slice: 124 210 200 210 fill;
+  border-image-width: 12px 22px 16px 22px;
+  border-image-repeat: stretch;
+  padding: 2px 6px 2px 6px;
+  background-color: transparent;
+  color: var(--login-rock-fg);
+  text-shadow: 2px 2px 0px var(--login-rock-shadow);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+  transition: filter 100ms ease;
+}
+
+.login-rock-btn-sm {
+  border-width: 10px 20px 14px 20px;
+  border-image-width: 10px 20px 14px 20px;
+  padding: 1px 4px 2px 4px;
+}
+
+.login-rock-btn-inline {
+  width: auto;
+}
+
+.login-rock-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.login-rock-btn:active:not(:disabled) {
+  border-image-source: url("/button_rock_pressed.png");
+  border-image-slice: 126 210 156 210 fill;
+  padding-top: 5px;
+  padding-bottom: 0px;
+}
+
+.login-rock-btn.login-rock-btn-sm:active:not(:disabled) {
+  padding-top: 4px;
+  padding-bottom: 0px;
+}
+
+.login-rock-btn:focus-visible {
+  outline: 2px solid var(--pixel-input-focus);
+  outline-offset: 2px;
+}
+
+.login-rock-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 16-bit medieval parchment scroll dropdown using CSS border-image-slice on single asset */
+.medieval-scroll-dropdown {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  clip-path: inset(0 0 100% 0);
+  transform-origin: top center;
+  transition:
+    clip-path 280ms steps(6, end),
+    opacity 140ms steps(3, end),
+    visibility 0s linear 280ms;
+}
+
+.medieval-scroll-group:hover .medieval-scroll-dropdown,
+.medieval-scroll-group:focus-within .medieval-scroll-dropdown,
+.medieval-scroll-group[data-open="true"] .medieval-scroll-dropdown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  clip-path: inset(0 0 0% 0);
+  transition:
+    clip-path 280ms steps(6, end),
+    opacity 120ms steps(3, end),
+    visibility 0s linear 0s;
+}
+
+.medieval-scroll-panel {
+  box-sizing: border-box;
+  min-width: 268px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 56px 36px 56px 36px;
+  border-image-source: url("/scroll-asset.png");
+  border-image-slice: 272 176 272 176 fill;
+  border-image-width: 56px 36px 56px 36px;
+  border-image-repeat: stretch round;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background-color: transparent;
+  font-family: "Silkscreen", "Pixelify Sans", monospace;
+  color: var(--scroll-ink);
+  box-shadow: none;
+}
+
+.medieval-scroll-item {
+  color: var(--scroll-ink);
+  transition: color 80ms steps(2, end), background-color 80ms steps(2, end);
+}
+
+.medieval-scroll-item .medieval-scroll-arrow {
+  opacity: 0;
+  transform: translateX(-3px);
+  color: var(--scroll-ink-hover);
+  transition: opacity 80ms steps(2, end), transform 80ms steps(2, end);
+}
+
+.medieval-scroll-item:hover,
+.medieval-scroll-item:focus-visible {
+  color: var(--scroll-ink-hover);
+  background-color: rgba(59, 35, 20, 0.08);
+  outline: none;
+}
+
+.medieval-scroll-item:hover .medieval-scroll-arrow,
+.medieval-scroll-item:focus-visible .medieval-scroll-arrow {
+  opacity: 1;
+  transform: translateX(0);
 }

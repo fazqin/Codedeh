@@ -1,4 +1,4 @@
-# Architecture: Codingdeh!
+# Architecture: CodeHollow
 
 | | |
 |---|---|
@@ -61,7 +61,7 @@ Host statis: nginx (Docker)  atau  Cloudflare Pages / Vercel
 ## 4. Struktur Repo
 
 ```
-codingdeh/
+codehollow/
 ├─ .env.example              # template, DI-COMMIT (tanpa nilai rahasia)
 ├─ .env                      # nilai asli, JANGAN di-commit
 ├─ .gitignore                # wajib memuat .env, .env.*, kecuali .env.example
@@ -125,7 +125,7 @@ codingdeh/
 | `PUBLIC_SUPABASE_URL` | Ya (aman) | Ya | URL project Supabase | Frontend |
 | `PUBLIC_SUPABASE_ANON_KEY` | Ya (aman karena dilindungi RLS) | Ya | Kunci anon Supabase | Frontend |
 | `PUBLIC_SITE_URL` | Ya | Ya | URL situs untuk redirect email (reset password) | Frontend |
-| `PUBLIC_APP_NAME` | Ya | Tidak | Nama aplikasi, default `Codingdeh!` | Frontend |
+| `PUBLIC_APP_NAME` | Ya | Tidak | Nama aplikasi, default `CodeHollow` | Frontend |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Tidak** | Tidak dipakai M4 | Disiapkan untuk kebutuhan admin masa depan, tidak dibaca aplikasi | Tidak ada pada M4 |
 | `SUPABASE_DB_URL` | **Tidak** | Tidak dipakai M4 | Connection string Postgres untuk kebutuhan migrasi masa depan | Tidak ada pada M4 |
 
@@ -136,7 +136,7 @@ codingdeh/
 PUBLIC_SUPABASE_URL=
 PUBLIC_SUPABASE_ANON_KEY=
 PUBLIC_SITE_URL=http://localhost:8080
-PUBLIC_APP_NAME=Codingdeh!
+PUBLIC_APP_NAME=CodeHollow
 
 # ===== Rahasia (JANGAN diberi awalan PUBLIC_, jangan masuk Docker image) =====
 # Tidak dipakai M4. Biarkan kosong.

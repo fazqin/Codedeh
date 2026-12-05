@@ -12,14 +12,18 @@ function renderInlines(tokens: InlineToken[]): ReactNode[] {
       return (
         <code
           key={index}
-          className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-slate-900"
+          className="border border-[var(--pixel-border)] bg-[var(--pixel-surface)] px-1.5 py-0.5 font-mono text-[0.9em] text-[var(--pixel-accent-soft)]"
         >
           {token.value}
         </code>
       );
     }
     if (token.type === 'strong') {
-      return <strong key={index} className="font-semibold text-slate-900">{token.value}</strong>;
+      return (
+        <strong key={index} className="font-semibold text-[var(--pixel-text)]">
+          {token.value}
+        </strong>
+      );
     }
     return <span key={index}>{token.value}</span>;
   });
@@ -34,13 +38,13 @@ export default function MarkdownText({ text, compact = false }: Props) {
   }
 
   return (
-    <div className={compact ? 'space-y-1.5' : 'space-y-2.5'}>
+    <div className={compact ? 'space-y-1.5 text-[var(--pixel-text-secondary)]' : 'space-y-2.5 text-[var(--pixel-text-secondary)]'}>
       {blocks.map((block, index) => {
         if (block.type === 'code') {
           return (
             <pre
               key={index}
-              className="overflow-x-auto rounded-md bg-slate-900 px-3 py-2 font-mono text-xs leading-relaxed text-slate-100"
+              className="overflow-x-auto border-2 border-[var(--pixel-border)] bg-[var(--pixel-terminal)] px-3 py-2 font-mono text-xs leading-relaxed text-[var(--pixel-text)]"
             >
               <code>{block.content}</code>
             </pre>

@@ -1,5 +1,10 @@
+export interface StdoutCase {
+  stdin: string;
+  expected: string;
+}
+
 export type Check =
-  | { type: 'stdout'; expected: string; ignoreCase?: boolean }
+  | { type: 'stdout'; expected?: string; cases?: StdoutCase[]; ignoreCase?: boolean }
   | { type: 'variable'; name: string; expected: unknown }
   | {
       type: 'query';

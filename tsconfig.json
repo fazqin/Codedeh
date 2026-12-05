@@ -4,6 +4,8 @@
   "exclude": ["dist", "node_modules", "public/pyodide"],
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "react"
+    "jsxImportSource": "react",
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] }
   }
 }

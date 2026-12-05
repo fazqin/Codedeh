@@ -1,10 +1,10 @@
-# Brief: Codingdeh!
+# Brief: CodeHollow
 
 > Ringkasan proyek untuk AI agent pelaksana. Baca file ini dulu, lalu `PRD.md` (apa yang dibangun) dan `Architecture.md` (bagaimana membangunnya). Bila ada konflik, urutan prioritas: **PRD.md → Architecture.md → Brief.md**.
 
 ## 1. Apa ini
 
-**Codingdeh!** adalah platform belajar coding interaktif berbasis web. Pengguna membaca materi singkat, menulis kode di editor browser, menjalankannya, dan sistem langsung mengecek jawabannya. Terinspirasi dari alur belajar platform seperti Codedex, tetapi versi sederhana untuk **belajar pribadi dan dipakai segelintir adik kelas**. Tidak dikomersialkan.
+**CodeHollow** adalah platform belajar coding interaktif berbasis web. Pengguna membaca materi singkat, menulis kode di editor browser, menjalankannya, dan sistem langsung mengecek jawabannya. Terinspirasi dari alur belajar platform seperti Codedex, tetapi versi sederhana untuk **belajar pribadi dan dipakai segelintir adik kelas**. Tidak dikomersialkan.
 
 ## 2. Untuk siapa
 
@@ -30,7 +30,7 @@
 
 | Hal | Keputusan |
 |---|---|
-| Nama | Codingdeh! |
+| Nama | CodeHollow |
 | Framework | Astro + React islands + TypeScript + Tailwind |
 | Editor | CodeMirror 6 |
 | Eksekusi | Python = Pyodide, SQL = PGlite, JS = Web Worker (semua di browser) |

@@ -5,35 +5,100 @@ slug: hello-world
 title: "Hello World dan `print()`"
 exercises:
   - id: py-01-01
-    instruction: "Cetak teks persis: `Halo, Codingdeh!`."
-    starter: "# Tulis kode di bawah ini\n"
+    instruction: |
+      Buat variabel berisi teks dan tampilkan kalimat sapaan ke layar memakai `print()` dan `f-string`.
+
+      **Contoh serupa:**
+      ```python
+      produk = "Kopi"
+      print(f"Menu: {produk}")
+      ```
+      Output:
+      ```text
+      Menu: Kopi
+      ```
+
+      **Tugas:**
+      1. Buat variabel `kampus` berisi `"Codingdeh"`.
+      2. Cetak teks persis `Selamat datang di Codingdeh!` menggunakan `f-string`.
+    starter: |
+      # 1. Isi variabel kampus dengan teks "Codingdeh"
+      kampus = ___
+      # 2. Cetak: Selamat datang di Codingdeh!
+      print(f"___")
     check:
       type: stdout
-      expected: "Halo, Codingdeh!"
+      expected: "Selamat datang di Codingdeh!"
     hints:
-      - Gunakan fungsi `print()` untuk menampilkan teks.
-      - Tulis teks di dalam tanda kutip.
-    solution: "print(\"Halo, Codingdeh!\")\n"
+      - |
+        Nilai string harus selalu berada di antara tanda kutip, seperti `"Codingdeh"`.
+      - |
+        Untuk menyisipkan variabel ke dalam teks `print()`, awali tanda kutip dengan huruf `f` lalu tulis `{kampus}` di bagian akhir kalimat.
+      - |
+        Pastikan teks di dalam `print(f"...")` diawali `"Selamat datang di "` lalu `{kampus}` dan diakhiri tanda seru `!`.
+    solution: |
+      kampus = "Codingdeh"
+      print(f"Selamat datang di {kampus}!")
   - id: py-01-02
-    instruction: Simpan nama panggilan `Rani` ke variabel `nama`, lalu cetak `Halo, Rani!`.
-    starter: "nama = \"\"\n# Cetak: Halo, Rani!\n"
+    instruction: |
+      Tampilkan catatan nilai mahasiswa sebelum dan sesudah perbaikan nilai dalam dua baris output.
+
+      1. Buat variabel `nama` berisi `"Rani"` dan `nilai` bernilai awal `65`.
+      2. Cetak baris pertama persis `Awal - Rani: 65`.
+      3. Ubah nilai variabel `nilai` menjadi `80`, lalu cetak baris kedua persis `Akhir - Rani: 80`.
+    starter: |
+      # 1. Buat variabel nama ("Rani") dan nilai awal (65)
+      # 2. Cetak baris pertama: Awal - Rani: 65
+      # 3. Ubah isi variabel nilai menjadi 80
+      # 4. Cetak baris kedua: Akhir - Rani: 80
     check:
       type: stdout
-      expected: "Halo, Rani!"
+      expected: |
+        Awal - Rani: 65
+        Akhir - Rani: 80
     hints:
-      - Isi `nama` dengan string `Rani`.
-      - Gabungkan teks sapaan dan variabel memakai f-string.
-    solution: "nama = \"Rani\"\nprint(f\"Halo, {nama}!\")\n"
+      - |
+        Panggil `print(f"...")` pertama tepat sebelum mengubah isi variabel `nilai`, lalu panggil `print(f"...")` kedua sesudah mengubah `nilai`.
+      - |
+        Gunakan pola f-string `f"Awal - {nama}: {nilai}"` untuk baris pertama dan awalan `Akhir` untuk baris kedua.
+      - |
+        Periksa tanda hubung (` - ` dengan spasi di kiri-kanan) serta titik dua (`: `) sebelum angka nilai pada kedua baris output.
+    solution: |
+      nama = "Rani"
+      nilai = 65
+      print(f"Awal - {nama}: {nilai}")
+      nilai = 80
+      print(f"Akhir - {nama}: {nilai}")
   - id: py-01-03
-    instruction: Buat variabel `nilai` bernilai 80 atau lebih.
-    starter: "nilai = 0\n"
+    instruction: |
+      Perbarui data standar kelulusan dan susun ringkasan data peserta.
+
+      1. Variabel `matkul` (`"Statistika"`) dan `batas_lulus` (`70`) sudah tersedia.
+      2. Perbarui `batas_lulus` menjadi `75`.
+      3. Buat variabel `peserta` berisi `"Bima"` dan `nilai` bernilai `82`.
+      4. Simpan teks berformat `Bima (Statistika): 82 / min 75` ke variabel `ringkasan` memakai `f-string`, lalu cetak `ringkasan`.
+    starter: |
+      # Perbarui batas_lulus menjadi 75, tambah data peserta dan nilai, lalu bentuk dan cetak ringkasan
+      matkul = "Statistika"
+      batas_lulus = 70
     check:
       type: custom
-      code: (nilai >= 80, "nilai harus minimal 80")
+      code: |
+        (batas_lulus == 75 and peserta == "Bima" and nilai == 82 and ringkasan == "Bima (Statistika): 82 / min 75", "batas_lulus harus 75, peserta='Bima', nilai=82, dan ringkasan persis 'Bima (Statistika): 82 / min 75'")
     hints:
-      - Nama variabel harus `nilai`.
-      - Gunakan angka 80 sebagai nilai minimum.
-    solution: "nilai = 80\n"
+      - |
+        Untuk memperbarui `batas_lulus`, cukup tulis ulang `batas_lulus = 75` di baris baru. Setelah itu buat variabel `peserta` dan `nilai`.
+      - |
+        Simpan teks ke variabel `ringkasan` memakai `f"..."` dengan empat kurung kurawal untuk `peserta`, `matkul`, `nilai`, dan `batas_lulus`.
+      - |
+        Cocokkan tanda kurung, titik dua, dan garis miring persis seperti pola `{peserta} ({matkul}): {nilai} / min {batas_lulus}`, lalu cetak variabel `ringkasan`.
+    solution: |
+      matkul = "Statistika"
+      batas_lulus = 75
+      peserta = "Bima"
+      nilai = 82
+      ringkasan = f"{peserta} ({matkul}): {nilai} / min {batas_lulus}"
+      print(ringkasan)
 ---
 
 # Hello World dan `print()`
@@ -44,7 +109,7 @@ Untuk menampilkan sesuatu di layar, Python menyediakan fungsi `print()`. Segala 
 
 Kamu juga bisa menyimpan nilai ke dalam sebuah **variabel** memakai tanda sama dengan (`=`), misalnya `batas_lulus = 70` atau `mata_kuliah = "Statistika"`. Untuk menyisipkan isi variabel ke dalam teks secara rapi, gunakan **f-string** (*formatted string*): tulis huruf `f` tepat sebelum tanda kutip pembuka, lalu letakkan nama variabel di dalam kurung kurawal `{...}`.
 
-## Cara memakai Codingdeh!
+## Cara memakai CodeHollow
 
 Tulis kodemu di panel editor di sebelah kanan. Klik **Run** untuk menjalankan kode dan melihat hasilnya di panel keluaran bernama **Terminal** di bawah editor. Jika sudah yakin dengan jawabanmu, klik **Cek Jawaban** untuk menilai hasilnya secara otomatis. Bila merasa macet, klik **Petunjuk** untuk membuka arahan bertahap. Jika pada kode awal latihan terdapat tanda `___`, ganti bagian tersebut dengan kode yang tepat sebelum menjalankan program.
 
@@ -53,7 +118,7 @@ Tulis kodemu di panel editor di sebelah kanan. Klik **Run** untuk menjalankan ko
 mata_kuliah = "Sains Data"
 batas_lulus = 70
 
-print("Selamat datang di Codingdeh!")
+print("Selamat datang di CodeHollow!")
 print(f"Mata kuliah: {mata_kuliah}")
 print(f"Nilai minimum lulus: {batas_lulus}")
 ```
@@ -61,7 +126,7 @@ print(f"Nilai minimum lulus: {batas_lulus}")
 **Output:**
 
 ```text
-Selamat datang di Codingdeh!
+Selamat datang di CodeHollow!
 Mata kuliah: Sains Data
 Nilai minimum lulus: 70
 ```

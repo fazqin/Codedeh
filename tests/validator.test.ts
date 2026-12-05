@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { validate } from '../src/lib/validator';
+import {
+  exercisePreviewStdin,
+  stdoutCheckCases,
+  validate,
+  validateStdoutCases,
+} from '../src/lib/validator';
+import { evaluateExercise } from '../src/lib/exercise-runner';
 
 describe('validator', () => {
   it('membandingkan stdout dengan trim dan ignoreCase', () => {
@@ -125,5 +131,71 @@ describe('validator', () => {
       passed: false,
       message: 'SyntaxError',
     });
+  });
+
+  it('mengambil preview stdin dan kasus dari check stdout multi-kasus', () => {
+    const exercise = {
+      instruction: 'Tes',
+      starter: '',
+      solution: '',
+      hints: [],
+      id: 'ex-1',
+      check: {
+        type: 'stdout' as const,
+        cases: [
+          { stdin: 'Bandung', expected: 'Tujuan: Bandung' },
+          { stdin: 'Surabaya', expected: 'Tujuan: Surabaya' },
+        ],
+      },
+    };
+    expect(exercisePreviewStdin(exercise)).toBe('Bandung');
+    expect(stdoutCheckCases(exercise)).toHaveLength(2);
+  });
+
+  it('memvalidasi semua kasus multi-stdin dan menyebut kasus yang gagal', async () => {
+    const exercise = {
+      id: 'ex-multi',
+      instruction: 'Tes',
+      starter: '',
+      solution: '',
+      hints: [],
+      check: {
+        type: 'stdout' as const,
+        cases: [
+          { stdin: 'Alya\n70', expected: 'Alya: Lulus' },
+          { stdin: 'Bima\n69', expected: 'Bima: Remedial' },
+        ],
+      },
+    };
+
+    const cheatEval = await evaluateExercise(
+      async () => ({ ok: true, stdout: 'Alya: Lulus\n' }),
+      exercise,
+      'print("Alya: Lulus")',
+    );
+    expect(cheatEval.validation.passed).toBe(false);
+    expect(cheatEval.validation.message).toContain('Kasus 2');
+    expect(cheatEval.validation.message).toContain('Bima | 69');
+
+    const validEval = await evaluateExercise(
+      async (req) => ({
+        ok: true,
+        stdout: req.stdin?.includes('70') ? 'Alya: Lulus\n' : 'Bima: Remedial\n',
+      }),
+      exercise,
+      'valid',
+    );
+    expect(validEval.validation.passed).toBe(true);
+    expect(validEval.validation.message).toContain('2 kasus uji lulus');
+  });
+
+  it('menangani error runtime pada kasus multi-stdin', () => {
+    const result = validateStdoutCases([
+      { stdin: '10', expected: '20', result: { ok: true, stdout: '20\n' } },
+      { stdin: 'abc', expected: '0', result: { ok: false, error: 'ValueError' } },
+    ]);
+    expect(result.passed).toBe(false);
+    expect(result.message).toContain('Kasus 2');
+    expect(result.message).toContain('ValueError');
   });
 });

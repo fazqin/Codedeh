@@ -14,6 +14,14 @@ export interface NavigationProgress {
   lastPosition: { course: string; chapter: string } | null;
 }
 
+export interface CourseOverviewProgress {
+  signedIn: boolean;
+  email: string | null;
+  completedChapters: string[];
+  completedExercises: string[];
+  lastChapter: string | null;
+}
+
 async function userId(): Promise<string> {
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) throw new Error('Sesi login tidak tersedia.');
@@ -79,6 +87,58 @@ export async function loadNavigationProgress(): Promise<NavigationProgress> {
       .filter((row) => row.completed)
       .map((row) => ({ course: row.course, chapter: row.chapter })),
     lastPosition: position ?? null,
+  };
+}
+
+/** Load course-level progress safely; returns guest defaults without throwing when logged out. */
+export async function loadCourseOverviewProgress(course: string): Promise<CourseOverviewProgress> {
+  const { data: sessionData } = await supabase.auth.getSession();
+  const user = sessionData.session?.user;
+  if (!user) {
+    return {
+      signedIn: false,
+      email: null,
+      completedChapters: [],
+      completedExercises: [],
+      lastChapter: null,
+    };
+  }
+
+  const [
+    { data: progress, error: progressError },
+    { data: position, error: positionError },
+  ] = await Promise.all([
+    supabase
+      .from('progress')
+      .select('chapter, completed, completed_exercises')
+      .eq('user_id', user.id)
+      .eq('course', course),
+    supabase
+      .from('last_position')
+      .select('course, chapter')
+      .eq('user_id', user.id)
+      .maybeSingle(),
+  ]);
+  if (progressError) throw progressError;
+  if (positionError) throw positionError;
+
+  const completedChapters: string[] = [];
+  const exerciseSet = new Set<string>();
+  for (const row of progress ?? []) {
+    if (row.completed) completedChapters.push(row.chapter);
+    if (Array.isArray(row.completed_exercises)) {
+      for (const id of row.completed_exercises) {
+        if (typeof id === 'string') exerciseSet.add(id);
+      }
+    }
+  }
+
+  return {
+    signedIn: true,
+    email: user.email ?? null,
+    completedChapters,
+    completedExercises: Array.from(exerciseSet),
+    lastChapter: position && position.course === course ? position.chapter : null,
   };
 }
 

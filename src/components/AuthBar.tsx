@@ -1,9 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { markKnownUser } from '../lib/auth-hint';
+import { getAppName } from '../lib/config';
 import { supabase } from '../lib/supabase';
 
 export default function AuthBar() {
+  const [appName, setAppName] = useState(getAppName);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    setAppName(getAppName());
+    markKnownUser();
+  }, []);
 
   async function logout() {
     setBusy(true);
@@ -15,14 +23,23 @@ export default function AuthBar() {
   }
 
   return (
-    <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2.5 text-sm">
-      <div className="flex items-center gap-4">
-        <a href="/" className="font-semibold text-slate-900">Codingdeh!</a>
-        <a href="/playground" className="text-slate-600 hover:text-slate-900 hover:underline">Playground</a>
+    <header className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-[var(--pixel-border)] bg-[var(--pixel-panel)] px-4 py-2 text-sm text-[var(--pixel-text)] sm:px-6">
+      <div className="flex items-center gap-5">
+        <a href="/" className="flex items-center gap-3 select-none">
+          <img
+            src="/Logo.png"
+            alt=""
+            aria-hidden="true"
+            className="size-9 w-auto shrink-0 object-contain select-none sm:size-10"
+            style={{ imageRendering: 'pixelated' }}
+          />
+          <span className="font-pixel-display text-base text-[var(--pixel-accent-soft)] sm:text-lg">{appName}</span>
+        </a>
+        <a href="/playground" className="font-pixel-ui text-sm font-medium text-[var(--pixel-text-secondary)] hover:text-[var(--pixel-text)] hover:underline sm:text-base">Playground</a>
       </div>
       <div className="flex items-center gap-3">
-        {error && <span role="alert" className="text-red-700">{error}</span>}
-        <button type="button" onClick={logout} disabled={busy} className="rounded border border-slate-300 px-3 py-1 text-slate-700 hover:bg-slate-50 disabled:opacity-50">Keluar</button>
+        {error && <span role="alert" className="text-[var(--pixel-error)]">{error}</span>}
+        <button type="button" onClick={logout} disabled={busy} className="stone-btn stone-btn-compact font-pixel-ui px-3 py-1 text-sm font-semibold">Keluar</button>
       </div>
     </header>
   );

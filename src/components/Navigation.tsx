@@ -36,34 +36,34 @@ export default function Navigation({ chapters }: Props) {
   const courses = [...new Set(sortedChapters.map((chapter) => chapter.course))];
 
   return (
-    <section className="space-y-4 rounded border border-slate-200 p-4">
+    <section className="space-y-4 rounded-lg border-2 border-[var(--pixel-border)] bg-[var(--pixel-panel)] p-5 text-[var(--pixel-text)]">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-semibold">Kursus</h2>
-        {target && <a href={`/${target.course}/${target.chapter}`} className="rounded bg-blue-700 px-3 py-2 font-semibold text-white">Lanjutkan</a>}
+        <h2 className="font-pixel-ui text-lg font-semibold text-[var(--pixel-text)]">Kursus</h2>
+        {target && <a href={`/${target.course}/${target.chapter}`} className="stone-btn stone-btn-primary stone-btn-compact font-pixel-ui inline-flex items-center px-3.5 py-1.5 text-sm font-bold">Lanjutkan</a>}
       </div>
-      {error && <p role="alert" className="text-red-700">Progres belum dimuat: {error}</p>}
+      {error && <p role="alert" className="text-sm text-[var(--pixel-error)]">Progres belum dimuat: {error}</p>}
       {courses.map((course) => {
         const courseChapters = sortedChapters.filter((chapter) => chapter.course === course);
         const done = courseChapters.filter((chapter) => completed.has(`${course}/${chapter.slug}`)).length;
         return (
           <section key={course} className="space-y-2">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-semibold capitalize">{course}</h3>
-              <span className="text-sm text-slate-600">{done}/{courseChapters.length} bab</span>
+              <h3 className="font-pixel-ui font-semibold text-[var(--pixel-accent)] capitalize">{course}</h3>
+              <span className="text-sm text-[var(--pixel-muted)]">{done}/{courseChapters.length} bab</span>
             </div>
             <progress
               value={done}
               max={courseChapters.length || 1}
               aria-label={`Progres kursus ${course}`}
-              className="h-2 w-full"
+              className="h-2 w-full accent-[var(--pixel-primary)]"
             />
             <ul className="space-y-3">
               {courseChapters.map((chapter) => {
                 const key = `${chapter.course}/${chapter.slug}`;
                 const isDone = completed.has(key);
-                return <li key={key} className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                  <a href={`/${key}`} className="text-blue-700 underline">{chapter.title}</a>
-                  <span className="text-sm text-slate-600">{isDone ? 'Selesai' : 'Belum selesai'}</span>
+                return <li key={key} className="flex items-center justify-between gap-3 border-t border-[var(--pixel-border)] pt-3">
+                  <a href={`/${key}`} className="text-[var(--pixel-text)] underline decoration-[var(--pixel-rune)] hover:text-[var(--pixel-accent)]">{chapter.title}</a>
+                  <span className={`text-sm ${isDone ? 'font-semibold text-[var(--pixel-success)]' : 'text-[var(--pixel-muted)]'}`}>{isDone ? 'Selesai' : 'Belum selesai'}</span>
                 </li>;
               })}
             </ul>

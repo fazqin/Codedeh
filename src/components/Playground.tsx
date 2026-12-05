@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import CodeEditor from './CodeEditor';
 import TerminalPanel from './TerminalPanel';
+import PixelIcon from './PixelIcon';
+import SwordScrollPane from './SwordScrollPane';
+import { Badge } from '@/components/ui/8bit/badge';
+import { Button } from '@/components/ui/8bit/button';
+import { Card, CardContent } from '@/components/ui/8bit/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/8bit/tabs';
 import { PythonRunner, SqlRunner } from '../lib/runners';
 import type { SqlRows } from '../lib/sql-results';
 import {
@@ -12,7 +18,7 @@ import {
   type PlaygroundPreset,
 } from '../lib/playground-presets';
 
-/** Two-panel interactive Python and SQL playground. */
+/** Two-panel interactive Python and SQL playground with dark pixel theme. */
 export default function Playground() {
   const [language, setLanguage] = useState<PlaygroundLanguage>('python');
   const [mobileTab, setMobileTab] = useState<'guide' | 'code'>('guide');
@@ -119,127 +125,139 @@ export default function Playground() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-white">
+    <div className="flex min-h-0 flex-1 flex-col bg-[var(--pixel-bg)] text-[var(--pixel-text)]">
       {/* Mobile tabs (< 1024px) */}
-      <div className="flex shrink-0 border-b border-slate-200 bg-slate-50 px-3 pt-2 lg:hidden" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === 'guide'}
-          onClick={() => setMobileTab('guide')}
-          className={`rounded-t border-b-2 px-4 py-2 text-sm font-semibold ${
-            mobileTab === 'guide'
-              ? 'border-blue-700 bg-white text-blue-700'
-              : 'border-transparent text-slate-600'
-          }`}
+      <div className="shrink-0 border-b-2 border-[var(--pixel-border)] bg-[var(--pixel-panel)] px-3 py-2.5 lg:hidden">
+        <Tabs
+          value={mobileTab}
+          onValueChange={(value) => setMobileTab(value as 'guide' | 'code')}
+          className="w-full"
         >
-          Panduan & Contoh
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === 'code'}
-          onClick={() => setMobileTab('code')}
-          className={`rounded-t border-b-2 px-4 py-2 text-sm font-semibold ${
-            mobileTab === 'code'
-              ? 'border-blue-700 bg-white text-blue-700'
-              : 'border-transparent text-slate-600'
-          }`}
-        >
-          Kode
-        </button>
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="guide" className="gap-1.5 text-sm">
+              <PixelIcon name="book" className="size-4" />
+              <span>Panduan & Contoh</span>
+            </TabsTrigger>
+            <TabsTrigger value="code" className="gap-1.5 text-sm">
+              <PixelIcon name="code" className="size-4" />
+              <span>Kode</span>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
 
       {/* Main two-column workspace */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-x-clip lg:grid-cols-2">
         {/* LEFT PANEL */}
-        <section
-          aria-label="Panduan dan Contoh Playground"
-          className={`min-h-0 overflow-y-auto border-slate-200 p-5 lg:block lg:border-r lg:p-6 ${
-            mobileTab === 'guide' ? 'block' : 'hidden'
-          }`}
+        <SwordScrollPane
+          ariaLabel="Panduan dan Contoh Playground"
+          visibleOnMobile={mobileTab === 'guide'}
+          resetKey={language}
         >
           <div className="mx-auto max-w-2xl space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-              <div>
-                <p className="text-xs font-semibold tracking-wide text-blue-700 uppercase">
-                  Ruang Eksperimen
-                </p>
-                <h1 className="text-xl font-bold text-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[var(--pixel-border)] pb-4">
+              <div className="space-y-2">
+                <div className="px-1.5">
+                  <Badge
+                    variant="secondary"
+                    className="border-[var(--pixel-border)] bg-[var(--pixel-surface)] text-[var(--pixel-info)] uppercase"
+                  >
+                    Ruang Eksperimen
+                  </Badge>
+                </div>
+                <h1 className="font-pixel-display text-base leading-relaxed text-[var(--pixel-text)] sm:text-lg">
                   {language === 'python' ? 'Python Playground' : 'SQL Playground'}
                 </h1>
               </div>
 
-              <div className="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-sm">
-                <button
+              <div className="flex items-center gap-3 px-1.5" role="group" aria-label="Pilih bahasa">
+                <Button
                   type="button"
+                  size="sm"
+                  variant={language === 'python' ? 'default' : 'secondary'}
+                  aria-pressed={language === 'python'}
                   onClick={() => switchLanguage('python')}
-                  className={`rounded-md px-3 py-1 font-semibold ${
-                    language === 'python'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
                 >
                   Python
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  size="sm"
+                  variant={language === 'sql' ? 'default' : 'secondary'}
+                  aria-pressed={language === 'sql'}
                   onClick={() => switchLanguage('sql')}
-                  className={`rounded-md px-3 py-1 font-semibold ${
-                    language === 'sql'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
                 >
                   SQL
-                </button>
+                </Button>
               </div>
             </div>
 
-            <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-4 text-sm leading-relaxed text-slate-800">
-              <h2 className="mb-1.5 text-sm font-semibold text-slate-900">Cara pakai</h2>
-              <p>
-                Tulis kode langsung di editor sebelah kanan, atau klik salah satu contoh siap pakai di bawah ini.
-                {language === 'python'
-                  ? ' Jika kodemu memakai input(), isi baris masukan terlebih dahulu di kotak stdin di bawah editor.'
-                  : ' Mode SQL sudah menyiapkan tabel contoh bernama mahasiswa yang dapat langsung di-query.'}{' '}
-                Klik <strong>Run</strong> untuk menjalankan kode dan melihat hasilnya di <strong>Terminal</strong>.
-                Klik <strong>Stop</strong> kapan saja bila kode berjalan terlalu lama (batas otomatis 10 detik).
-              </p>
+            <div className="px-1.5">
+              <Card font="normal" className="bg-[var(--pixel-surface)]">
+                <CardContent className="space-y-1.5 p-4 text-sm leading-relaxed text-[var(--pixel-text-secondary)]">
+                  <h2 className="font-pixel-ui text-sm font-semibold text-[var(--pixel-accent-soft)] uppercase">
+                    Cara pakai
+                  </h2>
+                  <p>
+                    Tulis kode langsung di editor sebelah kanan, atau klik salah satu contoh siap pakai di bawah ini.
+                    {language === 'python'
+                      ? ' Jika kodemu memakai input(), isi baris masukan terlebih dahulu di kotak stdin di bawah editor.'
+                      : ' Mode SQL sudah menyiapkan tabel contoh bernama mahasiswa yang dapat langsung di-query.'}{' '}
+                    Klik <strong className="text-[var(--pixel-text)]">Run</strong> untuk menjalankan kode dan melihat hasilnya di{' '}
+                    <strong className="text-[var(--pixel-text)]">Terminal</strong>. Klik{' '}
+                    <strong className="text-[var(--pixel-text)]">Stop</strong> kapan saja bila kode berjalan terlalu lama (batas otomatis 10 detik).
+                  </p>
+                </CardContent>
+              </Card>
             </div>
 
             {language === 'sql' && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700">
-                <p className="font-semibold text-slate-900">Tabel contoh bawaan: <code>mahasiswa</code></p>
-                <p className="mt-1 font-mono text-slate-600">
-                  mahasiswa_id (INTEGER), nama (TEXT), jurusan (TEXT), nilai_akhir (INTEGER), status (TEXT)
-                </p>
+              <div className="px-1.5">
+                <Card font="normal" className="bg-[var(--pixel-surface)]">
+                  <CardContent className="space-y-1 p-3.5 text-xs text-[var(--pixel-text-secondary)]">
+                    <p className="font-pixel-ui text-sm font-semibold text-[var(--pixel-text)]">
+                      Tabel contoh bawaan:{' '}
+                      <code className="border border-[var(--pixel-border)] bg-[var(--pixel-terminal)] px-1.5 py-0.5 font-mono text-[var(--pixel-accent-soft)]">
+                        mahasiswa
+                      </code>
+                    </p>
+                    <p className="font-mono text-[var(--pixel-muted)]">
+                      mahasiswa_id (INTEGER), nama (TEXT), jurusan (TEXT), nilai_akhir (INTEGER), status (TEXT)
+                    </p>
+                  </CardContent>
+                </Card>
               </div>
             )}
 
-            <div className="space-y-2.5">
-              <h2 className="text-sm font-semibold text-slate-900">Contoh siap pakai (klik untuk memuat)</h2>
-              <div className="grid gap-2.5 sm:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="font-pixel-ui text-sm font-semibold tracking-wide text-[var(--pixel-text)] uppercase">
+                Contoh siap pakai (klik untuk memuat)
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2">
                 {presets.map((preset) => (
                   <button
                     key={preset.id}
                     type="button"
                     onClick={() => loadPreset(preset)}
-                    className="rounded-lg border border-slate-200 bg-white p-3 text-left transition hover:border-blue-400 hover:bg-blue-50/40"
+                    className="stone-btn stone-btn-plate p-3.5 text-left"
                   >
-                    <p className="font-mono text-sm font-semibold text-blue-700">{preset.title}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">{preset.description}</p>
+                    <p className="font-pixel-ui text-sm font-semibold text-[var(--pixel-accent-soft)]">
+                      {preset.title}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--pixel-text-secondary)]">
+                      {preset.description}
+                    </p>
                   </button>
                 ))}
               </div>
             </div>
           </div>
-        </section>
+        </SwordScrollPane>
 
         {/* RIGHT PANEL */}
         <section
           aria-label="Editor dan Terminal Playground"
-          className={`min-h-0 flex-col gap-3 bg-slate-50 p-4 lg:flex ${
+          className={`min-h-0 flex-col gap-3 bg-[var(--pixel-bg)] p-4 lg:flex lg:pl-8 ${
             mobileTab === 'code' ? 'flex' : 'hidden'
           }`}
         >
@@ -254,8 +272,11 @@ export default function Playground() {
           </div>
 
           {language === 'python' && (
-            <div className="shrink-0 rounded-lg border border-slate-200 bg-white p-2.5">
-              <label htmlFor="playground-stdin" className="mb-1 block text-xs font-semibold text-slate-700">
+            <div className="shrink-0 border-2 border-[var(--pixel-border)] bg-[var(--pixel-panel)] p-2.5">
+              <label
+                htmlFor="playground-stdin"
+                className="font-pixel-ui mb-1.5 block text-xs font-semibold tracking-wide text-[var(--pixel-info)] uppercase"
+              >
                 Masukan stdin untuk input() (satu baris per pemanggilan)
               </label>
               <textarea
@@ -263,38 +284,32 @@ export default function Playground() {
                 value={stdin}
                 onChange={(event) => setStdin(event.target.value)}
                 rows={2}
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 font-mono text-sm text-slate-900"
+                className="w-full border-2 border-[var(--pixel-border)] bg-[var(--pixel-editor)] px-2.5 py-1.5 font-mono text-sm text-[var(--pixel-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pixel-info)]"
               />
             </div>
           )}
 
           {/* Toolbar */}
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={run}
-              disabled={running}
-              className="rounded bg-blue-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
-            >
-              Run
-            </button>
+          <div className="flex shrink-0 flex-wrap items-center gap-3.5 px-1.5 py-1">
+            <Button type="button" variant="rune" size="sm" onClick={run} disabled={running}>
+              <PixelIcon name="run" className="size-4" />
+              <span>Run</span>
+            </Button>
             {running && (
-              <button
+              <Button
                 type="button"
+                variant="destructive"
+                size="sm"
                 onClick={stop}
-                className="rounded border border-red-700 bg-white px-3.5 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50"
               >
-                Stop
-              </button>
+                <PixelIcon name="stop" className="size-4" />
+                <span>Stop</span>
+              </Button>
             )}
-            <button
-              type="button"
-              onClick={resetEditor}
-              disabled={running}
-              className="rounded border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
-            >
-              Reset
-            </button>
+            <Button type="button" variant="secondary" size="sm" onClick={resetEditor} disabled={running}>
+              <PixelIcon name="reset" className="size-4" />
+              <span>Reset</span>
+            </Button>
           </div>
 
           {/* Terminal */}

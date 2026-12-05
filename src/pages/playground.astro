@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import Playground from '../components/Playground';
+import { getAppName } from '../lib/config';
+
+const appName = getAppName();
 ---
 
-<Base title="Playground — Codingdeh!" fullViewport>
+<Base title={`Playground — ${appName}`} fullViewport>
   <main class="flex min-h-0 flex-1 flex-col">
     <Playground client:load />
   </main>

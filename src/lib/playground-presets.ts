@@ -11,7 +11,7 @@ export interface PlaygroundPreset {
 }
 
 export const PYTHON_STARTER =
-  '# Tulis kode Python di sini, atau pilih contoh di panel kiri.\nprint("Halo, Codingdeh!")\n';
+  '# Tulis kode Python di sini, atau pilih contoh di panel kiri.\nprint("Halo, CodeHollow!")\n';
 
 export const SQL_STARTER =
   '-- Tulis query SQL di sini, atau pilih contoh di panel kiri.\n-- Tabel tersedia: mahasiswa (nama, jurusan, nilai_akhir, status)\nSELECT nama, jurusan, nilai_akhir\nFROM mahasiswa;\n';
@@ -38,7 +38,7 @@ export const PLAYGROUND_PRESETS: PlaygroundPreset[] = [
     language: 'python',
     title: 'print',
     description: 'Menampilkan teks dan hasil perhitungan ke Terminal.',
-    code: 'print("Halo, Codingdeh!")\nprint("Rata-rata:", (88 + 72) / 2)\n',
+    code: 'print("Halo, CodeHollow!")\nprint("Rata-rata:", (88 + 72) / 2)\n',
   },
   {
     id: 'py-variabel',

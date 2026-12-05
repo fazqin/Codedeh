@@ -5,86 +5,184 @@ slug: kondisional
 title: Kondisional (if/elif/else)
 exercises:
   - id: py-06-01
-    instruction: Cetak `lulus` jika nilai minimal 70, selain itu cetak `remedial`.
-    starter: |
-      nilai = 64
-      # tulis kondisi
-    check:
-      type: stdout
-      expected: remedial
-    hints:
-      - Gunakan `if` dan `else`.
-    solution: |
-      nilai = 64
-      if nilai >= 70:
-          print("lulus")
+    instruction: |
+      Gunakan percabangan `if` dan `else` untuk mengecek apakah stok gudang menipis.
+
+      **Contoh serupa:**
+      ```python
+      suhu = 38.0
+      if suhu >= 37.5:
+          status = "demam"
       else:
-          print("remedial")
-  - id: py-06-02
-    instruction: Simpan `naik` jika perubahan harga positif, atau `turun` jika tidak, di variabel `arah`.
+          status = "normal"
+      print(status)
+      ```
+      Output:
+      ```text
+      demam
+      ```
+
+      **Tugas:**
+      1. Gunakan nilai `stok = 4`.
+      2. Jika `stok < 5`, isi variabel `kategori_stok` dengan `"segera isi ulang"`.
+      3. Selain itu, isi `kategori_stok` dengan `"aman"`.
+      4. Cetak `kategori_stok`.
     starter: |
-      buka = 105.0
-      tutup = 103.5
-      arah = ""
-    check:
-      type: variable
-      name: arah
-      expected: turun
-    hints:
-      - Bandingkan harga tutup dengan harga buka.
-    solution: |
-      buka = 105.0
-      tutup = 103.5
-      arah = "naik" if tutup > buka else "turun"
-  - id: py-06-03
-    instruction: Buat `kategori` berisi `tinggi` untuk nilai >= 85, `sedang` untuk nilai >= 70, dan `rendah` selainnya.
-    starter: |
-      nilai = 88
-      kategori = ""
+      stok = 4
+      # Lengkapi percabangan if/else di bawah ini
+      if ___:
+          kategori_stok = ___
+      else:
+          kategori_stok = ___
+      print(___)
     check:
       type: custom
-      code: (kategori == "tinggi", "kategori harus bernilai tinggi")
+      code: |
+        (kategori_stok == "segera isi ulang", "kategori_stok harus bernilai 'segera isi ulang' saat stok < 5")
     hints:
-      - Susun cabang dari batas terbesar ke terkecil.
+      - |
+        Pada baris `if`, bandingkan apakah `stok` lebih kecil dari `5`.
+      - |
+        Perhatikan indentasi 4 spasi di bawah `if` dan `else`, lalu isi string `"segera isi ulang"` atau `"aman"` sesuai cabang.
+      - |
+        Di baris terakhir di luar blok `else`, cetak variabel `kategori_stok` memakai `print(...)`.
     solution: |
-      nilai = 88
-      if nilai >= 85:
-          kategori = "tinggi"
-      elif nilai >= 70:
-          kategori = "sedang"
+      stok = 4
+      if stok < 5:
+          kategori_stok = "segera isi ulang"
       else:
-          kategori = "rendah"
+          kategori_stok = "aman"
+      print(kategori_stok)
+  - id: py-06-02
+    instruction: |
+      Klasifikasikan nilai mahasiswa ke dalam tiga predikat memakai `if`, `elif`, dan `else`.
+
+      1. Buat variabel `nilai = 78`.
+      2. Tetapkan `predikat`: `"A"` jika `nilai >= 85`, `"B"` jika `nilai >= 70`, dan `"C"` untuk nilai di bawah `70`.
+      3. Simpan teks berformat `Nilai 78: Predikat B` ke variabel `laporan` memakai `f-string`, lalu cetak `laporan`.
+    starter: |
+      # 1. Buat variabel nilai = 78
+      # 2. Tentukan variabel predikat ("A" >= 85, "B" >= 70, selainnya "C") memakai if/elif/else
+      # 3. Simpan "Nilai 78: Predikat B" ke variabel laporan memakai f-string dan cetak
+    check:
+      type: custom
+      code: |
+        (nilai == 78 and predikat == "B" and laporan == "Nilai 78: Predikat B", "nilai harus 78, predikat harus 'B', dan laporan berisi 'Nilai 78: Predikat B'")
+    hints:
+      - |
+        Susun kondisi dari batas terbesar ke terkecil (`>= 85` dulu baru `>= 70`) agar nilai tinggi tidak tertangkap cabang yang lebih rendah.
+      - |
+        Akhiri setiap baris `if`, `elif`, dan `else` dengan tanda titik dua `:`, lalu beri indentasi 4 spasi pada baris di dalamnya.
+      - |
+        Di luar blok percabangan, susun `laporan` dengan f-string `"Nilai {...}: Predikat {...}"` lalu cetak.
+    solution: |
+      nilai = 78
+      if nilai >= 85:
+          predikat = "A"
+      elif nilai >= 70:
+          predikat = "B"
+      else:
+          predikat = "C"
+      laporan = f"Nilai {nilai}: Predikat {predikat}"
+      print(laporan)
+  - id: py-06-03
+    instruction: |
+      Hitung total bayar setelah potongan harga bertingkat dari masukan total belanja (`int`).
+
+      1. Baca `belanja` dari `input()` sebagai `int`.
+      2. Aturan potongan: `30000` jika `belanja >= 200000`, `10000` jika `belanja >= 100000`, selain itu `0`.
+      3. Hitung `bayar = belanja - potongan` dan cetak format `Bayar: <bayar>`.
+    starter: |
+      # Baca total belanja (int), hitung potongan bertingkat (30000 jika >= 200000, 10000 jika >= 100000, selain itu 0), lalu cetak "Bayar: <hasil>"
+    check:
+      type: stdout
+      cases:
+        - stdin: "200000"
+          expected: "Bayar: 170000"
+        - stdin: "199999"
+          expected: "Bayar: 189999"
+        - stdin: "100000"
+          expected: "Bayar: 90000"
+        - stdin: "50000"
+          expected: "Bayar: 50000"
+    hints:
+      - |
+        Konversi masukan dengan `int(input())` terlebih dahulu sebelum membandingkannya dengan batas `200000` dan `100000`.
+      - |
+        Urutkan cabang dari `>= 200000` dulu, lalu `elif >= 100000`, dan `else` untuk potongan `0`.
+      - |
+        Setelah blok kondisional selesai, kurangi `belanja` dengan `potongan` dan cetak hasilnya memakai `f"Bayar: {...}"`.
+    solution: |
+      belanja = int(input())
+      if belanja >= 200000:
+          potongan = 30000
+      elif belanja >= 100000:
+          potongan = 10000
+      else:
+          potongan = 0
+      bayar = belanja - potongan
+      print(f"Bayar: {bayar}")
+  - id: py-06-04
+    instruction: |
+      Periksa validitas nilai dan kelulusan peserta ujian dari dua baris masukan (`nilai` lalu persentase `hadir`).
+
+      1. Baca `nilai` (`int`) pada baris 1 dan `hadir` (`int`) pada baris 2.
+      2. Jika `nilai < 0` atau `nilai > 100`, cetak `Nilai tidak valid`.
+      3. Jika nilai valid serta `nilai >= 70` dan `hadir >= 75`, cetak `Lulus`.
+      4. Selain itu, cetak `Tidak lulus`.
+    starter: |
+      # Baca nilai (int) dan hadir (int), lalu cetak "Nilai tidak valid", "Lulus", atau "Tidak lulus" sesuai syarat
+    check:
+      type: stdout
+      cases:
+        - stdin: |
+            80
+            75
+          expected: Lulus
+        - stdin: |
+            80
+            74
+          expected: Tidak lulus
+        - stdin: |
+            69
+            90
+          expected: Tidak lulus
+        - stdin: |
+            105
+            90
+          expected: Nilai tidak valid
+        - stdin: |
+            -5
+            80
+          expected: Nilai tidak valid
+    hints:
+      - |
+        Cek dulu kasus tidak valid pada `if` pertama menggunakan operator `or` (`nilai < 0 or nilai > 100`) agar angka di luar rentang tidak lolos ke cabang kelulusan.
+      - |
+        Pada `elif`, gabungkan syarat minimal nilai dan minimal kehadiran memakai operator logika `and`.
+      - |
+        Pastikan penulisan teks keluaran persis sama huruf besar-kecilnya: `"Nilai tidak valid"`, `"Lulus"`, dan `"Tidak lulus"`.
+    solution: |
+      nilai = int(input())
+      hadir = int(input())
+      if nilai < 0 or nilai > 100:
+          print("Nilai tidak valid")
+      elif nilai >= 70 and hadir >= 75:
+          print("Lulus")
+      else:
+          print("Tidak lulus")
 ---
 
 # Kondisional (if/elif/else)
 
-Di bab ini kamu akan belajar mengarahkan program mengambil keputusan berbeda berdasarkan syarat tertentu, misalnya menentukan status kelulusan mahasiswa atau arah pergerakan harga saham.
+Di bab ini kamu akan belajar mengarahkan program mengambil keputusan berbeda berdasarkan syarat tertentu, misalnya menentukan status kelulusan mahasiswa atau potongan harga belanja.
 
 Blok **kondisional** dimulai dengan kata kunci `if` diikuti kondisi boolean dan tanda titik dua (`:`). Baris di dalam blok `if` wajib menjorok ke dalam (**indentasi**, umumnya 4 spasi) agar Python tahu kode mana yang hanya dijalankan saat kondisi bernilai `True`.
 
-Untuk menangani pilihan lain saat kondisi `if` bernilai `False`, tambahkan `else:`. Jika ada lebih dari dua kemungkinan—misalnya membagi nilai ke kategori `tinggi`, `sedang`, dan `rendah`—sisipkan `elif` (*else if*) di antara `if` dan `else`. Python memeriksa kondisi dari atas ke bawah dan langsung berhenti di cabang pertama yang bernilai `True`, jadi urutkan rentang angka dari batas terbesar ke terkecil.
+Untuk menangani pilihan lain saat kondisi `if` bernilai `False`, tambahkan `else:`. Jika ada lebih dari dua kemungkinan—misalnya membagi nilai ke kategori `tinggi`, `sedang`, dan `rendah`—sisipkan `elif` (*else if*) di antara `if` dan `else`. Python memeriksa kondisi dari atas ke bawah dan langsung berhenti di cabang pertama yang bernilai `True`, jadi urutkan rentang angka dari batas terbesar ke terkecil, atau periksa batas kesalahan lebih dulu memakai operator `or` / `and`.
 
-```python
-nilai = 64
-
-if nilai >= 70:
-    status = "lulus"
-else:
-    status = "remedial"
-
-print(status)
-```
-
-**Output:**
-
-```text
-remedial
-```
-
-Contoh kedua menunjukkan percabangan tiga tingkat dengan `if`, `elif`, dan `else` pada data nilai mahasiswa.
-
-```python
-nilai = 88
+```python stdin="88"
+nilai = int(input())
 
 if nilai >= 85:
     kategori = "tinggi"
@@ -100,6 +198,26 @@ print(f"Nilai {nilai} masuk kategori {kategori}")
 
 ```text
 Nilai 88 masuk kategori tinggi
+```
+
+Contoh kedua menunjukkan penggabungan dua syarat memakai `and` pada data mahasiswa.
+
+```python
+nilai = 75
+hadir = 80
+
+if nilai >= 70 and hadir >= 75:
+    status = "Lulus"
+else:
+    status = "Tidak lulus"
+
+print(status)
+```
+
+**Output:**
+
+```text
+Lulus
 ```
 
 **Kesalahan umum:** Lupa tanda titik dua (`:`) di akhir baris `if`/`elif`/`else` atau tidak memberi indentasi 4 spasi pada baris di bawahnya (`IndentationError`). Selain itu, menulis `elif nilai >= 70:` sebelum `if nilai >= 85:` akan menjebak nilai `88` masuk ke `"sedang"`.

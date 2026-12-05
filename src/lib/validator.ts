@@ -1,4 +1,4 @@
-import type { Check } from './content-types';
+import type { Check, ExerciseDefinition, StdoutCase } from './content-types';
 import type { RunResult } from './runners/types';
 
 export interface ValidationResult {
@@ -6,6 +6,12 @@ export interface ValidationResult {
   message: string;
   expected?: unknown;
   actual?: unknown;
+}
+
+export interface StdoutCaseResult {
+  stdin: string;
+  expected: string;
+  result: RunResult;
 }
 
 const numericString = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/u;
@@ -104,6 +110,73 @@ function rowsEqual(expected: unknown[][], actual: unknown[][], ordered: boolean,
   });
 }
 
+function formatStdinLabel(stdin: string): string {
+  const normalized = stdin.replace(/\r?\n/g, ' | ').trim();
+  const clipped = normalized.length > 40 ? `${normalized.slice(0, 37)}...` : normalized;
+  return JSON.stringify(clipped);
+}
+
+/** Return the stdin shown to learners and used by Run for an exercise. */
+export function exercisePreviewStdin(exercise: Pick<ExerciseDefinition, 'stdin' | 'check'>): string | undefined {
+  if (exercise.stdin !== undefined) return exercise.stdin;
+  if (exercise.check.type === 'stdout' && exercise.check.cases && exercise.check.cases.length > 0) {
+    return exercise.check.cases[0].stdin;
+  }
+  return undefined;
+}
+
+/** Return multi-case stdout test cases when configured on an exercise. */
+export function stdoutCheckCases(exercise: Pick<ExerciseDefinition, 'check'>): StdoutCase[] | null {
+  if (exercise.check.type === 'stdout' && exercise.check.cases && exercise.check.cases.length > 0) {
+    return exercise.check.cases;
+  }
+  return null;
+}
+
+function compareStdout(actualRaw: string | undefined, expectedRaw: string, ignoreCase?: boolean): {
+  passed: boolean;
+  actual: string;
+  expected: string;
+} {
+  const actual = (actualRaw ?? '').trimEnd();
+  const expected = expectedRaw.trimEnd();
+  const left = ignoreCase ? actual.toLowerCase() : actual;
+  const right = ignoreCase ? expected.toLowerCase() : expected;
+  return { passed: left === right, actual, expected };
+}
+
+/** Validate multiple stdin/expected runs for an input-based stdout check. */
+export function validateStdoutCases(
+  caseResults: StdoutCaseResult[],
+  ignoreCase?: boolean,
+): ValidationResult {
+  for (let index = 0; index < caseResults.length; index += 1) {
+    const item = caseResults[index];
+    const label = `Kasus ${index + 1} (masukan: ${formatStdinLabel(item.stdin)})`;
+    if (!item.result.ok) {
+      return {
+        passed: false,
+        message: `${label}: ${item.result.error ?? 'Kode tidak dapat dijalankan.'}`,
+        expected: item.expected.trimEnd(),
+        actual: item.result.error,
+      };
+    }
+    const comparison = compareStdout(item.result.stdout, item.expected, ignoreCase);
+    if (!comparison.passed) {
+      return {
+        passed: false,
+        message: `${label} belum sesuai.`,
+        expected: comparison.expected,
+        actual: comparison.actual,
+      };
+    }
+  }
+  return {
+    passed: true,
+    message: `Jawaban benar (${caseResults.length} kasus uji lulus).`,
+  };
+}
+
 export function validate(check: Check, result: RunResult): ValidationResult {
   if (!result.ok) {
     return {
@@ -114,15 +187,13 @@ export function validate(check: Check, result: RunResult): ValidationResult {
   }
 
   if (check.type === 'stdout') {
-    const actual = (result.stdout ?? '').trimEnd();
-    const expected = check.expected.trimEnd();
-    const left = check.ignoreCase ? actual.toLowerCase() : actual;
-    const right = check.ignoreCase ? expected.toLowerCase() : expected;
+    const expectedRaw = check.expected ?? check.cases?.[0]?.expected ?? '';
+    const comparison = compareStdout(result.stdout, expectedRaw, check.ignoreCase);
     return {
-      passed: left === right,
-      message: left === right ? 'Jawaban benar.' : 'Output belum sesuai.',
-      expected,
-      actual,
+      passed: comparison.passed,
+      message: comparison.passed ? 'Jawaban benar.' : 'Output belum sesuai.',
+      expected: comparison.expected,
+      actual: comparison.actual,
     };
   }
 

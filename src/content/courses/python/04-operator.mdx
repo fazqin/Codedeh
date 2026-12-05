@@ -5,49 +5,148 @@ slug: operator
 title: Operator
 exercises:
   - id: py-04-01
-    instruction: Hitung total 3 notebook dengan harga satuan 25000 ke variabel `total`.
+    instruction: |
+      Hitung subtotal belanja dan kurangi dengan potongan harga.
+
+      **Contoh serupa:**
+      ```python
+      unit = 4
+      harga_unit = 15000
+      subtotal = unit * harga_unit
+      diskon = 5000
+      bayar = subtotal - diskon
+      print(bayar)
+      ```
+      Output:
+      ```text
+      55000
+      ```
+
+      **Tugas:**
+      1. Hitung `subtotal` dari `jumlah` (`3`) dikalikan `harga` (`25000`).
+      2. Hitung `total_bayar` dengan mengurangi `subtotal` sebesar `potongan` (`10000`).
+      3. Cetak `total_bayar`.
     starter: |
       jumlah = 3
       harga = 25000
-      total = 0
-    check:
-      type: variable
-      name: total
-      expected: 75000
-    hints:
-      - Kalikan jumlah dengan harga.
-    solution: |
-      jumlah = 3
-      harga = 25000
-      total = jumlah * harga
-  - id: py-04-02
-    instruction: Cetak `naik` jika harga `tutup` 105.0 lebih besar dari `buka` 102.5, selain itu cetak `turun`.
-    starter: |
-      buka = 102.5
-      tutup = 105.0
-      # cetak hasil perbandingan
-    check:
-      type: stdout
-      expected: naik
-    hints:
-      - Bandingkan `tutup > buka` memakai ekspresi `A if kondisi else B`.
-    solution: |
-      buka = 102.5
-      tutup = 105.0
-      print("naik" if tutup > buka else "turun")
-  - id: py-04-03
-    instruction: Buat `layak` bernilai True jika nilai 88 minimal 70 dan maksimal 100.
-    starter: |
-      nilai = 88
-      layak = False
+      # Lengkapi potongan (10000), subtotal, dan total_bayar
+      potongan = ___
+      subtotal = ___ * ___
+      total_bayar = ___ - ___
+      print(___)
     check:
       type: custom
-      code: (layak is True, "layak harus bernilai True")
+      code: |
+        (subtotal == 75000 and total_bayar == 65000, "subtotal harus 75000 dan total_bayar harus 65000")
     hints:
-      - Gabungkan dua perbandingan dengan `and`.
+      - |
+        Kalikan variabel `jumlah` dengan `harga` untuk mengisi `subtotal`.
+      - |
+        Untuk mengisi `total_bayar`, kurangi `subtotal` dengan variabel `potongan`.
+      - |
+        Setelah kedua variabel terisi, tampilkan `total_bayar` memakai `print(...)`.
     solution: |
-      nilai = 88
-      layak = 70 <= nilai <= 100
+      jumlah = 3
+      harga = 25000
+      potongan = 10000
+      subtotal = jumlah * harga
+      total_bayar = subtotal - potongan
+      print(total_bayar)
+  - id: py-04-02
+    instruction: |
+      Hitung rata-rata tiga nilai ujian lalu tentukan status kelulusan dalam satu ekspresi.
+
+      1. Simpan tiga nilai ujian: `78`, `86`, dan `91` ke tiga variabel.
+      2. Hitung rata-rata ketiganya ke variabel `rata_rata` (gunakan tanda kurung saat menjumlah sebelum dibagi `3`).
+      3. Tentukan variabel `status` berisi `"lulus"` jika `rata_rata >= 80`, selain itu `"remedial"`.
+      4. Cetak format `Rata-rata: <rata_rata> (<status>)`.
+    starter: |
+      # 1. Simpan tiga nilai ujian (78, 86, dan 91) ke tiga variabel
+      # 2. Hitung rata_rata dengan tanda kurung agar penjumlahan dikerjakan lebih dulu
+      # 3. Tentukan variabel status ("lulus" jika rata_rata >= 80, selain itu "remedial")
+      # 4. Cetak: Rata-rata: <rata_rata> (<status>)
+    check:
+      type: custom
+      code: |
+        (isinstance(rata_rata, float) and abs(rata_rata - 85.0) < 1e-6 and status == "lulus", "rata_rata harus 85.0 (gunakan tanda kurung sebelum dibagi 3) dan status harus 'lulus'")
+    hints:
+      - |
+        Tanpa tanda kurung, pembagian `/` akan dikerjakan sebelum penjumlahan. Bungkus penjumlahan ketiga nilai dengan `(...)` lalu bagi `3`.
+      - |
+        Gunakan ekspresi kondisi satu baris: `"lulus" if kondisi else "remedial"`.
+      - |
+        Susun output memakai `f-string` dengan format `"Rata-rata: {...} ({...})"`.
+    solution: |
+      n1 = 78
+      n2 = 86
+      n3 = 91
+      rata_rata = (n1 + n2 + n3) / 3
+      status = "lulus" if rata_rata >= 80 else "remedial"
+      print(f"Rata-rata: {rata_rata} ({status})")
+  - id: py-04-03
+    instruction: |
+      Analisis data saham harian berikut (`buka = 200.0`, `tutup = 216.0`, `volume = 1500`):
+
+      1. Hitung `kenaikan_persen` dengan rumus selisih `(tutup - buka) / buka * 100`.
+      2. Buat variabel boolean `sinyal_kuat` bernilai `True` jika `kenaikan_persen >= 5` dan `volume >= 1000`.
+      3. Buat `arah` berisi `"naik"` jika `tutup > buka`, selain itu `"turun"`.
+      4. Simpan teks berformat `naik (8.0%), kuat=True` ke `ringkasan` dan cetak `ringkasan`.
+    starter: |
+      # Hitung kenaikan_persen, sinyal_kuat, dan arah, lalu simpan & cetak ringkasan
+      buka = 200.0
+      tutup = 216.0
+      volume = 1500
+    check:
+      type: custom
+      code: |
+        (abs(kenaikan_persen - 8.0) < 1e-6 and isinstance(sinyal_kuat, bool) and sinyal_kuat is True and arah == "naik" and ringkasan == "naik (8.0%), kuat=True", "Pastikan kenaikan_persen=8.0, sinyal_kuat=True, arah='naik', dan ringkasan='naik (8.0%), kuat=True'")
+    hints:
+      - |
+        Gunakan tanda kurung pada `(tutup - buka)` sebelum dibagi `buka` dan dikalikan `100`.
+      - |
+        Gabungkan dua syarat `kenaikan_persen >= 5` dan `volume >= 1000` dengan operator logika `and` untuk menghasilkan nilai boolean `sinyal_kuat`.
+      - |
+        Gunakan ekspresi kondisi satu baris untuk `arah`, lalu gabungkan `arah`, `kenaikan_persen`, dan `sinyal_kuat` ke `ringkasan` memakai f-string.
+    solution: |
+      buka = 200.0
+      tutup = 216.0
+      volume = 1500
+      kenaikan_persen = (tutup - buka) / buka * 100
+      sinyal_kuat = kenaikan_persen >= 5 and volume >= 1000
+      arah = "naik" if tutup > buka else "turun"
+      ringkasan = f"{arah} ({kenaikan_persen}%), kuat={sinyal_kuat}"
+      print(ringkasan)
+  - id: py-04-04
+    instruction: |
+      Sebanyak `total_barang` (`53`) akan dikemas ke dalam dus berkapasitas `kapasitas_dus` (`12`).
+
+      1. Hitung `jumlah_dus` penuh memakai operator bagi bulat `//`.
+      2. Hitung `sisa_barang` yang tidak muat ke dalam dus penuh memakai operator sisa bagi `%`.
+      3. Buat boolean `ada_sisa` untuk mengecek apakah `sisa_barang > 0`.
+      4. Simpan teks `4 dus penuh, sisa 5` ke variabel `catatan` memakai `f-string`, lalu cetak `catatan`.
+    starter: |
+      # Hitung jumlah_dus (//), sisa_barang (%), ada_sisa, lalu simpan & cetak catatan
+      total_barang = 53
+      kapasitas_dus = 12
+    check:
+      type: custom
+      code: |
+        (jumlah_dus == 4 and sisa_barang == 5 and isinstance(ada_sisa, bool) and ada_sisa is True and catatan == "4 dus penuh, sisa 5", "jumlah_dus harus 4, sisa_barang harus 5, ada_sisa True, dan catatan='4 dus penuh, sisa 5'")
+    hints:
+      - |
+        Operator `//` membulatkan hasil pembagian ke bawah tanpa koma, sedangkan `%` menghasilkan sisa pembagian.
+      - |
+        Perbandingan `sisa_barang > 0` langsung menghasilkan nilai boolean `True` atau `False` untuk `ada_sisa`.
+      - |
+        Susun variabel `catatan` memakai f-string dengan menyisipkan `jumlah_dus` dan `sisa_barang`, lalu cetak `catatan`.
+    solution: |
+      total_barang = 53
+      kapasitas_dus = 12
+      jumlah_dus = total_barang // kapasitas_dus
+      sisa_barang = total_barang % kapasitas_dus
+      ada_sisa = sisa_barang > 0
+      catatan = f"{jumlah_dus} dus penuh, sisa {sisa_barang}"
+      print(catatan)
 ---
 
 # Operator
@@ -65,9 +164,12 @@ jumlah = 3
 harga_satuan = 25000
 total = jumlah * harga_satuan
 rata_rata = (88 + 72) / 2
+paket = 25 // 6
+sisa = 25 % 6
 
 print(f"Total belanja: {total}")
 print(f"Rata-rata nilai: {rata_rata}")
+print(f"Paket: {paket}, Sisa: {sisa}")
 ```
 
 **Output:**
@@ -75,6 +177,7 @@ print(f"Rata-rata nilai: {rata_rata}")
 ```text
 Total belanja: 75000
 Rata-rata nilai: 80.0
+Paket: 4, Sisa: 1
 ```
 
 Berikut contoh memakai perbandingan, operator logika, dan pilihan singkat satu baris pada data mahasiswa serta saham.

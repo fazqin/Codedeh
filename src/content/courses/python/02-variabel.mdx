@@ -5,51 +5,115 @@ slug: variabel
 title: Variabel
 exercises:
   - id: py-02-01
-    instruction: Simpan nama Alya di variabel `nama` dan nilai 88 di variabel `nilai`.
+    instruction: |
+      Buat dan perbarui variabel data mahasiswa, lalu cetak ringkasannya.
+
+      **Contoh serupa:**
+      ```python
+      barang = "Pulpen"
+      harga = 3000
+      harga = 3500
+      print(f"Harga baru {barang}: {harga}")
+      ```
+      Output:
+      ```text
+      Harga baru Pulpen: 3500
+      ```
+
+      **Tugas:**
+      1. Buat variabel `nama` berisi `"Sari"` dan variabel `nilai` bernilai awal `65`.
+      2. Perbarui variabel `nilai` menjadi `86`.
+      3. Cetak teks persis `Nilai Sari: 86` menggunakan `f-string`.
     starter: |
-      nama = ""
-      nilai = 0
-    check:
-      type: custom
-      code: (nama == "Alya" and nilai == 88, "nama harus Alya dan nilai harus 88")
-    hints:
-      - Gunakan assignment untuk mengisi kedua variabel.
-    solution: |
-      nama = "Alya"
-      nilai = 88
-  - id: py-02-02
-    instruction: "Cetak nama jurusan dan nilai dengan format `Informatika: 88`."
-    starter: |
-      jurusan = "Informatika"
-      nilai = 88
-      # cetak sesuai format
+      # 1. Isi nama mahasiswa dan nilai awal
+      nama = ___
+      nilai = ___
+      # 2. Perbarui nilai menjadi 86
+      nilai = ___
+      # 3. Cetak dalam format: Nilai Sari: 86
+      print(f"___")
     check:
       type: stdout
-      expected: "Informatika: 88"
+      expected: "Nilai Sari: 86"
     hints:
-      - Gunakan f-string.
+      - |
+        Nilai teks harus diapit tanda kutip seperti `"Sari"`, sedangkan bilangan bulat ditulis langsung tanpa tanda kutip.
+      - |
+        Untuk mengganti isi variabel, tulis ulang `nilai = ...` di baris baru. Untuk menyisipkan variabel ke teks, pakai pola `f"Teks {nama_variabel}"`.
+      - |
+        Di dalam `print(f"...")`, gabungkan label `Nilai `, nama variabel `nama`, tanda `: `, dan variabel `nilai`.
     solution: |
-      jurusan = "Informatika"
-      nilai = 88
-      print(f"{jurusan}: {nilai}")
+      nama = "Sari"
+      nilai = 65
+      nilai = 86
+      print(f"Nilai {nama}: {nilai}")
+  - id: py-02-02
+    instruction: |
+      Catat stok awal sebuah produk, cetak statusnya, lalu perbarui stok setelah penjualan dan cetak ulang.
+
+      1. Buat variabel `produk` berisi `"Buku"` dan `stok` bernilai `20`.
+      2. Cetak baris pertama persis `Awal: Buku = 20`.
+      3. Perbarui `stok` menjadi `14`, lalu cetak baris kedua persis `Akhir: Buku = 14`.
+    starter: |
+      # 1. Buat variabel produk dan stok awal
+      # 2. Cetak status awal: Awal: Buku = 20
+      # 3. Perbarui variabel stok menjadi 14
+      # 4. Cetak status akhir: Akhir: Buku = 14
+    check:
+      type: stdout
+      expected: "Awal: Buku = 20\nAkhir: Buku = 14"
+    hints:
+      - |
+        Kamu perlu memanggil `print(f"...")` dua kali: pertama sebelum `stok` diubah, dan kedua sesudah `stok` diperbarui ke `14`.
+      - |
+        Gunakan `snake_case` atau nama variabel persis `produk` dan `stok`, lalu sisipkan keduanya ke f-string dengan pola `Label: {produk} = {stok}`.
+      - |
+        Periksa kembali huruf kapital `Awal` dan `Akhir`, tanda titik dua setelahnya, serta spasi di kiri dan kanan tanda `=`.
+    solution: |
+      produk = "Buku"
+      stok = 20
+      print(f"Awal: {produk} = {stok}")
+      stok = 14
+      print(f"Akhir: {produk} = {stok}")
   - id: py-02-03
-    instruction: Buat variabel `status` berisi `lulus`.
-    starter: status = ""
+    instruction: |
+      Nilai variabel `uts` (`72`) dan `uas` (`88`) di kode awal tertukar saat diinput.
+
+      1. Tukar isi `uts` dan `uas` memakai variabel bantuan sementara (jangan menulis angka baru `88` atau `72` secara langsung).
+      2. Simpan ringkasan akhir dalam variabel `laporan` memakai f-string berformat `UTS: <uts>, UAS: <uas>`.
+      3. Cetak `laporan`.
+    starter: |
+      # Tukar isi uts dan uas memakai variabel bantuan, simpan ringkasan ke laporan, lalu cetak
+      uts = 72
+      uas = 88
     check:
       type: custom
-      code: (status == "lulus", "status harus berisi lulus")
+      code: |
+        (uts == 88 and uas == 72 and laporan == "UTS: 88, UAS: 72", "uts harus menjadi 88, uas menjadi 72, dan laporan berisi 'UTS: 88, UAS: 72'")
     hints:
-      - Nilai string harus persis `lulus`.
-    solution: status = "lulus"
+      - |
+        Jika kamu langsung menulis `uts = uas`, nilai awal `72` akan langsung tertimpa dan hilang. Simpan dulu nilai awal `uts` ke variabel bantuan, misalnya `cadangan`.
+      - |
+        Pola pertukaran tiga langkah: simpan `uts` ke variabel bantuan, salin `uas` ke `uts`, lalu isi `uas` dari variabel bantuan tersebut.
+      - |
+        Setelah kedua nilai tertukar, susun variabel `laporan` memakai f-string dengan pola `"UTS: {...}, UAS: {...}"`, lalu panggil `print(laporan)`.
+    solution: |
+      uts = 72
+      uas = 88
+      cadangan = uts
+      uts = uas
+      uas = cadangan
+      laporan = f"UTS: {uts}, UAS: {uas}"
+      print(laporan)
 ---
 
 # Variabel
 
-Di bab ini kamu akan belajar menyimpan dan memperbarui data di dalam variabel dengan nama yang jelas, supaya data seperti nilai mahasiswa atau nama jurusan mudah dipakai ulang di banyak baris kode.
+Di bab ini kamu akan belajar menyimpan, memperbarui, dan menukar data di dalam variabel dengan nama yang jelas, supaya data seperti nilai mahasiswa atau stok produk mudah dipakai ulang di banyak baris kode.
 
-**Variabel** bekerja seperti kotak berlabel di memori komputer. Proses mengisi nilai ke variabel memakai tanda `=` disebut **assignment**. Di sebelah kiri `=` adalah nama variabel, dan di sebelah kanan adalah nilainya. Ketika sebuah variabel diisi nilai baru, nilai lamanya otomatis terganti.
+**Variabel** bekerja seperti kotak berlabel di memori komputer. Proses mengisi nilai ke variabel memakai tanda `=` disebut **assignment**. Di sebelah kiri `=` adalah nama variabel, dan di sebelah kanan adalah nilainya. Ketika sebuah variabel diisi nilai baru, nilai lamanya otomatis terganti. Kamu juga bisa menyalin isi satu variabel ke variabel lain (`cadangan = uts`) untuk membantu menukar dua nilai tanpa kehilangan data awal.
 
-Supaya kode mudah dibaca, pilih nama yang menggambarkan isi datanya menggunakan gaya **snake_case**, yaitu huruf kecil semua dengan garis bawah (`_`) sebagai pemisah kata, seperti `nilai_akhir` atau `nama_mahasiswa`. Nama variabel tidak boleh mengandung spasi dan tidak boleh diawali angka. Selain itu, Python bersifat **case-sensitive** (peka huruf besar-kecil), artinya `status` dan `Status` dianggap dua variabel berbeda, begitu juga nilai string `"lulus"` berbeda dari `"Lulus"`.
+Supaya kode mudah dibaca, pilih nama yang menggambarkan isi datanya menggunakan gaya **snake_case**, yaitu huruf kecil semua dengan garis bawah (`_`) sebagai pemisah kata, seperti `nilai_akhir` atau `nama_mahasiswa`. Nama variabel tidak boleh mengandung spasi dan tidak boleh diawali angka. Selain itu, Python bersifat **case-sensitive** (peka huruf besar-kecil), artinya `status` dan `Status` dianggap dua variabel berbeda, begitu juga teks `"lulus"` berbeda dari `"Lulus"`.
 
 ```python
 nama = "Alya"
@@ -68,21 +132,27 @@ Informatika: 88
 Alya dinyatakan lulus
 ```
 
-Pada contoh kedua di bawah, variabel diisi nilai awal terlebih dahulu lalu diperbarui dengan data terbaru sebelum dicetak.
+Pada contoh kedua di bawah, variabel diperbarui nilainya dan dua variabel (`pagi` dan `sore`) ditukar memakai variabel bantuan `sementara` sebelum dicetak.
 
 ```python
 nilai_akhir = 64
-status = "remedial"
 nilai_akhir = 72
-status = "lulus"
 
-print(f"Nilai terbaru: {nilai_akhir} ({status})")
+pagi = 45
+sore = 60
+sementara = pagi
+pagi = sore
+sore = sementara
+
+print(f"Nilai terbaru: {nilai_akhir}")
+print(f"Pagi: {pagi}, Sore: {sore}")
 ```
 
 **Output:**
 
 ```text
-Nilai terbaru: 72 (lulus)
+Nilai terbaru: 72
+Pagi: 60, Sore: 45
 ```
 
-**Kesalahan umum:** Menggunakan spasi di nama variabel (misalnya `nilai akhir = 88`) akan langsung memicu `SyntaxError`. Kesalahan lain yang sering terjadi adalah salah kapitalisasi isi teks, misalnya menulis `"Lulus"` padahal yang diminta `"lulus"`.
+**Kesalahan umum:** Menggunakan spasi di nama variabel (misalnya `nilai akhir = 88`) akan langsung memicu `SyntaxError`. Saat menukar dua variabel, menulis `pagi = sore` lalu `sore = pagi` tanpa variabel bantuan membuat kedua variabel bernilai sama karena nilai awal `pagi` sudah tertimpa.

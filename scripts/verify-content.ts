@@ -2,7 +2,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { executePython, type PythonRuntime } from '../src/lib/runners/python-runtime';
-import { validate } from '../src/lib/validator';
+import { evaluateExercise } from '../src/lib/exercise-runner';
+import type { ValidationResult } from '../src/lib/validator';
 import { extractFrontmatter } from '../src/lib/frontmatter';
 import type { ChapterData } from '../src/lib/content-types';
 
@@ -137,7 +138,7 @@ function safeString(value: unknown): string {
   }
 }
 
-function failureSummary(validation: ReturnType<typeof validate>): string {
+function failureSummary(validation: ValidationResult): string {
   const expected = validation.expected === undefined ? '' : ` expected=${safeString(validation.expected)}`;
   const actual = validation.actual === undefined ? '' : ` actual=${safeString(validation.actual)}`;
   return `${validation.message}.${expected}${actual}`;
@@ -155,25 +156,99 @@ function indicatesBrokenSetup(setupSql: string | undefined, error: string | unde
   return setupTables(setupSql).some((table) => normalizedError.includes(`"${table}"`) || normalizedError.includes(`'${table}'`) || normalizedError.includes(` ${table} `));
 }
 
+function nonCommentLines(code: string, isSql: boolean): string[] {
+  return code
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && (isSql ? !line.startsWith('--') : !line.startsWith('#')))
+    .map((line) => line.replace(/\s+/gu, ' '));
+}
+
+function extractCoreExpressions(solutionLines: string[], isSql: boolean): string[] {
+  const expressions = new Set<string>();
+  for (const line of solutionLines) {
+    if (isSql) {
+      if (line.length >= 12) expressions.add(line.toLowerCase());
+      continue;
+    }
+    const assignMatch = line.match(/^[A-Za-z_]\w*\s*=\s*(.+)$/u);
+    if (assignMatch) {
+      const rhs = assignMatch[1].trim();
+      if (/[+\-*/%<>()]|\bif\b|\band\b|\bor\b|\bnot\b/u.test(rhs) && rhs.length >= 5) {
+        expressions.add(rhs);
+      }
+    }
+    const printMatch = line.match(/^print\((.+)\)$/u);
+    if (
+      printMatch
+      && /[+\-*/%<>()[\]{}:"'.,]|\bif\b|\band\b|\bor\b|\bnot\b/u.test(printMatch[1])
+      && printMatch[1].trim().length >= 5
+    ) {
+      expressions.add(printMatch[1].trim());
+    }
+  }
+  return [...expressions];
+}
+
+interface SimilarityWarning {
+  file: string;
+  id: string;
+  reason: string;
+}
+
+function inspectStarterSimilarity(
+  file: string,
+  exercise: { id: string; starter: string; solution: string },
+  isSql: boolean,
+): SimilarityWarning | null {
+  const starterLines = nonCommentLines(exercise.starter, isSql);
+  const solutionLines = nonCommentLines(exercise.solution, isSql);
+  if (starterLines.length === 0 || solutionLines.length === 0) return null;
+
+  const solutionSet = new Set(solutionLines);
+  const identicalCount = starterLines.filter((line) => solutionSet.has(line)).length;
+  const ratio = identicalCount / solutionLines.length;
+
+  const compactStarter = starterLines.join('\n').replace(/\s+/gu, '');
+  const matchedExprs = extractCoreExpressions(solutionLines, isSql).filter((expr) => {
+    const needle = isSql ? expr.replace(/\s+/gu, '') : expr.replace(/\s+/gu, '');
+    return (isSql ? compactStarter.toLowerCase() : compactStarter).includes(needle);
+  });
+
+  if (ratio < 0.5 && matchedExprs.length === 0) return null;
+
+  const parts: string[] = [];
+  if (identicalCount > 0) {
+    parts.push(
+      `${identicalCount}/${solutionLines.length} baris non-komentar identik dengan solusi (${Math.round(ratio * 100)}%)`,
+    );
+  }
+  if (matchedExprs.length > 0) {
+    parts.push(`mengandung ekspresi inti solusi (${matchedExprs.slice(0, 2).join('; ')})`);
+  }
+  return { file, id: exercise.id, reason: parts.join('; ') };
+}
+
 const failures: Failure[] = [];
+const similarityWarnings: SimilarityWarning[] = [];
 let starterExpectedFailures = 0;
 
 for (const { file, chapter } of chapters) {
   for (const exercise of chapter.exercises) {
-    if (chapter.course !== 'sql') await resetPython();
-    const request = chapter.course === 'sql'
-      ? { code: exercise.solution, setupSql: exercise.setupSql, timeoutMs: 10_000 }
-      : {
-          code: exercise.solution,
-          stdin: exercise.stdin,
-          timeoutMs: 10_000,
-          inspectVars: exercise.check.type === 'variable' ? [exercise.check.name] : undefined,
-          customCheck: exercise.check.type === 'custom' ? exercise.check.code : undefined,
-        };
-    const result = chapter.course === 'sql'
-      ? await executeSql!(sqlDatabase!, request)
-      : await executePython(pythonRuntime!, request);
-    const validation = validate(exercise.check, result);
+    const warning = inspectStarterSimilarity(file, exercise, chapter.course === 'sql');
+    if (warning) similarityWarnings.push(warning);
+    const runAttempt = async (code: string) =>
+      evaluateExercise(
+        async (request) => {
+          if (chapter.course === 'sql') return executeSql!(sqlDatabase!, request);
+          await resetPython();
+          return executePython(pythonRuntime!, request);
+        },
+        exercise,
+        code,
+      );
+
+    const { displayResult: result, validation } = await runAttempt(exercise.solution);
     if (!validation.passed) {
       failures.push({
         file,
@@ -183,20 +258,7 @@ for (const { file, chapter } of chapters) {
       });
     }
 
-    if (chapter.course !== 'sql') await resetPython();
-    const starterRequest = chapter.course === 'sql'
-      ? { code: exercise.starter, setupSql: exercise.setupSql, timeoutMs: 10_000 }
-      : {
-          code: exercise.starter,
-          stdin: exercise.stdin,
-          timeoutMs: 10_000,
-          inspectVars: exercise.check.type === 'variable' ? [exercise.check.name] : undefined,
-          customCheck: exercise.check.type === 'custom' ? exercise.check.code : undefined,
-        };
-    const starterResult = chapter.course === 'sql'
-      ? await executeSql!(sqlDatabase!, starterRequest)
-      : await executePython(pythonRuntime!, starterRequest);
-    const starterValidation = validate(exercise.check, starterResult);
+    const { displayResult: starterResult, validation: starterValidation } = await runAttempt(exercise.starter);
     if (!starterResult.ok) {
       if (indicatesBrokenSetup(exercise.setupSql, starterResult.error)) {
         failures.push({
@@ -220,6 +282,15 @@ for (const { file, chapter } of chapters) {
 }
 
 console.log(`starter gagal sesuai harapan: ${starterExpectedFailures} latihan`);
+
+if (similarityWarnings.length > 0) {
+  console.warn(`PERINGATAN starter mirip solusi (${similarityWarnings.length} latihan):`);
+  for (const warning of similarityWarnings) {
+    console.warn(`- ${warning.file} ${warning.id}: ${warning.reason}`);
+  }
+} else {
+  console.log('PERINGATAN starter mirip solusi: 0 latihan.');
+}
 
 if (failures.length > 0) {
   console.error(`Konten gagal (${failures.length} masalah):`);

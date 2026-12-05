@@ -7,7 +7,7 @@ export function renderInlineCode(text: string): ReactNode[] {
       return (
         <code
           key={index}
-          className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-slate-900"
+          className="border border-[var(--pixel-border)] bg-[var(--pixel-surface)] px-1.5 py-0.5 font-mono text-[0.9em] text-[var(--pixel-accent-soft)]"
         >
           {part.slice(1, -1)}
         </code>

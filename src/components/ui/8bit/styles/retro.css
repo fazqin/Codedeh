@@ -1,0 +1,15 @@
+.retro {
+  font-family:
+    "Pixelify Sans",
+    "Geist Variable",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
