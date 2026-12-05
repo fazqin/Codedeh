@@ -2,6 +2,7 @@ export interface RunRequest {
   code: string;
   stdin?: string;
   setupSql?: string;
+  datasets?: Record<string, string>;
   timeoutMs: number;
   inspectVars?: string[];
   customCheck?: string;

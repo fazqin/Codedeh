@@ -3,9 +3,33 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { executePython, type PythonRuntime } from '../src/lib/runners/python-runtime';
 import { evaluateExercise } from '../src/lib/exercise-runner';
+import { loadDatasetsFromDisk } from '../src/lib/datasets-node';
+import { courseMetaSchema } from '../src/content/schema';
 import type { ValidationResult } from '../src/lib/validator';
 import { extractFrontmatter } from '../src/lib/frontmatter';
 import type { ChapterData } from '../src/lib/content-types';
+
+const metaRoot = join(process.cwd(), 'src', 'content', 'courses-meta');
+const metaFiles = (await readdir(metaRoot).catch(() => [])).filter((file) => file.endsWith('.json'));
+const metaSlugs = new Set<string>();
+const metaErrors: string[] = [];
+for (const file of metaFiles) {
+  const fullPath = join(metaRoot, file);
+  try {
+    const parsedMeta = courseMetaSchema.parse(JSON.parse(await readFile(fullPath, 'utf8')));
+    if (metaSlugs.has(parsedMeta.slug)) {
+      metaErrors.push(`${fullPath}: slug metadata duplikat '${parsedMeta.slug}'`);
+    }
+    metaSlugs.add(parsedMeta.slug);
+  } catch (error) {
+    metaErrors.push(`${fullPath}: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+if (metaErrors.length > 0) {
+  console.error(`Metadata kursus invalid (${metaErrors.length} masalah):`);
+  for (const error of metaErrors) console.error(`- ${error}`);
+  process.exit(1);
+}
 
 const contentRoot = join(process.cwd(), 'src', 'content', 'courses');
 const courses = await readdir(contentRoot, { withFileTypes: true }).catch(() => []);
@@ -50,6 +74,10 @@ for (const file of mdxFiles) {
     frontmatterErrors.push(`${file}:1 exercises tidak valid`);
     continue;
   }
+  if (metaSlugs.size > 0 && !metaSlugs.has(chapter.course)) {
+    frontmatterErrors.push(`${file}:1 course '${chapter.course}' belum terdaftar di src/content/courses-meta/`);
+    continue;
+  }
   for (const exercise of chapter.exercises) {
     if (exerciseIds.has(exercise.id)) {
       frontmatterErrors.push(`${file} ${exercise.id}: ID latihan duplikat`);
@@ -67,6 +95,7 @@ if (frontmatterErrors.length > 0) {
 
 const hasPython = chapters.some(({ chapter }) => chapter.course !== 'sql' && chapter.exercises.length > 0);
 const hasSql = chapters.some(({ chapter }) => chapter.course === 'sql' && chapter.exercises.length > 0);
+const datasets = hasPython ? await loadDatasetsFromDisk() : {};
 let pythonRuntime: PythonRuntime | undefined;
 let executeSql: typeof import('../src/lib/runners/sql-runtime').executeSql | undefined;
 let sqlDatabase: import('@electric-sql/pglite').PGlite | undefined;
@@ -242,7 +271,7 @@ for (const { file, chapter } of chapters) {
         async (request) => {
           if (chapter.course === 'sql') return executeSql!(sqlDatabase!, request);
           await resetPython();
-          return executePython(pythonRuntime!, request);
+          return executePython(pythonRuntime!, { ...request, datasets });
         },
         exercise,
         code,

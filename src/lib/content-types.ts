@@ -1,3 +1,5 @@
+export type CourseRuntime = 'python' | 'sql' | 'javascript';
+
 export interface StdoutCase {
   stdin: string;
   expected: string;
@@ -27,9 +29,27 @@ export interface ExerciseDefinition {
 }
 
 export interface ChapterData {
-  course: 'python' | 'sql' | 'javascript';
+  course: string;
   chapter: number;
   slug: string;
   title: string;
   exercises: ExerciseDefinition[];
+}
+
+export interface CourseMeta {
+  slug: string;
+  title: string;
+  description: string;
+  order: number;
+  prerequisites: string[];
+  status: 'aktif' | 'segera' | 'draft' | 'ide';
+  runtime: CourseRuntime;
+  level?: string;
+  videoSrc?: string;
+  topics: string[];
+  highlights: Array<{
+    title: string;
+    code: string;
+    output: string;
+  }>;
 }

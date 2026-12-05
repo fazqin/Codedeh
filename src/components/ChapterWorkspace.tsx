@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/8bit/button';
 import { Card, CardContent } from '@/components/ui/8bit/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/8bit/tabs';
 import KintonProgressBar from './KintonProgressBar';
-import type { ExerciseDefinition } from '../lib/content-types';
+import type { CourseRuntime, ExerciseDefinition } from '../lib/content-types';
 import {
   buildChapterSteps,
   clampStep,
@@ -46,7 +46,9 @@ interface ExerciseState {
 }
 
 interface Props {
-  course: 'python' | 'sql' | 'javascript';
+  course: string;
+  runtime?: CourseRuntime;
+  courseOrder?: Readonly<Record<string, number>>;
   chapterSlug: string;
   chapterTitle: string;
   chapterNumber: number;
@@ -83,6 +85,8 @@ function initialExerciseStates(exercises: ExerciseDefinition[]): Record<string, 
 /** Two-panel interactive workspace for a single chapter (Materi + sequential exercises). */
 export default function ChapterWorkspace({
   course,
+  runtime,
+  courseOrder,
   chapterSlug,
   chapterTitle,
   chapterNumber,
@@ -91,11 +95,11 @@ export default function ChapterWorkspace({
   runner,
   children,
 }: Props) {
-  const sql = course === 'sql';
+  const sql = (runtime ?? (course === 'sql' ? 'sql' : 'python')) === 'sql';
   const steps = useMemo(() => buildChapterSteps(exercises), [exercises]);
   const { courseChapters, prevChapter, nextChapter } = useMemo(
-    () => courseNavigation(allChapters, course, chapterSlug),
-    [allChapters, course, chapterSlug],
+    () => courseNavigation(allChapters, course, chapterSlug, courseOrder),
+    [allChapters, course, chapterSlug, courseOrder],
   );
 
   const [step, setStep] = useState(0);

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { join } from 'node:path';
 import { executePython, runtimeLoadError, type PythonRuntime } from '../src/lib/runners/python-runtime';
+import { loadDatasetsFromDisk } from '../src/lib/datasets-node';
+import { DATASET_FILES } from '../src/lib/datasets';
 import { PythonRunner } from '../src/lib/runners';
 
 afterEach(() => {
@@ -86,6 +88,39 @@ describe('executePython', () => {
     });
     expect(staleRead.ok).toBe(false);
     expect(staleRead.error).toContain('FileNotFoundError');
+
+    const datasets = await loadDatasetsFromDisk();
+    expect(Object.keys(datasets).sort()).toEqual([...DATASET_FILES].sort());
+
+    const csvRead = await executePython(pyRuntime, {
+      code: 'import csv\nwith open("penjualan.csv", "r", encoding="utf-8", newline="") as f:\n    rows = list(csv.DictReader(f))\nprint(len(rows), rows[0]["produk"])',
+      datasets,
+      timeoutMs: 10_000,
+    });
+    expect(csvRead.ok).toBe(true);
+    expect(csvRead.stdout).toContain('Notebook');
+
+    const writeBlocked = await executePython(pyRuntime, {
+      code: 'with open("penjualan.csv", "w", encoding="utf-8") as f:\n    f.write("rusak")',
+      datasets,
+      timeoutMs: 10_000,
+    });
+    expect(writeBlocked.ok).toBe(false);
+    expect(writeBlocked.error).toContain('PermissionError');
+
+    const writeScratch = await executePython(pyRuntime, {
+      code: 'with open("output_latihan.json", "w", encoding="utf-8") as f:\n    f.write("{\\"ok\\": true}")\nprint("ok")',
+      datasets,
+      timeoutMs: 10_000,
+    });
+    expect(writeScratch).toEqual({ ok: true, stdout: 'ok' });
+
+    const isolatedNextRun = await executePython(pyRuntime, {
+      code: 'import os\nprint(os.path.exists("output_latihan.json"), os.path.exists("penjualan.csv"))',
+      datasets,
+      timeoutMs: 10_000,
+    });
+    expect(isolatedNextRun).toEqual({ ok: true, stdout: 'False True' });
   });
 });
 

@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { courseSchema } from '../src/content/schema';
+import { courseMetaSchema, courseSchema } from '../src/content/schema';
 import { extractFrontmatter } from '../src/lib/frontmatter';
 
 async function mdxFiles(root: string): Promise<string[]> {
@@ -20,12 +20,25 @@ describe('frontmatter konten', () => {
   it('mem-parse dan memvalidasi semua file MDX dengan schema konten dan ID unik', async () => {
     const files = await mdxFiles(join(process.cwd(), 'src', 'content', 'courses'));
     expect(files).toHaveLength(22);
+    const metaRoot = join(process.cwd(), 'src', 'content', 'courses-meta');
+    const metaFiles = (await readdir(metaRoot)).filter((file) => file.endsWith('.json'));
+    const metaSlugs = new Set<string>();
+    for (const file of metaFiles) {
+      const parsedMeta = courseMetaSchema.parse(JSON.parse(await readFile(join(metaRoot, file), 'utf8')));
+      expect(metaSlugs.has(parsedMeta.slug), parsedMeta.slug).toBe(false);
+      metaSlugs.add(parsedMeta.slug);
+    }
+    expect(metaSlugs.has('python')).toBe(true);
+    expect(metaSlugs.has('python-menengah')).toBe(true);
+    expect(metaSlugs.has('sql')).toBe(true);
+
     const seenIds = new Set<string>();
 
     for (const file of files) {
       const source = await readFile(file, 'utf8');
       const { frontmatter } = extractFrontmatter(source, file);
       const parsed = courseSchema.parse(parse(frontmatter));
+      expect(metaSlugs.has(parsed.course), parsed.course).toBe(true);
       for (const exercise of parsed.exercises) {
         expect(seenIds.has(exercise.id), exercise.id).toBe(false);
         seenIds.add(exercise.id);

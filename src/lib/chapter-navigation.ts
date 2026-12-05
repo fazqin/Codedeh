@@ -1,7 +1,7 @@
 import type { ExerciseDefinition } from './content-types';
 
 export interface ChapterSummary {
-  course: 'python' | 'sql' | 'javascript';
+  course: string;
   chapter: number;
   slug: string;
   title: string;
@@ -45,17 +45,24 @@ export function stepStatusLabel(step: number, exerciseCount: number): string {
   return `Latihan ${current} / ${exerciseCount}`;
 }
 
-const COURSE_ORDER: Record<ChapterSummary['course'], number> = {
+const DEFAULT_COURSE_ORDER: Record<string, number> = {
   python: 0,
-  sql: 1,
-  javascript: 2,
+  'python-menengah': 1,
+  sql: 2,
+  javascript: 3,
 };
 
-/** Sort chapters by course order and numerically ascending by frontmatter `chapter`. */
-export function sortChapters<T extends ChapterSummary>(chapters: readonly T[]): T[] {
+/** Sort chapters by course order map (from coursesMeta) and numerically ascending by frontmatter `chapter`. */
+export function sortChapters<T extends ChapterSummary>(
+  chapters: readonly T[],
+  courseOrder: Readonly<Record<string, number>> = DEFAULT_COURSE_ORDER,
+): T[] {
   return [...chapters].sort((left, right) => {
     if (left.course !== right.course) {
-      return (COURSE_ORDER[left.course] ?? 99) - (COURSE_ORDER[right.course] ?? 99);
+      const leftOrder = courseOrder[left.course] ?? DEFAULT_COURSE_ORDER[left.course] ?? 99;
+      const rightOrder = courseOrder[right.course] ?? DEFAULT_COURSE_ORDER[right.course] ?? 99;
+      if (leftOrder !== rightOrder) return leftOrder - rightOrder;
+      return left.course.localeCompare(right.course);
     }
     return left.chapter - right.chapter;
   });
@@ -66,12 +73,13 @@ export function courseNavigation(
   allChapters: ChapterSummary[],
   course: string,
   currentSlug: string,
+  courseOrder?: Readonly<Record<string, number>>,
 ): {
   courseChapters: ChapterSummary[];
   prevChapter: ChapterSummary | null;
   nextChapter: ChapterSummary | null;
 } {
-  const courseChapters = sortChapters(allChapters).filter((item) => item.course === course);
+  const courseChapters = sortChapters(allChapters, courseOrder).filter((item) => item.course === course);
   const currentIndex = courseChapters.findIndex((item) => item.slug === currentSlug);
   return {
     courseChapters,

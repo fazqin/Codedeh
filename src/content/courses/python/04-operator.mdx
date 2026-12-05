@@ -85,36 +85,38 @@ exercises:
       print(f"Rata-rata: {rata_rata} ({status})")
   - id: py-04-03
     instruction: |
-      Analisis data saham harian berikut (`buka = 200.0`, `tutup = 216.0`, `volume = 1500`):
+      Analisis data saham harian yang mengalami penurunan (`buka = 210.0`, `tutup = 195.0`, `volume = 1500`) memakai `abs()` dan `round()`:
 
-      1. Hitung `kenaikan_persen` dengan rumus selisih `(tutup - buka) / buka * 100`.
-      2. Buat variabel boolean `sinyal_kuat` bernilai `True` jika `kenaikan_persen >= 5` dan `volume >= 1000`.
+      1. Hitung besarnya selisih harga positif `selisih_harga = abs(tutup - buka)`.
+      2. Hitung persentase perubahan `perubahan_persen = round((tutup - buka) / buka * 100, 2)` (dibulatkan 2 angka di belakang koma).
       3. Buat `arah` berisi `"naik"` jika `tutup > buka`, selain itu `"turun"`.
-      4. Simpan teks berformat `naik (8.0%), kuat=True` ke `ringkasan` dan cetak `ringkasan`.
+      4. Buat boolean `sinyal_kuat` bernilai `True` jika `abs(perubahan_persen) >= 5` dan `volume >= 1000`.
+      5. Simpan teks berformat `turun (-7.14%), selisih=15.0, kuat=True` ke `ringkasan` lalu cetak `ringkasan`.
     starter: |
-      # Hitung kenaikan_persen, sinyal_kuat, dan arah, lalu simpan & cetak ringkasan
-      buka = 200.0
-      tutup = 216.0
+      # Hitung selisih_harga (abs), perubahan_persen (round 2 desimal), arah, dan sinyal_kuat, lalu cetak ringkasan
+      buka = 210.0
+      tutup = 195.0
       volume = 1500
     check:
       type: custom
       code: |
-        (abs(kenaikan_persen - 8.0) < 1e-6 and isinstance(sinyal_kuat, bool) and sinyal_kuat is True and arah == "naik" and ringkasan == "naik (8.0%), kuat=True", "Pastikan kenaikan_persen=8.0, sinyal_kuat=True, arah='naik', dan ringkasan='naik (8.0%), kuat=True'")
+        (abs(selisih_harga - 15.0) < 1e-6 and type(perubahan_persen) is float and abs(perubahan_persen - (-7.14)) < 1e-6 and arah == "turun" and isinstance(sinyal_kuat, bool) and sinyal_kuat is True and ringkasan == "turun (-7.14%), selisih=15.0, kuat=True", "Pastikan selisih_harga=15.0 (pakai abs), perubahan_persen=-7.14 (pakai round(..., 2)), arah='turun', sinyal_kuat=True, dan ringkasan sesuai format")
     hints:
       - |
-        Gunakan tanda kurung pada `(tutup - buka)` sebelum dibagi `buka` dan dikalikan `100`.
+        Karena `tutup < buka`, hasil `tutup - buka` bernilai negatif (`-15.0`). Bungkus dengan `abs(...)` agar `selisih_harga` selalu positif (`15.0`).
       - |
-        Gabungkan dua syarat `kenaikan_persen >= 5` dan `volume >= 1000` dengan operator logika `and` untuk menghasilkan nilai boolean `sinyal_kuat`.
+        Bungkus `(tutup - buka) / buka * 100` di dalam `round(..., 2)` agar menjadi `-7.14`, lalu pakai `abs(perubahan_persen) >= 5 and volume >= 1000` untuk `sinyal_kuat`.
       - |
-        Gunakan ekspresi kondisi satu baris untuk `arah`, lalu gabungkan `arah`, `kenaikan_persen`, dan `sinyal_kuat` ke `ringkasan` memakai f-string.
+        Gunakan ekspresi kondisi satu baris untuk `arah`, lalu susun `ringkasan` dengan f-string `f"{arah} ({perubahan_persen}%), selisih={selisih_harga}, kuat={sinyal_kuat}"`.
     solution: |
-      buka = 200.0
-      tutup = 216.0
+      buka = 210.0
+      tutup = 195.0
       volume = 1500
-      kenaikan_persen = (tutup - buka) / buka * 100
-      sinyal_kuat = kenaikan_persen >= 5 and volume >= 1000
+      selisih_harga = abs(tutup - buka)
+      perubahan_persen = round((tutup - buka) / buka * 100, 2)
       arah = "naik" if tutup > buka else "turun"
-      ringkasan = f"{arah} ({kenaikan_persen}%), kuat={sinyal_kuat}"
+      sinyal_kuat = abs(perubahan_persen) >= 5 and volume >= 1000
+      ringkasan = f"{arah} ({perubahan_persen}%), selisih={selisih_harga}, kuat={sinyal_kuat}"
       print(ringkasan)
   - id: py-04-04
     instruction: |
@@ -153,7 +155,7 @@ exercises:
 
 Di bab ini kamu akan belajar menghitung angka, membandingkan nilai, dan menggabungkan syarat logika memakai operator Python agar data mentah bisa diolah menjadi informasi.
 
-**Operator aritmetika** mengolah angka: `+` (tambah), `-` (kurang), `*` (kali), `/` (bagi desimal), `//` (bagi bulat), `%` (sisa bagi), dan `**` (pangkat). Seperti di matematika, perkalian dan pembagian dikerjakan lebih dulu daripada penjumlahan. Gunakan tanda kurung `()` agar urutan perhitungan jelas, misalnya `(88 + 72) / 2`.
+**Operator aritmetika** mengolah angka: `+` (tambah), `-` (kurang), `*` (kali), `/` (bagi desimal), `//` (bagi bulat), `%` (sisa bagi), dan `**` (pangkat). Perkalian dan pembagian dikerjakan lebih dulu, jadi pakai tanda kurung `()` seperti `(88 + 72) / 2`. Untuk merapikan hasil angka, gunakan `round(angka, n)` (membulatkan ke `n` angka di belakang koma) dan `abs(angka)` (mengambil nilai mutlak tanpa tanda minus, misalnya selisih harga turun).
 
 **Operator perbandingan** membandingkan dua nilai dan menghasilkan `bool` (`True` atau `False`): `==` (sama dengan), `!=` (tidak sama), `>` (lebih besar), `<` (lebih kecil), `>=` (minimal), dan `<=` (maksimal). Untuk memilih satu dari dua teks singkat berdasarkan perbandingan, kamu dapat menulis `"naik" if tutup > buka else "turun"` (percabangan penuh akan kita pelajari di Bab 6).
 
@@ -185,10 +187,13 @@ Berikut contoh memakai perbandingan, operator logika, dan pilihan singkat satu b
 ```python
 nilai = 88
 layak = nilai >= 70 and nilai <= 100
-buka = 102.5
-tutup = 105.0
+buka = 108.0
+tutup = 102.5
+selisih = abs(tutup - buka)
+persen = round((tutup - buka) / buka * 100, 2)
 
 print(layak)
+print(f"Selisih: {selisih}, Perubahan: {persen}%")
 print("naik" if tutup > buka else "turun")
 ```
 
@@ -196,7 +201,8 @@ print("naik" if tutup > buka else "turun")
 
 ```text
 True
-naik
+Selisih: 5.5, Perubahan: -5.09%
+turun
 ```
 
 **Kesalahan umum:** Tertukar antara `=` (mengisi variabel) dan `==` (membandingkan sama dengan), misalnya menulis `if nilai = 88` akan menghasilkan `SyntaxError`. Lupa tanda kurung pada `(88 + 72) / 2` juga sering terjadi: tanpa kurung, Python menghitung `88 + (72 / 2) = 124.0`.

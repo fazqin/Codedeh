@@ -1,0 +1,40 @@
+{
+  "slug": "python",
+  "title": "Python Fondasi",
+  "description": "Pelajari fondasi pemrograman Python mulai dari variabel, logika, perulangan, struktur data, hingga membaca file.",
+  "order": 1,
+  "prerequisites": [],
+  "status": "aktif",
+  "runtime": "python",
+  "level": "PEMULA",
+  "videoSrc": "/Python_anim.mp4",
+  "topics": [
+    "Output print(), variabel, & f-string",
+    "Tipe data, string, & operator logika",
+    "Input pengguna & kondisional if/elif/else",
+    "List, loop for/while, dictionary, tuple, set",
+    "Fungsi, penanganan error, & modul/file I/O"
+  ],
+  "highlights": [
+    {
+      "title": "Menyapa & Ringkasan Nilai",
+      "code": "nama = \"Rani\"\nnilai = 88\nprint(f\"Halo, {nama}! Nilai: {nilai}\")",
+      "output": "Halo, Rani! Nilai: 88"
+    },
+    {
+      "title": "Evaluasi Kondisi Kelulusan",
+      "code": "skor = 82\nif skor >= 75:\n    status = \"Lulus\"\nelse:\n    status = \"Remedial\"\nprint(status)",
+      "output": "Lulus"
+    },
+    {
+      "title": "Rekap Data dengan Dictionary",
+      "code": "nilai = {\"Rani\": 90, \"Budi\": 84}\nrata = sum(nilai.values()) / len(nilai)\nprint(f\"Rata-rata: {rata:.1f}\")",
+      "output": "Rata-rata: 87.0"
+    },
+    {
+      "title": "Fungsi & Penanganan Error",
+      "code": "def bagi(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return 0\n\nprint(bagi(10, 2))",
+      "output": "5.0"
+    }
+  ]
+}

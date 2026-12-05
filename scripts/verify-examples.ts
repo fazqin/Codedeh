@@ -1,6 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { extractFrontmatter } from '../src/lib/frontmatter';
+import { loadDatasetsFromDisk } from '../src/lib/datasets-node';
 import { executePython, type PythonRuntime } from '../src/lib/runners/python-runtime';
 
 interface ExampleFailure {
@@ -38,6 +39,7 @@ async function main(): Promise<void> {
     return;
   }
 
+  const datasets = await loadDatasetsFromDisk();
   const { loadPyodide } = await import('pyodide');
   const pyodide = await loadPyodide({ indexURL: join(process.cwd(), 'node_modules', 'pyodide') + '/' });
   const pythonRuntime: PythonRuntime = {
@@ -85,7 +87,7 @@ async function main(): Promise<void> {
       const stdin = parseMetaStdin(meta);
       totalRun += 1;
       await resetPython();
-      const result = await executePython(pythonRuntime, { code, stdin, timeoutMs: 10_000 });
+      const result = await executePython(pythonRuntime, { code, stdin, datasets, timeoutMs: 10_000 });
       if (!result.ok) {
         failures.push({
           file: label,

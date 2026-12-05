@@ -2,6 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { extractFrontmatter } from '../src/lib/frontmatter';
+import { loadDatasetsFromDisk } from '../src/lib/datasets-node';
 import { executePython, type PythonRuntime } from '../src/lib/runners/python-runtime';
 import { executeSql } from '../src/lib/runners/sql-runtime';
 import { evaluateExercise } from '../src/lib/exercise-runner';
@@ -90,6 +91,14 @@ const CASES: Record<string, TestCase> = {
     wrong: 'skor_teks = "85"\nbonus_teks = "2.5"\nskor = float(skor_teks)\nbonus = float(bonus_teks)\nis_lulus = True\nringkasan = f"Skor: {skor} (+{bonus}), Lulus: {is_lulus}"\n',
     wrongNote: 'skor dikonversi jadi float (85.0), bukan int (85)',
   },
+  'py-03-04': {
+    alt1: "kode = 104\nawalan = 'PRD-'\nlabel = awalan + str(kode)\nprint(label, type(label))\n",
+    alt1Note: 'Pakai tanda kutip tunggal dan satu panggilan print()',
+    alt2: 'kode = 104\nawalan = "PRD-"\nkode_teks = str(kode)\nlabel = f"{awalan}{kode_teks}"\nprint(label)\nprint(type(label))\n',
+    alt2Note: 'Konversi str(kode) ke variabel perantara lalu f-string',
+    wrong: 'kode = 104\nawalan = "PRD-"\nlabel = awalan + kode\nprint(label)\n',
+    wrongNote: 'Menggabungkan str dan int dengan + tanpa str() memicu TypeError',
+  },
   'py-04-01': {
     alt1: 'jumlah = 3\nharga = 25000\npotongan = 10000\nsubtotal = harga * jumlah\ntotal_bayar = subtotal - potongan\nprint(total_bayar)\n',
     alt1Note: 'Urutan perkalian dibalik',
@@ -106,13 +115,14 @@ const CASES: Record<string, TestCase> = {
     wrong: 'n1 = 78\nn2 = 86\nn3 = 91\nrata_rata = n1 + n2 + n3 / 3\nstatus = "lulus" if rata_rata >= 80 else "remedial"\n',
     wrongNote: 'Lupa tanda kurung sehingga hanya n3 dibagi 3 (194.333...)',
   },
+  // Alasan update py-04-03: instruksi diubah untuk melatih abs() dan round(..., 2) pada kasus penurunan harga saham.
   'py-04-03': {
-    alt1: 'buka = 200.0\ntutup = 216.0\nvolume = 1500\nselisih = tutup - buka\nkenaikan_persen = (selisih / buka) * 100\nsinyal_kuat = (kenaikan_persen >= 5) and (volume >= 1000)\narah = "turun" if tutup <= buka else "naik"\nringkasan = f"{arah} ({kenaikan_persen}%), kuat={sinyal_kuat}"\nprint(ringkasan)\n',
-    alt1Note: 'Hitung selisih dulu dan pakai tanda kurung pada and',
-    alt2: 'buka = 200.0\ntutup = 216.0\nvolume = 1500\nkenaikan_persen = ((tutup - buka) * 100) / buka\nsinyal_kuat = not (kenaikan_persen < 5 or volume < 1000)\narah = "naik" if buka < tutup else "turun"\nringkasan = arah + " (" + str(kenaikan_persen) + "%), kuat=" + str(sinyal_kuat)\n',
-    alt2Note: 'Hukum De Morgan dan konkatenasi string',
-    wrong: 'buka = 200.0\ntutup = 216.0\nvolume = 1500\nkenaikan_persen = tutup - buka / buka * 100\nsinyal_kuat = kenaikan_persen >= 5 and volume >= 1000\narah = "naik" if tutup > buka else "turun"\nringkasan = f"{arah} ({kenaikan_persen}%), kuat={sinyal_kuat}"\n',
-    wrongNote: 'Lupa tanda kurung pada (tutup - buka) sehingga kenaikan_persen menjadi 116.0',
+    alt1: 'buka = 210.0\ntutup = 195.0\nvolume = 1500\nselisih_harga = abs(buka - tutup)\nperubahan_persen = round(((tutup - buka) * 100) / buka, 2)\narah = "naik" if buka < tutup else "turun"\nsinyal_kuat = (abs(perubahan_persen) >= 5) and (volume >= 1000)\nringkasan = f"{arah} ({perubahan_persen}%), selisih={selisih_harga}, kuat={sinyal_kuat}"\nprint(ringkasan)\n',
+    alt1Note: 'Pakai abs(buka - tutup) dan tanda kurung tambahan pada round/and',
+    alt2: 'buka = 210.0\ntutup = 195.0\nvolume = 1500\nselisih = tutup - buka\nselisih_harga = abs(selisih)\nperubahan_persen = round((selisih / buka) * 100, 2)\narah = "turun" if tutup <= buka else "naik"\nsinyal_kuat = not (abs(perubahan_persen) < 5 or volume < 1000)\nringkasan = arah + " (" + str(perubahan_persen) + "%), selisih=" + str(selisih_harga) + ", kuat=" + str(sinyal_kuat)\nprint(ringkasan)\n',
+    alt2Note: 'Hukum De Morgan dan konkatenasi string dengan str()',
+    wrong: 'buka = 210.0\ntutup = 195.0\nvolume = 1500\nselisih_harga = tutup - buka\nperubahan_persen = (tutup - buka) / buka * 100\narah = "naik" if tutup > buka else "turun"\nsinyal_kuat = abs(perubahan_persen) >= 5 and volume >= 1000\nringkasan = f"{arah} ({perubahan_persen}%), selisih={selisih_harga}, kuat={sinyal_kuat}"\n',
+    wrongNote: 'Lupa memakai abs() (selisih negatif -15.0) dan round(..., 2)',
   },
   'py-04-04': {
     alt1: 'total_barang = 53\nkapasitas_dus = 12\njumlah_dus = total_barang // kapasitas_dus\nsisa_barang = total_barang - (jumlah_dus * kapasitas_dus)\nada_sisa = sisa_barang != 0\ncatatan = f"{jumlah_dus} dus penuh, sisa {sisa_barang}"\nprint(catatan)\n',
@@ -210,6 +220,15 @@ const CASES: Record<string, TestCase> = {
     wrong: 'nilai = [88, 72, 64]\nnilai.append("91")\n',
     wrongNote: 'Menambahkan string "91" bukan integer 91',
   },
+  // Latihan baru py-07-04 melatih sum(), min(), max(), in, dan not in.
+  'py-07-04': {
+    alt1: 'nilai = [88, 72, 64, 91]\ntotal = 88 + 72 + 64 + 91\nterendah = sorted(nilai)[0]\ntertinggi = sorted(nilai)[-1]\nada_100 = not (100 not in nilai)\ntidak_ada_nol = not (0 in nilai)\nprint(total)\n',
+    alt1Note: 'Pakai sorted() dan negasi logika untuk in/not in',
+    alt2: 'nilai = [88, 72, 64, 91]\ntotal = sum(nilai)\nterendah = min(nilai)\ntertinggi = max(nilai)\nada_100 = 100 in [88, 72, 64, 91]\ntidak_ada_nol = 0 not in [88, 72, 64, 91]\nprint(f"{total}")\n',
+    alt2Note: 'Pakai sum/min/max dan cek in/not in langsung pada literal',
+    wrong: 'nilai = [88, 72, 64, 91]\ntotal = sum(nilai)\nterendah = max(nilai)\ntertinggi = min(nilai)\nada_100 = 100 in nilai\ntidak_ada_nol = 0 in nilai\n',
+    wrongNote: 'Tertukar min/max dan memakai in alih-alih not in untuk tidak_ada_nol',
+  },
   'py-08-01': {
     alt1: 'transaksi = [75000, 170000, 50000]\nprint(sum(transaksi))\n',
     alt1Note: 'Pakai fungsi bawaan sum()',
@@ -265,6 +284,15 @@ const CASES: Record<string, TestCase> = {
     alt2Note: 'Tuple packing tanpa tanda kurung',
     wrong: 'koordinat = [6.9, 107.6]\n',
     wrongNote: 'List, bukan tuple',
+  },
+  // Latihan baru py-09-04 melatih mutasi dict d[k]=v dan .keys()/.values()/.items().
+  'py-09-04': {
+    alt1: 'stok = {"Notebook": 10, "Mouse": 5}\nstok["Mouse"] = 8\nstok["Keyboard"] = 3\ndaftar_kunci = [k for k in stok.keys()]\ndaftar_nilai = [v for v in stok.values()]\ndaftar_item = [item for item in stok.items()]\n',
+    alt1Note: 'Mengonversi view keys/values/items ke list dengan comprehension',
+    alt2: 'stok = dict(Notebook=10, Mouse=5)\nstok.update({"Mouse": 8, "Keyboard": 3})\ndaftar_kunci = list(stok.keys())\ndaftar_nilai = list(stok.values())\ndaftar_item = list(stok.items())\n',
+    alt2Note: 'Memakai .update() lalu list(keys/values/items)',
+    wrong: 'stok = {"Notebook": 10, "Mouse": 5}\nstok["Keyboard"] = 3\ndaftar_kunci = list(stok.keys())\ndaftar_nilai = list(stok.values())\ndaftar_item = list(stok.items())\n',
+    wrongNote: 'Lupa memperbarui stok["Mouse"] menjadi 8',
   },
   'py-10-01': {
     alt1: 'def total_harga(jumlah, harga):\n    hasil = jumlah * harga\n    return hasil\ntotal = total_harga(3, 25000)\n',
@@ -614,10 +642,11 @@ CASES['sql-09-01'].wrongNote = 'Memakai < bukan > (di bawah rata-rata)';
 
 async function main() {
   const contentRoot = join(process.cwd(), 'src', 'content', 'courses');
-  const courses = ['python', 'sql'];
+  const courseDirs = (await readdir(contentRoot, { withFileTypes: true })).filter((d) => d.isDirectory());
   const exercises: Array<{ course: string; file: string; ex: ExerciseDefinition }> = [];
 
-  for (const course of courses) {
+  for (const courseDir of courseDirs) {
+    const course = courseDir.name;
     const dir = join(contentRoot, course);
     const files = (await readdir(dir)).filter((f) => f.endsWith('.mdx')).sort();
     for (const file of files) {
@@ -635,6 +664,7 @@ async function main() {
     if (!CASES[ex.id]) throw new Error(`Missing test case for ${ex.id}`);
   }
 
+  const datasets = await loadDatasetsFromDisk();
   const { loadPyodide } = await import('pyodide');
   const pyodide = await loadPyodide({ indexURL: join(process.cwd(), 'node_modules', 'pyodide') + '/' });
   const pythonRuntime: PythonRuntime = {
@@ -675,9 +705,9 @@ async function main() {
   async function runCase(course: string, ex: ExerciseDefinition, code: string) {
     const { displayResult, validation } = await evaluateExercise(
       async (request) => {
-        if (course === 'python') {
+        if (course !== 'sql') {
           await resetPython();
-          return executePython(pythonRuntime, request);
+          return executePython(pythonRuntime, { ...request, datasets });
         }
         return executeSql(db, request);
       },

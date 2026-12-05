@@ -1,7 +1,6 @@
 ---
 import { getAppName } from '../lib/config';
 import HeaderAuthButton from './HeaderAuthButton';
-import MedievalScrollDropdown, { type ScrollMenuItem } from './MedievalScrollDropdown';
 
 interface Props {
   /** Keep nav static on the landing page; allow home link on subpages. */
@@ -11,24 +10,6 @@ interface Props {
 
 const { linkBrand = false, linkLogin = false } = Astro.props;
 const appName = getAppName();
-const navMenus: Array<{ label: string; items: ScrollMenuItem[] }> = [
-  {
-    label: 'Learn',
-    items: [
-      { label: 'Python Fondasi', href: '/python' },
-      { label: 'SQL & PostgreSQL', href: '/sql' },
-      { label: 'Semua Kursus', href: '/#katalog' },
-    ],
-  },
-  {
-    label: 'Practice',
-    items: [
-      { label: 'Playground Kode', href: '/playground' },
-      { label: 'Latihan Python', href: '/python/hello-world' },
-      { label: 'Latihan SQL', href: '/sql/select-dasar' },
-    ],
-  },
-];
 const navButtonClass =
   'font-pixel-ui rounded-md px-3 py-1 text-sm font-medium text-[var(--pixel-muted)] transition-colors hover:bg-[var(--pixel-panel)] hover:text-[var(--pixel-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pixel-rune)] sm:text-base';
 ---
@@ -70,16 +51,12 @@ const navButtonClass =
       }
 
       <nav aria-label="Navigasi utama" class="flex flex-wrap items-center gap-2 sm:gap-3">
-        {
-          navMenus.map((menu) => (
-            <MedievalScrollDropdown
-              client:load
-              label={menu.label}
-              items={menu.items}
-              triggerClassName={navButtonClass}
-            />
-          ))
-        }
+        <a href="/" class={navButtonClass}>
+          Beranda
+        </a>
+        <a href="/playground" class={navButtonClass}>
+          Playground
+        </a>
       </nav>
     </div>
 
