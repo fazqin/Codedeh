@@ -1,0 +1,200 @@
+---
+course: python-menengah
+chapter: 4
+slug: comprehension
+title: Comprehension
+exercises:
+  - id: py-m-04-01
+    instruction: |
+      Saring daftar nilai yang lulus (`>= 70`) menggunakan *list comprehension*.
+
+      **Contoh serupa:**
+      ```python
+      stok = [12, 3, 25, 4]
+      menipis = [s for s in stok if s < 5]
+      print(menipis)
+      ```
+      Output:
+      ```text
+      [3, 4]
+      ```
+
+      **Langkah:**
+      1. Ambil setiap elemen `n` dari `nilai_mentah`.
+      2. Saring hanya yang `n >= 70` memakai `if` di bagian belakang *list comprehension*.
+      3. Simpan hasilnya ke variabel `lulus`.
+    starter: |
+      nilai_mentah = [88, 57, 70, 64, 91]
+      # Susun list comprehension untuk mengambil nilai >= 70
+      lulus = [___ for ___ in ___ if ___]
+    check:
+      type: variable
+      name: lulus
+      expected: [88, 70, 91]
+    hints:
+      - |
+        Pola dasar filter list adalah `[item for item in daftar if syarat]`.
+      - |
+        Isi elemen pertama dan variabel loop dengan `n`, daftar dengan `nilai_mentah`, dan syarat dengan `n >= 70`.
+      - |
+        Hasil akhirnya adalah `[n for n in nilai_mentah if n >= 70]`.
+    solution: |
+      nilai_mentah = [88, 57, 70, 64, 91]
+      lulus = [n for n in nilai_mentah if n >= 70]
+      print(lulus)
+  - id: py-m-04-02
+    instruction: |
+      Bersihkan nama kota duplikat memakai *set comprehension*, lalu buat daftar label berurut memakai *list comprehension*.
+
+      **Contoh serupa:**
+      ```python
+      divisi_kotor = [" data", "riset ", "DATA"]
+      unik = {d.strip().title() for d in divisi_kotor}
+      label = [f"Divisi: {d}" for d in sorted(unik)]
+      print(label)
+      ```
+      Output:
+      ```text
+      ['Divisi: Data', 'Divisi: Riset']
+      ```
+
+      **Langkah:**
+      1. Buat set `kota_unik` dari `kota_mentah` menggunakan *set comprehension* `{...}` dengan `.strip().title()`.
+      2. Buat list `label_kota` dari `sorted(kota_unik)` menggunakan *list comprehension* berformat `"Kota: <Nama>"`.
+    starter: |
+      kota_mentah = [" bandung", "Jakarta ", "BANDUNG", "surabaya "]
+      # 1. Buat set kota_unik bersih menggunakan set comprehension {...}
+      # 2. Buat list label_kota berformat "Kota: <Nama>" dari sorted(kota_unik)
+    check:
+      type: custom
+      code: |
+        (isinstance(kota_unik, set) and kota_unik == {"Bandung", "Jakarta", "Surabaya"} and label_kota == ["Kota: Bandung", "Kota: Jakarta", "Kota: Surabaya"], "kota_unik harus berupa set {'Bandung', 'Jakarta', 'Surabaya'} dan label_kota terurut berawalan 'Kota: '")
+    hints:
+      - |
+        Set comprehension memakai kurung kurawal tanpa titik dua: `{k.strip().title() for k in kota_mentah}`.
+      - |
+        Bungkus `kota_unik` dengan `sorted(kota_unik)` di bagian `for` milik *list comprehension* `label_kota`.
+      - |
+        Susun ekspresi depan `label_kota` dengan f-string `f"Kota: {k}"`.
+    solution: |
+      kota_mentah = [" bandung", "Jakarta ", "BANDUNG", "surabaya "]
+      kota_unik = {k.strip().title() for k in kota_mentah}
+      label_kota = [f"Kota: {k}" for k in sorted(kota_unik)]
+  - id: py-m-04-03
+    instruction: |
+      Buat fungsi `peta_predikat(daftar_pasangan)` yang mengubah pasangan `(nama, nilai)` valid menjadi dictionary predikat memakai *dict comprehension*.
+
+      **Contoh serupa:**
+      ```python
+      def peta_stok(pasangan):
+          return {nama: ("Aman" if s >= 5 else "Tipis") for nama, s in pasangan if s >= 0}
+
+      print(peta_stok([("Buku", 10), ("Pulpen", 2), ("Rusak", -1)]))
+      ```
+      Output:
+      ```text
+      {'Buku': 'Aman', 'Pulpen': 'Tipis'}
+      ```
+
+      **Langkah:**
+      1. Gunakan *dict comprehension* `{nama: ... for nama, n in daftar_pasangan if ...}`.
+      2. Saring hanya pasangan dengan nilai valid `0 <= n <= 100`.
+      3. Tetapkan nilai `"Lulus"` jika `n >= 70`, selain itu `"Remedial"`.
+    starter: |
+      def peta_predikat(daftar_pasangan):
+          # Kembalikan dict comprehension {nama: "Lulus"/"Remedial"} hanya untuk 0 <= n <= 100
+          pass
+    check:
+      type: custom
+      code: |
+        (callable(peta_predikat) and peta_predikat([("Alya", 88), ("Citra", 64), ("Salah", 120), ("Neg", -5)]) == {"Alya": "Lulus", "Citra": "Remedial"} and peta_predikat([("Bima", 70)]) == {"Bima": "Lulus"}, "peta_predikat harus memetakan Lulus (>=70) / Remedial (<70) hanya untuk nilai 0..100")
+    hints:
+      - |
+        Letakkan `if 0 <= n <= 100` di belakang `for nama, n in daftar_pasangan` untuk menyaring pasangan valid.
+      - |
+        Letakkan ekspresi kondisional `"Lulus" if n >= 70 else "Remedial"` setelah `nama:` di bagian depan kurung kurawal.
+      - |
+        Gabungkan seluruhnya ke satu pernyataan `return {nama: ("Lulus" if n >= 70 else "Remedial") for nama, n in daftar_pasangan if 0 <= n <= 100}`.
+    solution: |
+      def peta_predikat(daftar_pasangan):
+          return {
+              nama: ("Lulus" if n >= 70 else "Remedial")
+              for nama, n in daftar_pasangan
+              if 0 <= n <= 100
+          }
+  - id: py-m-04-04
+    instruction: |
+      Buat fungsi `evaluasi_batch(daftar_nilai)` memakai `all()` dan `any()` untuk memeriksa validitas seluruh data serta keberadaan nilai istimewa.
+
+      **Contoh serupa:**
+      ```python
+      def cek_harga(daftar):
+          return {
+              "semua_positif": all(h > 0 for h in daftar),
+              "ada_mahal": any(h >= 100000 for h in daftar),
+          }
+
+      print(cek_harga([25000, 175000]))
+      ```
+      Output:
+      ```text
+      {'semua_positif': True, 'ada_mahal': True}
+      ```
+
+      **Langkah:**
+      1. Hitung `"semua_valid"` memakai `all(0 <= n <= 100 for n in daftar_nilai)`.
+      2. Hitung `"ada_istimewa"` memakai `any(90 <= n <= 100 for n in daftar_nilai)`.
+      3. Kembalikan dictionary berisi kedua kunci tersebut (`{"semua_valid": ..., "ada_istimewa": ...}`).
+    starter: |
+      def evaluasi_batch(daftar_nilai):
+          # Kembalikan dict {"semua_valid": bool, "ada_istimewa": bool} memakai all() dan any()
+          pass
+    check:
+      type: custom
+      code: |
+        (callable(evaluasi_batch) and evaluasi_batch([88, 92, 75]) == {"semua_valid": True, "ada_istimewa": True} and evaluasi_batch([88, 72, 64]) == {"semua_valid": True, "ada_istimewa": False} and evaluasi_batch([88, 120]) == {"semua_valid": False, "ada_istimewa": False}, "evaluasi_batch harus memakai rentang 0..100 untuk semua_valid dan 90..100 untuk ada_istimewa")
+    hints:
+      - |
+        Fungsi `all(...)` bernilai `True` hanya jika seluruh kondisi di dalamnya bernilai benar.
+      - |
+        Untuk `"ada_istimewa"`, pastikan syaratnya `90 <= n <= 100` agar angka tidak valid seperti `120` tidak terhitung istimewa.
+      - |
+        Kembalikan dictionary literal dengan kunci persis `"semua_valid"` dan `"ada_istimewa"`.
+    solution: |
+      def evaluasi_batch(daftar_nilai):
+          return {
+              "semua_valid": all(0 <= n <= 100 for n in daftar_nilai),
+              "ada_istimewa": any(90 <= n <= 100 for n in daftar_nilai),
+          }
+---
+
+# Comprehension
+
+Di Beginner Bab 8 kamu menulis loop `for` panjang hanya untuk menyaring atau mengubah isi list. **Comprehension** adalah cara ringkas Python membangun koleksi baru dalam satu baris ekspresi yang mudah dibaca.
+
+**List comprehension:** Pola dasarnya `[ekspresi for item in koleksi]`. Untuk menyaring elemen, tambahkan `if syarat` di belakang; sedangkan untuk memilih nilai berbeda (memakai *ternary* dari Beginner Bab 4), letakkan `if/else` di depan `for`.
+
+**Dict dan set comprehension:** Dengan kurung kurawal, `{kunci: nilai for ...}` menghasilkan `dictionary` baru, sementara `{ekspresi for ...}` tanpa titik dua langsung menghasilkan `set` berisi nilai unik terbersihkan.
+
+**Pengecekan kondisi dengan `all()` dan `any()`:** Saat berpasangan dengan pola `ekspresi for x in koleksi`, `all()` mengembalikan `True` bila **semua** elemen memenuhi syarat, sedangkan `any()` mengembalikan `True` bila **minimal satu** elemen memenuhi syarat.
+
+```python
+skor_kotor = [(" Alya ", 88), ("Bima", 72), (" alya", 91), ("Citra", 64)]
+nama_unik = {nama.strip().title() for nama, _ in skor_kotor}
+nilai_saja = [n for _, n in skor_kotor]
+status = {nama.strip().title(): ("Lulus" if n >= 70 else "Remedial") for nama, n in skor_kotor}
+
+print(sorted(nama_unik))
+print(status)
+print(all(0 <= n <= 100 for n in nilai_saja), any(n >= 90 for n in nilai_saja))
+```
+
+**Output:**
+
+```text
+['Alya', 'Bima', 'Citra']
+{'Alya': 'Lulus', 'Bima': 'Lulus', 'Citra': 'Remedial'}
+True True
+```
+
+**Kesalahan umum:** Menaruh `if/else` di belakang `for` (`[x for x in xs if x > 0 else 0]`) memicu `SyntaxError`; `if/else` wajib di depan `for`, sementara `if` tanpa `else` berada di belakang. Hindari juga comprehension bertingkat terlalu panjang yang sulit dibaca.

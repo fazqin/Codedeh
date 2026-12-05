@@ -1,0 +1,329 @@
+---
+course: python-menengah
+chapter: 12
+slug: proyek-akhir-pipeline-penjualan
+title: "Proyek akhir: pipeline penjualan"
+exercises:
+  - id: py-m-12-01
+    instruction: |
+      Buat tahap pertama pipeline: fungsi `bersihkan_baris(baris)` untuk membersihkan dan memvalidasi satu baris transaksi dari `penjualan.csv` tanpa memakai modul `re`.
+
+      **Contoh serupa:**
+      ```python
+      from datetime import datetime
+
+      def bersihkan_stok(baris):
+          kode = (baris.get("kode") or "").strip()
+          qty = int((baris.get("qty") or "").strip())
+          if not kode or qty <= 0:
+              raise ValueError("Baris stok tidak valid")
+          return {"kode": kode, "qty": qty}
+
+      print(bersihkan_stok({"kode": " P-01 ", "qty": "4"}))
+      ```
+      Output:
+      ```text
+      {'kode': 'P-01', 'qty': 4}
+      ```
+
+      **Langkah:**
+      1. Ambil `transaksi_id` dan `pelanggan_id` (`.strip()`); keduanya wajib tak kosong (`raise ValueError` bila kosong).
+      2. Normalkan `produk`, `kategori`, `kota` dengan `.strip().title()` (wajib tak kosong).
+      3. Normalkan `tanggal` terhadap format `"%Y-%m-%d"`, `"%d-%m-%Y"`, `"%Y/%m/%d"` ke `"YYYY-MM-DD"` (gagal -> `raise ValueError`).
+      4. Bersihkan `harga_satuan` dengan `.replace("Rp", "").replace(".", "").strip()`, konversi `jumlah` dan `harga_satuan` ke `int`, wajib `> 0`, lalu kembalikan dictionary bersih termasuk `"omzet": jumlah * harga_satuan`.
+    starter: |
+      from datetime import datetime
+
+      def bersihkan_baris(baris):
+          # 1. Validasi transaksi_id, pelanggan_id, produk, kategori, kota
+          # 2. Normalkan tanggal ke YYYY-MM-DD dan bersihkan harga "Rp ..." ke int > 0
+          # 3. Lempar ValueError bila invalid; kembalikan dict bersih + "omzet"
+          ___
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda raises_ve: __import__("builtins").all([callable(fn), fn({"transaksi_id": "1", "tanggal": "2025-02-01", "pelanggan_id": "1", "produk": "Notebook", "kategori": "Alat tulis", "jumlah": "3", "harga_satuan": "25000", "kota": "Bandung"}) == {"transaksi_id": "1", "tanggal": "2025-02-01", "pelanggan_id": "1", "produk": "Notebook", "kategori": "Alat Tulis", "jumlah": 3, "harga_satuan": 25000, "kota": "Bandung", "omzet": 75000}, fn({"transaksi_id": "6", "tanggal": "04-02-2025", "pelanggan_id": "6", "produk": " Mouse ", "kategori": "elektronik", "jumlah": "2", "harga_satuan": "Rp 85.000", "kota": " bandung "}) == {"transaksi_id": "6", "tanggal": "2025-02-04", "pelanggan_id": "6", "produk": "Mouse", "kategori": "Elektronik", "jumlah": 2, "harga_satuan": 85000, "kota": "Bandung", "omzet": 170000}, raises_ve({"transaksi_id": "9", "tanggal": "2025-02-07", "pelanggan_id": "9", "produk": "Notebook", "kategori": "Alat tulis", "jumlah": "-2", "harga_satuan": "25000", "kota": "Bandung"}), raises_ve({"transaksi_id": "10", "tanggal": "2025-02-08", "pelanggan_id": "10", "produk": "Mouse", "kategori": "Elektronik", "jumlah": "3", "harga_satuan": "N/A", "kota": "Jakarta"}), raises_ve({"transaksi_id": "11", "tanggal": "tgl-rusak", "pelanggan_id": "11", "produk": "Monitor", "kategori": "Elektronik", "jumlah": "1", "harga_satuan": "150000", "kota": "Medan"})]))(lambda row: (lambda ns: (__import__("builtins").exec("try:\n  fn(r)\n  ok = False\nexcept ValueError:\n  ok = True\n", ns), ns["ok"])[1])({"fn": fn, "r": row})))(bersihkan_baris), "bersihkan_baris harus menormalkan teks/tanggal/harga Rp dan melempar ValueError untuk baris tidak valid")
+    hints:
+      - |
+        Gunakan loop atas `("%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d")` untuk memparse `tanggal`; bila tidak ada yang cocok, panggil `raise ValueError("Format tanggal invalid")`.
+      - |
+        Hapus `"Rp"` dan `"."` dari `harga_satuan` dengan `.replace("Rp", "").replace(".", "").strip()`, lalu konversi `jumlah` dan `harga_satuan` dengan `int(...)`.
+      - |
+        Pastikan `if jumlah <= 0 or harga <= 0: raise ValueError("Jumlah/harga harus positif")` dijalankan sebelum menyusun dictionary kembalian.
+    solution: |
+      from datetime import datetime
+
+      def bersihkan_baris(baris):
+          tid = (baris.get("transaksi_id") or "").strip()
+          pid = (baris.get("pelanggan_id") or "").strip()
+          produk = (baris.get("produk") or "").strip().title()
+          kategori = (baris.get("kategori") or "").strip().title()
+          kota = (baris.get("kota") or "").strip().title()
+          if not tid or not pid or not produk or not kategori or not kota:
+              raise ValueError("Kolom teks wajib tidak boleh kosong")
+
+          tgl_mentah = (baris.get("tanggal") or "").strip()
+          tanggal = None
+          for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d"):
+              try:
+                  tanggal = datetime.strptime(tgl_mentah, fmt).strftime("%Y-%m-%d")
+                  break
+              except ValueError:
+                  continue
+          if tanggal is None:
+              raise ValueError("Format tanggal tidak valid")
+
+          harga_teks = (baris.get("harga_satuan") or "").replace("Rp", "").replace(".", "").strip()
+          jumlah = int((baris.get("jumlah") or "").strip())
+          harga = int(harga_teks)
+          if jumlah <= 0 or harga <= 0:
+              raise ValueError("Jumlah dan harga harus > 0")
+
+          return {
+              "transaksi_id": tid,
+              "tanggal": tanggal,
+              "pelanggan_id": pid,
+              "produk": produk,
+              "kategori": kategori,
+              "jumlah": jumlah,
+              "harga_satuan": harga,
+              "kota": kota,
+              "omzet": jumlah * harga,
+          }
+  - id: py-m-12-02
+    instruction: |
+      Buat tahap kedua pipeline: `muat_peta_pelanggan(csv_pelanggan)` untuk memetakan relasi pelanggan dan `agregasi_per_kota(daftar_bersih, peta_pelanggan)` untuk menggabungkan transaksi bersih per kota.
+
+      **Langkah:**
+      1. `muat_peta_pelanggan(csv_pelanggan)`: baca CSV dengan `csv.DictReader`, lewati baris kosong dan duplikat `pelanggan_id`, lalu kembalikan dict `{pelanggan_id: {"nama": nama.strip(), "segmen": segmen_bersih}}` (jika `segmen` kosong atau `"n/a"`, jadikan `"tidak_diketahui"`).
+      2. `agregasi_per_kota(daftar_bersih, peta_pelanggan)`: kelompokkan transaksi bersih per `kota` memakai `defaultdict`, menjumlahkan `"total_omzet"`, `"jumlah_transaksi"`, `"total_unit"`, serta mencatat `"pelanggan_aktif"` berupa list unik nama pelanggan yang terurut (`sorted`).
+      3. Kembalikan dictionary biasa hasil agregasi.
+    starter: |
+      import csv
+      from collections import defaultdict
+
+      def muat_peta_pelanggan(csv_pelanggan):
+          # Muat peta {pelanggan_id: {"nama": ..., "segmen": ...}} dari csv_pelanggan
+          pass
+
+      def agregasi_per_kota(daftar_bersih, peta_pelanggan):
+          # Gabungkan daftar_bersih + peta_pelanggan menjadi ringkasan per kota
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(muat_peta_pelanggan), callable(agregasi_per_kota), (peta := muat_peta_pelanggan("pelanggan.csv")) or True, len(peta) == 17, peta["6"] == {"nama": "Fajar", "segmen": "mahasiswa"}, peta["10"]["segmen"] == "tidak_diketahui", (agg := agregasi_per_kota([{"kota": "Bandung", "pelanggan_id": "6", "jumlah": 2, "omzet": 170000}, {"kota": "Bandung", "pelanggan_id": "1", "jumlah": 3, "omzet": 75000}], peta)) == {"Bandung": {"total_omzet": 245000, "jumlah_transaksi": 2, "total_unit": 5, "pelanggan_aktif": ["Alya", "Fajar"]}}]), "Pastikan muat_peta_pelanggan dan agregasi_per_kota menggabungkan relasi pelanggan dengan tepat")
+    hints:
+      - |
+        Di `muat_peta_pelanggan`, normalkan `seg = (baris.get("segmen") or "").strip().lower()`, lalu ganti ke `"tidak_diketahui"` bila `not seg or seg == "n/a"`.
+      - |
+        Di `agregasi_per_kota`, simpan nama ke `set` sementara per kota, lalu konversi ke `sorted(...)` saat menyusun dictionary akhir.
+      - |
+        Ambil nama pelanggan dengan aman lewat `peta_pelanggan.get(item["pelanggan_id"], {}).get("nama", "Anonim")`.
+    solution: |
+      import csv
+      from collections import defaultdict
+
+      def muat_peta_pelanggan(csv_pelanggan):
+          peta = {}
+          with open(csv_pelanggan, "r", encoding="utf-8", newline="") as f:
+              for baris in csv.DictReader(f):
+                  if not baris:
+                      continue
+                  pid = (baris.get("pelanggan_id") or "").strip()
+                  if not pid or pid in peta:
+                      continue
+                  nama = (baris.get("nama") or "").strip()
+                  seg = (baris.get("segmen") or "").strip().lower()
+                  if not seg or seg == "n/a":
+                      seg = "tidak_diketahui"
+                  peta[pid] = {"nama": nama, "segmen": seg}
+          return peta
+
+      def agregasi_per_kota(daftar_bersih, peta_pelanggan):
+          temp = defaultdict(lambda: {"total_omzet": 0, "jumlah_transaksi": 0, "total_unit": 0, "nama_set": set()})
+          for item in daftar_bersih:
+              kota = item["kota"]
+              bucket = temp[kota]
+              bucket["total_omzet"] += item["omzet"]
+              bucket["jumlah_transaksi"] += 1
+              bucket["total_unit"] += item["jumlah"]
+              nama = peta_pelanggan.get(item["pelanggan_id"], {}).get("nama")
+              if nama:
+                  bucket["nama_set"].add(nama)
+          return {
+              kota: {
+                  "total_omzet": info["total_omzet"],
+                  "jumlah_transaksi": info["jumlah_transaksi"],
+                  "total_unit": info["total_unit"],
+                  "pelanggan_aktif": sorted(info["nama_set"]),
+              }
+              for kota, info in temp.items()
+          }
+  - id: py-m-12-03
+    instruction: |
+      Rangkai keseluruhan *pipeline* ETL mini dalam fungsi `jalankan_pipeline(csv_penjualan, csv_pelanggan, json_keluar)` untuk memproses `penjualan.csv` + `pelanggan.csv` dan menulis laporan ke file JSON baru.
+
+      **Langkah:**
+      1. Muat relasi pelanggan dari `csv_pelanggan` menggunakan `muat_peta_pelanggan`.
+      2. Baca `csv_penjualan` memakai `csv.DictReader`; lacak `transaksi_id` di set `seen_id` dan catat `baris_dilewati += 1` setiap kali `transaksi_id` duplikat atau `bersihkan_baris(baris)` memicu `ValueError` pada `try/except`.
+      3. Agregasikan baris bersih menggunakan `agregasi_per_kota(daftar_bersih, peta)`.
+      4. Tulis laporan `{"ringkasan_kota": ringkasan, "baris_valid": len(daftar_bersih), "baris_dilewati": baris_dilewati}` ke file baru `json_keluar` (`json.dump(..., indent=2)`), lalu kembalikan dictionary laporan tersebut.
+    starter: |
+      import csv
+      import json
+      from collections import defaultdict
+      from datetime import datetime
+
+      # Tulis atau lengkapi bersihkan_baris, muat_peta_pelanggan, agregasi_per_kota, lalu jalankan_pipeline
+      def jalankan_pipeline(csv_penjualan, csv_pelanggan, json_keluar):
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn, os, json: __import__("builtins").all([callable(fn), (laporan := fn("penjualan.csv", "pelanggan.csv", "ringkasan_penjualan.json")) or True, os.path.exists("ringkasan_penjualan.json"), laporan == json.load(open("ringkasan_penjualan.json", "r", encoding="utf-8")), laporan.get("baris_valid") == 19, laporan.get("baris_dilewati") == 5, laporan.get("ringkasan_kota", {}).get("Medan") == {"total_omzet": 405000, "jumlah_transaksi": 2, "total_unit": 4, "pelanggan_aktif": ["Kiki"]}, laporan.get("ringkasan_kota", {}).get("Bandung", {}).get("total_omzet") == 847000]))(jalankan_pipeline, __import__("os"), __import__("json")), "Pastikan jalankan_pipeline menulis ringkasan_penjualan.json dengan 19 baris_valid, 5 baris_dilewati, dan ringkasan_kota tepat")
+    hints:
+      - |
+        Karena tiap latihan berjalan di lingkungan terisolasi, definisikan fungsi pembantu (`bersihkan_baris`, `muat_peta_pelanggan`, `agregasi_per_kota`) di dalam editor yang sama sebelum `jalankan_pipeline`.
+      - |
+        Pastikan pengecekan duplikat `if not tid or tid in seen_id: baris_dilewati += 1; continue` dilakukan sebelum atau di dalam loop agar baris duplikat ikut tercatat sebagai `baris_dilewati`.
+      - |
+        Simpan hasil laporan ke file baru `json_keluar` (mis. `"ringkasan_penjualan.json"`) dengan mode `"w"` agar tidak menyentuh CSV sumber yang read-only.
+    solution: |
+      import csv
+      import json
+      from collections import defaultdict
+      from datetime import datetime
+
+      def bersihkan_baris(baris):
+          tid = (baris.get("transaksi_id") or "").strip()
+          pid = (baris.get("pelanggan_id") or "").strip()
+          produk = (baris.get("produk") or "").strip().title()
+          kategori = (baris.get("kategori") or "").strip().title()
+          kota = (baris.get("kota") or "").strip().title()
+          if not tid or not pid or not produk or not kategori or not kota:
+              raise ValueError("Kolom wajib kosong")
+          tgl_mentah = (baris.get("tanggal") or "").strip()
+          tanggal = None
+          for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d"):
+              try:
+                  tanggal = datetime.strptime(tgl_mentah, fmt).strftime("%Y-%m-%d")
+                  break
+              except ValueError:
+                  continue
+          if tanggal is None:
+              raise ValueError("Tanggal tidak valid")
+          harga_teks = (baris.get("harga_satuan") or "").replace("Rp", "").replace(".", "").strip()
+          jumlah = int((baris.get("jumlah") or "").strip())
+          harga = int(harga_teks)
+          if jumlah <= 0 or harga <= 0:
+              raise ValueError("Angka harus positif")
+          return {
+              "transaksi_id": tid,
+              "tanggal": tanggal,
+              "pelanggan_id": pid,
+              "produk": produk,
+              "kategori": kategori,
+              "jumlah": jumlah,
+              "harga_satuan": harga,
+              "kota": kota,
+              "omzet": jumlah * harga,
+          }
+
+      def muat_peta_pelanggan(csv_pelanggan):
+          peta = {}
+          with open(csv_pelanggan, "r", encoding="utf-8", newline="") as f:
+              for baris in csv.DictReader(f):
+                  if not baris:
+                      continue
+                  pid = (baris.get("pelanggan_id") or "").strip()
+                  if not pid or pid in peta:
+                      continue
+                  seg = (baris.get("segmen") or "").strip().lower()
+                  peta[pid] = {
+                      "nama": (baris.get("nama") or "").strip(),
+                      "segmen": seg if seg and seg != "n/a" else "tidak_diketahui",
+                  }
+          return peta
+
+      def agregasi_per_kota(daftar_bersih, peta_pelanggan):
+          temp = defaultdict(lambda: {"total_omzet": 0, "jumlah_transaksi": 0, "total_unit": 0, "nama_set": set()})
+          for item in daftar_bersih:
+              b = temp[item["kota"]]
+              b["total_omzet"] += item["omzet"]
+              b["jumlah_transaksi"] += 1
+              b["total_unit"] += item["jumlah"]
+              nama = peta_pelanggan.get(item["pelanggan_id"], {}).get("nama")
+              if nama:
+                  b["nama_set"].add(nama)
+          return {
+              kota: {
+                  "total_omzet": info["total_omzet"],
+                  "jumlah_transaksi": info["jumlah_transaksi"],
+                  "total_unit": info["total_unit"],
+                  "pelanggan_aktif": sorted(info["nama_set"]),
+              }
+              for kota, info in temp.items()
+          }
+
+      def jalankan_pipeline(csv_penjualan, csv_pelanggan, json_keluar):
+          peta = muat_peta_pelanggan(csv_pelanggan)
+          daftar_bersih = []
+          seen_id = set()
+          baris_dilewati = 0
+          with open(csv_penjualan, "r", encoding="utf-8", newline="") as f:
+              for baris in csv.DictReader(f):
+                  if not baris:
+                      continue
+                  tid = (baris.get("transaksi_id") or "").strip()
+                  if not tid or tid in seen_id:
+                      baris_dilewati += 1
+                      continue
+                  seen_id.add(tid)
+                  try:
+                      daftar_bersih.append(bersihkan_baris(baris))
+                  except ValueError:
+                      baris_dilewati += 1
+          laporan = {
+              "ringkasan_kota": agregasi_per_kota(daftar_bersih, peta),
+              "baris_valid": len(daftar_bersih),
+              "baris_dilewati": baris_dilewati,
+          }
+          with open(json_keluar, "w", encoding="utf-8") as f:
+              json.dump(laporan, f, indent=2)
+          return laporan
+---
+
+# Proyek akhir: pipeline penjualan
+
+Di bab penutup ini kamu merangkai seluruh keterampilan dari Bab 1–10—mulai dari method string, *comprehension*, dictionary bersarang, fungsi dan validasi `try/except`, pembacaan `csv.DictReader`, ekspor `json`, hingga `datetime` dan `defaultdict`—menjadi satu **arsitektur *pipeline* ETL mini** (*Extract -> Clean/Validate -> Enrich/Aggregate -> Load JSON*) tanpa bergantung pada modul regex Bab 11.
+
+**Mengapa *pipeline* dipecah menjadi beberapa tahap?** Memisahkan fungsi pembersihan satu baris, pemuatan tabel relasi (`pelanggan.csv`), dan fungsi agregasi per kota membuat kode lebih rapi, mudah dibaca, serta gampang diuji satu per satu. Pada data transaksi nyata seperti `penjualan.csv`, pasti ada baris kosong, duplikat, atau format rusak. Baris yang cacat tidak boleh menghentikan seluruh skrip—cukup tangkap dengan `try/except ValueError`, catat ke penghitung `baris_dilewati` sebagai laporan audit kualitas data, lalu simpan hasil akhirnya ke file JSON baru agar tidak menyentuh dataset CSV bawaan yang berstatus baca-saja.
+
+```python
+import csv
+from collections import defaultdict
+
+omzet_kota = defaultdict(int)
+dilewati = 0
+with open("penjualan.csv", "r", encoding="utf-8", newline="") as f:
+    for baris in csv.DictReader(f):
+        try:
+            qty = int((baris.get("jumlah") or "").strip())
+            harga = int((baris.get("harga_satuan") or "").replace("Rp", "").replace(".", "").strip())
+            if qty <= 0 or harga <= 0:
+                raise ValueError("non-positif")
+        except ValueError:
+            dilewati += 1
+            continue
+        omzet_kota[(baris.get("kota") or "").strip().title()] += qty * harga
+
+print(omzet_kota["Medan"], dilewati)
+```
+
+**Output:**
+```text
+405000 4
+```
+
+**Kesalahan umum:** Mengabaikan baris error tanpa penghitung audit membuat analis mengira seluruh data masuk laporan, padahal sebagian transaksi gugur saat validasi.

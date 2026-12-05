@@ -1,0 +1,183 @@
+---
+course: python-menengah
+chapter: 9
+slug: stdlib-untuk-data
+title: Standard library untuk data
+exercises:
+  - id: py-m-09-01
+    instruction: |
+      Buat fungsi `parse_tanggal_fleksibel(teks)` menggunakan `datetime.strptime()` dan `.strftime()` untuk menormalkan tiga variasi format tanggal menjadi `"YYYY-MM-DD"`.
+
+      **Contoh serupa:**
+      ```python
+      from datetime import datetime
+
+      def ke_tahun_bulan(teks):
+          for fmt in ("%Y-%m-%d", "%d/%m/%Y"):
+              try:
+                  return datetime.strptime(teks.strip(), fmt).strftime("%Y-%m")
+              except ValueError:
+                  continue
+          return None
+
+      print(ke_tahun_bulan("15/03/2025"), ke_tahun_bulan("rusak"))
+      ```
+      Output:
+      ```text
+      2025-03 None
+      ```
+
+      **Langkah:**
+      1. Impor `datetime` dari modul `datetime`.
+      2. Bersihkan spasi dengan `teks.strip()`, lalu coba parsing secara berurutan terhadap format `"%Y-%m-%d"`, `"%d-%m-%Y"`, dan `"%Y/%m/%d"` memakai `try/except ValueError`.
+      3. Jika cocok salah satu format, kembalikan `dt.strftime("%Y-%m-%d")`.
+      4. Jika ketiganya gagal, kembalikan `None`.
+    starter: |
+      from datetime import datetime
+
+      def parse_tanggal_fleksibel(teks):
+          for fmt in (___):
+              # Coba datetime.strptime dan kembalikan format "%Y-%m-%d" bila valid
+              ___
+          return None
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(parse_tanggal_fleksibel), parse_tanggal_fleksibel("2025-02-01") == "2025-02-01", parse_tanggal_fleksibel(" 04-02-2025 ") == "2025-02-04", parse_tanggal_fleksibel("2025/02/12") == "2025-02-12", parse_tanggal_fleksibel("tidak-valid") is None, parse_tanggal_fleksibel("") is None]), "parse_tanggal_fleksibel harus menormalkan format %Y-%m-%d, %d-%m-%Y, %Y/%m/%d ke YYYY-MM-DD atau None")
+    hints:
+      - |
+        Isi tuple format dengan `("%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d")`.
+      - |
+        Di dalam loop, pakai `try: return datetime.strptime(teks.strip(), fmt).strftime("%Y-%m-%d")` diikuti `except ValueError: continue`.
+      - |
+        Jika loop selesai tanpa `return`, baris `return None` di luar loop otomatis berjalan.
+    solution: |
+      from datetime import datetime
+
+      def parse_tanggal_fleksibel(teks):
+          for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d"):
+              try:
+                  dt = datetime.strptime(teks.strip(), fmt)
+                  return dt.strftime("%Y-%m-%d")
+              except ValueError:
+                  continue
+          return None
+  - id: py-m-09-02
+    instruction: |
+      Buat fungsi `ringkasan_statistik(daftar_angka)` memakai modul `statistics` (`mean`, `median`, `stdev`) untuk menghitung ukuran pemusatan dan sebaran data.
+
+      **Langkah:**
+      1. Impor `statistics` (atau fungsi `mean`, `median`, `stdev`).
+      2. Hitung `mean` dan `median` dari `daftar_angka`, lalu bulatkan masing-masing 2 desimal (`round(..., 2)`).
+      3. Hitung `stdev`: bila `len(daftar_angka) >= 2`, gunakan `round(statistics.stdev(daftar_angka), 2)`, sedangkan bila panjangnya `< 2`, tetapkan `0.0`.
+      4. Kembalikan dictionary `{"mean": ..., "median": ..., "stdev": ...}`.
+    starter: |
+      import statistics
+
+      def ringkasan_statistik(daftar_angka):
+          # Kembalikan dict {"mean", "median", "stdev"} dibulatkan 2 desimal (stdev=0.0 jika len < 2)
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(ringkasan_statistik), ringkasan_statistik([72, 88, 64]) == {"mean": 74.67, "median": 72, "stdev": 12.22}, ringkasan_statistik([10, 20, 30, 40]) == {"mean": 25.0, "median": 25.0, "stdev": 12.91}, ringkasan_statistik([50]) == {"mean": 50, "median": 50, "stdev": 0.0}]), "ringkasan_statistik harus mengembalikan mean, median, stdev dibulatkan 2 desimal dengan stdev=0.0 saat panjang < 2")
+    hints:
+      - |
+        Fungsi `statistics.stdev()` akan melempar `StatisticsError` jika data hanya berisi 1 angka, sehingga perlu kondisi `if len(daftar_angka) >= 2`.
+      - |
+        Gunakan `round(statistics.mean(daftar_angka), 2)` dan `round(statistics.median(daftar_angka), 2)`.
+      - |
+        Susun hasil ke dictionary `{"mean": ..., "median": ..., "stdev": ...}`.
+    solution: |
+      import statistics
+
+      def ringkasan_statistik(daftar_angka):
+          rata = round(statistics.mean(daftar_angka), 2)
+          tengah = round(statistics.median(daftar_angka), 2)
+          simpangan = round(statistics.stdev(daftar_angka), 2) if len(daftar_angka) >= 2 else 0.0
+          return {"mean": rata, "median": tengah, "stdev": simpangan}
+  - id: py-m-09-03
+    instruction: |
+      Buat fungsi `analisis_penjualan_produk(nama_file)` memakai `Counter` dan `defaultdict(int)` untuk meringkas dataset penjualan kotor seperti `"penjualan.csv"`.
+
+      **Langkah:**
+      1. Baca `nama_file` dengan `csv.DictReader`; lewati baris kosong, `transaksi_id` duplikat, dan baris dengan `jumlah`/`harga_satuan` tak valid atau `<= 0` (bersihkan `"Rp"`, `"."`, dan spasi pada `harga_satuan`).
+      2. Normalkan `produk` dan `kategori` memakai `.strip().title()`.
+      3. Tambahkan `jumlah` ke `Counter` `unit_produk[produk] += jumlah` dan tambahkan `jumlah * harga` ke `defaultdict(int)` `omzet[kategori] += jumlah * harga`.
+      4. Kembalikan `{"top_produk": unit_produk.most_common(2), "omzet_kategori": dict(omzet)}`.
+    starter: |
+      import csv
+      from collections import Counter, defaultdict
+
+      def analisis_penjualan_produk(nama_file):
+          # Hitung unit produk memakai Counter dan omzet kategori memakai defaultdict(int)
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(analisis_penjualan_produk), (res := analisis_penjualan_produk("penjualan.csv")) or True, [list(x) for x in res.get("top_produk", [])] == [["Pulpen", 30], ["Notebook", 18]], res.get("omzet_kategori") == {"Alat Tulis": 762000, "Elektronik": 1980000}]), "analisis_penjualan_produk harus mengembalikan top_produk (2 teratas) dan omzet_kategori bersih dari penjualan.csv")
+    hints:
+      - |
+        Bersihkan `harga_satuan` dengan `.replace("Rp", "").replace(".", "").strip()` sebelum `int(...)`, serta simpan `transaksi_id` unik ke `set`.
+      - |
+        Dengan `unit_produk = Counter()` dan `omzet = defaultdict(int)`, kamu langsung bisa menulis `unit_produk[produk] += jumlah` tanpa mengecek kunci terlebih dulu.
+      - |
+        Konversi `omzet` dengan `dict(omzet)` saat menyusun dictionary kembalian `{"top_produk": unit_produk.most_common(2), "omzet_kategori": dict(omzet)}`.
+    solution: |
+      import csv
+      from collections import Counter, defaultdict
+
+      def analisis_penjualan_produk(nama_file):
+          unit_produk = Counter()
+          omzet = defaultdict(int)
+          seen_id = set()
+          with open(nama_file, "r", encoding="utf-8", newline="") as f:
+              for baris in csv.DictReader(f):
+                  if not baris:
+                      continue
+                  tid = (baris.get("transaksi_id") or "").strip()
+                  if not tid or tid in seen_id:
+                      continue
+                  seen_id.add(tid)
+                  harga_teks = (baris.get("harga_satuan") or "").replace("Rp", "").replace(".", "").strip()
+                  try:
+                      jumlah = int((baris.get("jumlah") or "").strip())
+                      harga = int(harga_teks)
+                  except ValueError:
+                      continue
+                  if jumlah <= 0 or harga <= 0:
+                      continue
+                  produk = (baris.get("produk") or "").strip().title()
+                  kategori = (baris.get("kategori") or "").strip().title()
+                  unit_produk[produk] += jumlah
+                  omzet[kategori] += jumlah * harga
+          return {"top_produk": unit_produk.most_common(2), "omzet_kategori": dict(omzet)}
+---
+
+# Standard library untuk data
+
+Python menyediakan modul bawaan (*standard library*) yang sangat membantu pembersihan dan analisis data sehari-hari tanpa perlu memasang pustaka eksternal. Kamu bisa memakainya langsung dengan `import`.
+
+**`datetime` untuk tanggal dan waktu:** Dataset CSV sering memuat format tanggal campuran seperti `"2025-02-01"`, `"04-02-2025"`, atau `"2025/02/12"`. Gunakan `datetime.strptime(teks, format)` untuk mengubah string tanggal menjadi objek waktu (bungkus dengan `try/except ValueError` saat mencoba beberapa pola), `.strftime(format)` untuk menormalkannya ke teks standar, serta `timedelta(days=...)` untuk menggeser tanggal atau menghitung selisih hari secara aman.
+
+**`statistics` untuk ringkasan angka:** Modul `statistics` menyediakan `mean()`, `median()`, dan `stdev()` untuk menghitung rata-rata, nilai tengah, dan simpangan baku sampel dari koleksi angka dalam satu panggilan ringkas.
+
+**`Counter` dan `defaultdict` dari `collections`:** `Counter` menghitung frekuensi kemunculan atau menjumlahkan bobot item dengan method praktis `.most_common(n)`, sementara `defaultdict(list)` maupun `defaultdict(int)` otomatis menyiapkan nilai awal tiap kunci baru saat mengelompokkan atau mengagregasi baris data.
+
+```python
+from datetime import datetime, timedelta
+from statistics import mean
+from collections import Counter
+
+tgl = datetime.strptime("04-02-2025", "%d-%m-%Y")
+jatuh_tempo = (tgl + timedelta(days=7)).strftime("%Y-%m-%d")
+kota = Counter(["Bandung", "Jakarta", "Bandung"])
+print(jatuh_tempo, round(mean([88, 72, 91]), 1), kota.most_common(1))
+```
+
+**Output:**
+```text
+2025-02-11 83.7 [('Bandung', 2)]
+```
+
+**Kesalahan umum:** Memanggil `statistics.stdev([80])` pada list berisi kurang dari dua angka memicu `StatisticsError`. Selalu cek `len(data) >= 2` terlebih dahulu.

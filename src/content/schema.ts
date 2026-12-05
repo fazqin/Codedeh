@@ -32,8 +32,26 @@ const check = z.discriminatedUnion('type', [
   }),
 ]);
 
+export const courseMetaSchema = z.looseObject({
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  order: z.number().int().nonnegative(),
+  prerequisites: z.array(z.string()).default([]),
+  status: z.enum(['aktif', 'segera', 'draft', 'ide']).default('aktif'),
+  runtime: z.enum(['python', 'sql', 'javascript']).default('python'),
+  level: z.string().optional(),
+  videoSrc: z.string().optional(),
+  topics: z.array(z.string()).default([]),
+  highlights: z.array(z.object({
+    title: z.string(),
+    code: z.string(),
+    output: z.string(),
+  })).default([]),
+});
+
 export const courseSchema = z.object({
-  course: z.enum(['python', 'sql', 'javascript']),
+  course: z.string().regex(/^[a-z0-9-]+$/),
   chapter: z.number().int().positive(),
   slug: z.string(),
   title: z.string(),

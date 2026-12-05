@@ -1,0 +1,40 @@
+{
+  "slug": "sql",
+  "title": "SQL",
+  "description": "Kuasai dasar basis data relasional, query SELECT, filter, agregasi, JOIN, CTE, hingga optimasi dengan index.",
+  "order": 3,
+  "prerequisites": [],
+  "status": "aktif",
+  "runtime": "sql",
+  "level": "PEMULA",
+  "videoSrc": "/SQL_anim.mp4",
+  "topics": [
+    "SELECT, WHERE, operator logika, & ORDER BY",
+    "Agregasi COUNT, SUM, AVG, GROUP BY, HAVING",
+    "INSERT, UPDATE, DELETE, & CREATE TABLE",
+    "Constraint PRIMARY KEY & FOREIGN KEY",
+    "JOIN, subquery, CTE, & index EXPLAIN"
+  ],
+  "highlights": [
+    {
+      "title": "Filter & Urutkan Data",
+      "code": "SELECT nama, nilai_akhir\nFROM mahasiswa\nWHERE nilai_akhir >= 80\nORDER BY nilai_akhir DESC;",
+      "output": "nama  | nilai_akhir\n------+------------\nRani  | 92\nBima  | 85"
+    },
+    {
+      "title": "Agregasi per Jurusan",
+      "code": "SELECT jurusan, COUNT(*) AS jumlah\nFROM mahasiswa\nGROUP BY jurusan;",
+      "output": "jurusan     | jumlah\n------------+-------\nInformatika | 4\nStatistika  | 3"
+    },
+    {
+      "title": "Gabung Tabel dengan JOIN",
+      "code": "SELECT p.nama, COUNT(o.id) AS total\nFROM pelanggan p\nLEFT JOIN pesanan o ON o.pelanggan_id = p.id\nGROUP BY p.id, p.nama;",
+      "output": "nama | total\n-----+------\nAlya | 2\nBima | 0"
+    },
+    {
+      "title": "Query Rapi dengan CTE",
+      "code": "WITH rata AS (\n  SELECT AVG(nilai_akhir) AS avg_nilai FROM mahasiswa\n)\nSELECT nama FROM mahasiswa, rata\nWHERE nilai_akhir > avg_nilai;",
+      "output": "nama\n----\nRani"
+    }
+  ]
+}

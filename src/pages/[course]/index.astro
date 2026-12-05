@@ -6,92 +6,7 @@ import { getAppName } from '../../lib/config';
 import { getExerciseTitle } from '../../lib/exercise-titles';
 import CourseDetail, {
   type CourseChapterItem,
-  type CourseHighlight,
 } from '../../components/CourseDetail';
-
-interface CourseMeta {
-  title: string;
-  subtitle: string;
-  level: string;
-  videoSrc: string;
-  topics: string[];
-  highlights: CourseHighlight[];
-}
-
-const COURSE_META: Record<string, CourseMeta> = {
-  python: {
-    title: 'Python',
-    subtitle:
-      'Pelajari fondasi pemrograman Python mulai dari variabel, logika, perulangan, struktur data, hingga membaca file.',
-    level: 'PEMULA',
-    videoSrc: '/Python_anim.mp4',
-    topics: [
-      'Output print(), variabel, & f-string',
-      'Tipe data, string, & operator logika',
-      'Input pengguna & kondisional if/elif/else',
-      'List, loop for/while, dictionary, tuple, set',
-      'Fungsi, penanganan error, & modul/file I/O',
-    ],
-    highlights: [
-      {
-        title: 'Menyapa & Ringkasan Nilai',
-        code: `nama = "Rani"\nnilai = 88\nprint(f"Halo, {nama}! Nilai: {nilai}")`,
-        output: `Halo, Rani! Nilai: 88`,
-      },
-      {
-        title: 'Evaluasi Kondisi Kelulusan',
-        code: `skor = 82\nif skor >= 75:\n    status = "Lulus"\nelse:\n    status = "Remedial"\nprint(status)`,
-        output: `Lulus`,
-      },
-      {
-        title: 'Rekap Data dengan Dictionary',
-        code: `nilai = {"Rani": 90, "Budi": 84}\nrata = sum(nilai.values()) / len(nilai)\nprint(f"Rata-rata: {rata:.1f}")`,
-        output: `Rata-rata: 87.0`,
-      },
-      {
-        title: 'Fungsi & Penanganan Error',
-        code: `def bagi(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return 0\n\nprint(bagi(10, 2))`,
-        output: `5.0`,
-      },
-    ],
-  },
-  sql: {
-    title: 'SQL',
-    subtitle:
-      'Kuasai dasar basis data relasional mulai dari SELECT, WHERE, agregasi GROUP BY, JOIN antar tabel, hingga CTE dan index.',
-    level: 'PEMULA',
-    videoSrc: '/SQL_anim.mp4',
-    topics: [
-      'SELECT, WHERE, operator logika, & ORDER BY',
-      'Agregasi COUNT, SUM, AVG, GROUP BY, HAVING',
-      'INSERT, UPDATE, DELETE, & CREATE TABLE',
-      'Constraint PRIMARY KEY & FOREIGN KEY',
-      'JOIN, subquery, CTE, & index EXPLAIN',
-    ],
-    highlights: [
-      {
-        title: 'Filter & Urutkan Data',
-        code: `SELECT nama, nilai_akhir\nFROM mahasiswa\nWHERE nilai_akhir >= 80\nORDER BY nilai_akhir DESC;`,
-        output: `nama  | nilai_akhir\n------+------------\nRani  | 92\nBima  | 85`,
-      },
-      {
-        title: 'Agregasi per Jurusan',
-        code: `SELECT jurusan, COUNT(*) AS jumlah\nFROM mahasiswa\nGROUP BY jurusan;`,
-        output: `jurusan     | jumlah\n------------+-------\nInformatika | 4\nStatistika  | 3`,
-      },
-      {
-        title: 'Gabung Tabel dengan JOIN',
-        code: `SELECT p.nama, COUNT(o.id) AS total\nFROM pelanggan p\nLEFT JOIN pesanan o ON o.pelanggan_id = p.id\nGROUP BY p.id, p.nama;`,
-        output: `nama | total\n-----+------\nAlya | 2\nBima | 0`,
-      },
-      {
-        title: 'Query Rapi dengan CTE',
-        code: `WITH rata AS (\n  SELECT AVG(nilai_akhir) AS avg_nilai FROM mahasiswa\n)\nSELECT nama FROM mahasiswa, rata\nWHERE nilai_akhir > avg_nilai;`,
-        output: `nama\n----\nRani`,
-      },
-    ],
-  },
-};
 
 export async function getStaticPaths() {
   function extractSummary(body: string | undefined): string {
@@ -103,12 +18,36 @@ export async function getStaticPaths() {
     return firstParagraph ?? '';
   }
 
-  const entries = await getCollection('courses');
-  const courses = [...new Set(entries.map((entry) => entry.data.course))];
+  const [metaEntries, entries] = await Promise.all([
+    getCollection('coursesMeta'),
+    getCollection('courses'),
+  ]);
 
-  return courses.map((course) => {
+  const activeMeta = metaEntries.filter((entry) => entry.data.status !== 'ide');
+  const metaSlugs = new Set(activeMeta.map((entry) => entry.data.slug));
+
+  const fallbackCourses = [...new Set(entries.map((entry) => entry.data.course))]
+    .filter((slug) => !metaSlugs.has(slug))
+    .map((slug) => ({
+      slug,
+      title: slug.toUpperCase(),
+      description: `Pelajari materi ${slug.toUpperCase()} secara bertahap dengan latihan interaktif di browser.`,
+      prerequisites: [] as string[],
+      status: 'aktif' as const,
+      level: 'PEMULA',
+      videoSrc: '/Landing_hero.mp4',
+      topics: [] as string[],
+      highlights: [],
+    }));
+
+  const allCourses = [
+    ...activeMeta.map((entry) => entry.data),
+    ...fallbackCourses,
+  ];
+
+  return allCourses.map((meta) => {
     const courseEntries = entries
-      .filter((entry) => entry.data.course === course)
+      .filter((entry) => entry.data.course === meta.slug)
       .sort((a, b) => a.data.chapter - b.data.chapter);
 
     const chapters: CourseChapterItem[] = courseEntries.map((entry) => ({
@@ -123,21 +62,14 @@ export async function getStaticPaths() {
     }));
 
     return {
-      params: { course },
-      props: { course, chapters },
+      params: { course: meta.slug },
+      props: { meta, chapters },
     };
   });
 }
 
-const { course, chapters } = Astro.props;
-const meta = COURSE_META[course] ?? {
-  title: course.toUpperCase(),
-  subtitle: `Pelajari materi ${course.toUpperCase()} secara bertahap dengan latihan interaktif di browser.`,
-  level: 'PEMULA',
-  videoSrc: '/Landing_hero.mp4',
-  topics: chapters.map((c) => c.title),
-  highlights: [],
-};
+const { meta, chapters } = Astro.props;
+const topics = meta.topics.length > 0 ? meta.topics : chapters.map((c) => c.title);
 const appName = getAppName();
 ---
 
@@ -145,13 +77,15 @@ const appName = getAppName();
   <SiteHeader linkBrand linkLogin />
   <main class="flex-1">
     <CourseDetail
-      course={course}
+      course={meta.slug}
       title={meta.title}
-      subtitle={meta.subtitle}
-      level={meta.level}
-      videoSrc={meta.videoSrc}
+      subtitle={meta.description}
+      level={meta.level ?? 'PEMULA'}
+      videoSrc={meta.videoSrc ?? '/Python_anim.mp4'}
+      prerequisites={meta.prerequisites}
+      status={meta.status}
       chapters={chapters}
-      topics={meta.topics}
+      topics={topics}
       highlights={meta.highlights}
       client:load
     />

@@ -119,14 +119,45 @@ exercises:
         ```
       - |
         Ganti `___` dengan angka desimal `107.6` (pakai titik, bukan koma).
-    solution: koordinat = (6.9, 107.6)
+    solution: |
+      koordinat = (6.9, 107.6)
+  - id: py-09-04
+    instruction: |
+      Perbarui dan baca isi dictionary `stok = {"Notebook": 10, "Mouse": 5}` menggunakan assignment `d[k] = v` serta method `.keys()`, `.values()`, dan `.items()`.
+
+      1. Ubah nilai `"Mouse"` menjadi `8` dan tambahkan kunci baru `"Keyboard"` bernilai `3`.
+      2. Simpan daftar semua kunci ke `daftar_kunci` memakai `list(stok.keys())`.
+      3. Simpan daftar semua nilai ke `daftar_nilai` memakai `list(stok.values())`.
+      4. Simpan daftar pasangan kunci-nilai ke `daftar_item` memakai `list(stok.items())`.
+    starter: |
+      stok = {"Notebook": 10, "Mouse": 5}
+      # 1. Perbarui "Mouse" -> 8 dan tambah "Keyboard" -> 3
+      # 2. Ambil daftar_kunci, daftar_nilai, dan daftar_item dengan list(...)
+    check:
+      type: custom
+      code: |
+        (stok == {"Notebook": 10, "Mouse": 8, "Keyboard": 3} and daftar_kunci == ["Notebook", "Mouse", "Keyboard"] and daftar_nilai == [10, 8, 3] and daftar_item == [("Notebook", 10), ("Mouse", 8), ("Keyboard", 3)], "Pastikan stok diperbarui lalu ekstrak list(stok.keys()), list(stok.values()), dan list(stok.items())")
+    hints:
+      - |
+        Menambah atau memperbarui isi dictionary memakai pola yang sama: `stok["NamaKunci"] = nilai_baru`.
+      - |
+        Method `.keys()`, `.values()`, dan `.items()` mengembalikan objek tampilan (*view*) dictionary; bungkus masing-masing dengan `list(...)` untuk mengubahnya jadi list.
+      - |
+        Urutan pengisian menentukan urutan item di dictionary Python modern: pastikan `"Mouse"` diubah dulu menjadi `8`, lalu tambah `"Keyboard"` bernilai `3`.
+    solution: |
+      stok = {"Notebook": 10, "Mouse": 5}
+      stok["Mouse"] = 8
+      stok["Keyboard"] = 3
+      daftar_kunci = list(stok.keys())
+      daftar_nilai = list(stok.values())
+      daftar_item = list(stok.items())
 ---
 
 # Dictionary, tuple, set
 
 Di bab ini kamu akan mengenal tiga struktur koleksi selain `list`—yaitu `dictionary`, `tuple`, dan `set`—untuk menyimpan data berlabel, data tetap, serta menyaring nilai unik.
 
-**`dictionary`** (`dict`) menyimpan pasangan **kunci** (*key*) dan **nilai** (*value*) di dalam kurung kurawal `{...}`, misalnya `{"nama": "Alya", "nilai": 88}`. Alih-alih memakai indeks angka, kamu mengakses nilainya lewat nama kunci seperti `profil["nama"]`.
+**`dictionary`** (`dict`) menyimpan pasangan **kunci** (*key*) dan **nilai** (*value*) di dalam kurung kurawal `{...}`, misalnya `{"nama": "Alya", "nilai": 88}`. Alih-alih memakai indeks angka, kamu mengakses nilainya lewat nama kunci seperti `profil["nama"]`. Untuk menambah kunci baru atau mengubah nilai kunci yang sudah ada, gunakan assignment `profil["nilai"] = 92`. Kamu juga dapat mengambil seluruh kunci dengan **`.keys()`**, seluruh nilai dengan **`.values()`**, atau pasangan `(kunci, nilai)` dengan **`.items()`** (lalu membungkusnya dengan `list(...)` bila ingin berbentuk list).
 
 **`tuple`** memakai tanda kurung biasa `(...)`, misalnya `(6.9, 107.6)`. Bentuknya mirip `list`, tetapi isinya **tetap** (tidak bisa diubah atau ditambah setelah dibuat), cocok untuk pasangan koordinat atau data yang tidak boleh berubah.
 
@@ -134,16 +165,24 @@ Di bab ini kamu akan mengenal tiga struktur koleksi selain `list`—yaitu `dicti
 
 ```python
 profil = {"nama": "Alya", "jurusan": "Informatika"}
+profil["jurusan"] = "Sains Data"
+profil["nilai"] = 88
 koordinat = (6.9, 107.6)
 
-print(profil["nama"])
+print(profil["nama"], profil["jurusan"])
+print(list(profil.keys()))
+print(list(profil.values()))
+print(list(profil.items()))
 print(koordinat)
 ```
 
 **Output:**
 
 ```text
-Alya
+Alya Sains Data
+['nama', 'jurusan', 'nilai']
+['Alya', 'Sains Data', 88]
+[('nama', 'Alya'), ('jurusan', 'Sains Data'), ('nilai', 88)]
 (6.9, 107.6)
 ```
 

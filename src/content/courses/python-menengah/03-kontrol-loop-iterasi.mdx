@@ -1,0 +1,223 @@
+---
+course: python-menengah
+chapter: 3
+slug: kontrol-loop-pola-iterasi
+title: Kontrol loop dan pola iterasi
+exercises:
+  - id: py-m-03-01
+    instruction: |
+      Bangun list deret bilangan genap dari 2 sampai 10 menggunakan `range()`.
+
+      **Contoh serupa:**
+      ```python
+      kelipatan_lima = []
+      for angka in range(5, 21, 5):
+          kelipatan_lima.append(angka)
+      print(kelipatan_lima)
+      ```
+      Output:
+      ```text
+      [5, 10, 15, 20]
+      ```
+
+      **Langkah:**
+      1. Buat list kosong `nomor_genap = []`.
+      2. Jalankan loop `for` dengan `range(2, 11, 2)`.
+      3. Tambahkan setiap angka ke `nomor_genap` lalu cetak `nomor_genap`.
+    starter: |
+      nomor_genap = []
+      # Lengkapi loop for memakai range(2, 11, 2), tambahkan ke nomor_genap, lalu cetak nomor_genap
+      for ___ in range(___):
+          ___
+    check:
+      type: variable
+      name: nomor_genap
+      expected: [2, 4, 6, 8, 10]
+    hints:
+      - |
+        Bentuk tiga argumen adalah `range(mulai, batas_eksklusif, langkah)`. Karena `10` harus ikut, batas atasnya adalah `11`.
+      - |
+        Masukkan `2, 11, 2` di dalam `range(...)` dan `angka` di `.append(...)`.
+      - |
+        Pastikan `nomor_genap` bernilai `[2, 4, 6, 8, 10]`.
+    solution: |
+      nomor_genap = []
+      for angka in range(2, 11, 2):
+          nomor_genap.append(angka)
+      print(nomor_genap)
+  - id: py-m-03-02
+    instruction: |
+      Buat fungsi `cari_stok_menipis(daftar_stok, batas)` menggunakan `enumerate()` dengan *tuple unpacking* serta `break`.
+
+      **Contoh serupa:**
+      ```python
+      def cari_negatif(angka):
+          for i, val in enumerate(angka):
+              if val < 0:
+                  return i
+          return -1
+
+      print(cari_negatif([10, 5, -2, 8]))
+      ```
+      Output:
+      ```text
+      2
+      ```
+
+      **Langkah:**
+      1. Iterasi `daftar_stok` memakai `for indeks, stok in enumerate(daftar_stok):`.
+      2. Simpan posisi ke `hasil = -1` sebelum loop; begitu menemukan `stok < batas`, isi `hasil = indeks` lalu hentikan loop segera memakai `break`.
+      3. Kembalikan `hasil`.
+    starter: |
+      def cari_stok_menipis(daftar_stok, batas):
+          hasil = -1
+          # Iterasi dengan enumerate dan unpacking, lalu break saat stok < batas
+          return hasil
+    check:
+      type: custom
+      code: |
+        (callable(cari_stok_menipis) and cari_stok_menipis([12, 4, 9, 2], 5) == 1 and cari_stok_menipis([3, 10], 5) == 0 and cari_stok_menipis([10, 20], 5) == -1, "cari_stok_menipis harus mengembalikan indeks pertama yang < batas atau -1")
+    hints:
+      - |
+        Pola unpacking dengan `enumerate` adalah `for indeks, stok in enumerate(daftar_stok):`.
+      - |
+        Di dalam `if stok < batas:`, tetapkan `hasil = indeks` lalu tulis `break` agar posisi berikutnya yang lebih belakang tidak menimpa hasil pertama.
+      - |
+        Jika tidak ada elemen `< batas`, nilai awal `hasil = -1` tetap dikembalikan.
+    solution: |
+      def cari_stok_menipis(daftar_stok, batas):
+          hasil = -1
+          for indeks, stok in enumerate(daftar_stok):
+              if stok < batas:
+                  hasil = indeks
+                  break
+          return hasil
+  - id: py-m-03-03
+    instruction: |
+      Pasangkan dua list sejajar memakai `zip()` dengan *tuple unpacking* dan lewati harga tidak valid memakai `continue`.
+
+      **Contoh serupa:**
+      ```python
+      kode = ["A1", "A2", "A3"]
+      stok = [5, 0, 8]
+      aktif = []
+      for k, s in zip(kode, stok):
+          if s <= 0:
+              continue
+          aktif.append(f"{k}={s}")
+      print(aktif)
+      ```
+      Output:
+      ```text
+      ['A1=5', 'A3=8']
+      ```
+
+      **Langkah:**
+      1. Buat list kosong `katalog = []`.
+      2. Iterasi `produk` dan `harga` bersamaan memakai `for nama, nominal in zip(produk, harga):`.
+      3. Jika `nominal <= 0`, lewati iterasi memakai `continue`; selain itu tambahkan `f"{nama}: {nominal}"` ke `katalog`.
+    starter: |
+      produk = ["Notebook", "Mouse", "Pulpen"]
+      harga = [25000, 0, 5000]
+      # Siapkan list katalog, iterasi produk & harga dengan zip(), skip nominal <= 0 pakai continue
+    check:
+      type: variable
+      name: katalog
+      expected: ["Notebook: 25000", "Pulpen: 5000"]
+    hints:
+      - |
+        Pasangkan kedua list di header loop: `for nama, nominal in zip(produk, harga):`.
+      - |
+        Letakkan `if nominal <= 0: continue` sebelum baris `katalog.append(...)`.
+      - |
+        Format string tiap item harus persis `f"{nama}: {nominal}"`.
+    solution: |
+      produk = ["Notebook", "Mouse", "Pulpen"]
+      harga = [25000, 0, 5000]
+      katalog = []
+      for nama, nominal in zip(produk, harga):
+          if nominal <= 0:
+              continue
+          katalog.append(f"{nama}: {nominal}")
+  - id: py-m-03-04
+    instruction: |
+      Buat fungsi `hitung_omzet_harian(tabel_hari)` untuk menjumlahkan transaksi di dalam list 2D memakai *nested loop*, *tuple unpacking*, dan `continue`.
+
+      **Contoh serupa:**
+      ```python
+      def total_unit(rekap):
+          jumlah = 0
+          for baris in rekap:
+              for qty, harga in baris:
+                  if qty <= 0:
+                      continue
+                  jumlah += qty
+          return jumlah
+
+      print(total_unit([[(2, 1000), (-1, 500)], [(4, 2000)]]))
+      ```
+      Output:
+      ```text
+      6
+      ```
+
+      **Langkah:**
+      1. Siapkan akumulator `total = 0`.
+      2. Gunakan loop luar untuk tiap `hari` di `tabel_hari`, lalu loop dalam dengan unpacking `for jumlah, harga in hari:`.
+      3. Lewati pasangan yang `jumlah <= 0` memakai `continue`, tambahkan `jumlah * harga` ke `total`, dan kembalikan `total`.
+    starter: |
+      def hitung_omzet_harian(tabel_hari):
+          # Gunakan nested loop, unpacking (jumlah, harga), dan continue bila jumlah <= 0
+          pass
+    check:
+      type: custom
+      code: |
+        (callable(hitung_omzet_harian) and hitung_omzet_harian([[(3, 25000), (-1, 5000)], [(2, 85000)]]) == 245000 and hitung_omzet_harian([]) == 0 and hitung_omzet_harian([[(0, 10000)], [(1, 5000)]]) == 5000, "hitung_omzet_harian harus menjumlahkan jumlah*harga dan melewati baris dengan jumlah <= 0")
+    hints:
+      - |
+        Setiap elemen `tabel_hari` adalah satu list harian yang berisi pasangan `(jumlah, harga)`.
+      - |
+        Gunakan loop bersarang: `for hari in tabel_hari:` diikuti `for jumlah, harga in hari:`.
+      - |
+        Jika `jumlah <= 0`, panggil `continue`; selain itu tambahkan `jumlah * harga` ke `total` lalu `return total`.
+    solution: |
+      def hitung_omzet_harian(tabel_hari):
+          total = 0
+          for hari in tabel_hari:
+              for jumlah, harga in hari:
+                  if jumlah <= 0:
+                      continue
+                  total += jumlah * harga
+          return total
+---
+
+# Kontrol loop dan pola iterasi
+
+Di Beginner Bab 8 kamu memakai `for item in daftar:`. Sering kali kita butuh urutan angka, nomor indeks, membaca dua list sejajar, atau menghentikan loop lebih awal.
+
+**`range(awal, batas, langkah)`:** Menghasilkan urutan bilangan bulat dari `awal` hingga sebelum `batas` (batas atas tidak ikut). Contohnya, `range(1, 6, 2)` menghasilkan `1, 3, 5`.
+
+**Kontrol alur `break` dan `continue`:** Kata kunci `break` menghentikan seluruh loop seketika—berguna saat data yang dicari sudah ditemukan. Sebaliknya, `continue` hanya melompati sisa kode di putaran saat ini dan lanjut ke elemen berikutnya—ideal untuk melewati baris data rusak.
+
+**`enumerate()`, `zip()`, dan *tuple unpacking*:** Memasang dua variabel sekaligus seperti `a, b = (10, 20)` disebut *tuple unpacking* (kamu juga bisa menukar variabel langsung dengan `a, b = b, a`). Bersama loop, `enumerate(daftar)` memberi pasangan `(indeks, nilai)`, sedangkan `zip(list_a, list_b)` memadukan elemen sejajar dari dua list sekaligus.
+
+**Nested loop:** Loop di dalam loop berguna saat menelusuri data dua dimensi (daftar berisi daftar baris).
+
+```python
+produk = ["Notebook", "Mouse", "Pulpen"]
+jumlah = [3, 0, 10]
+
+for nomor, (nama, qty) in enumerate(zip(produk, jumlah), start=1):
+    if qty <= 0:
+        continue
+    print(f"{nomor}. {nama} x{qty}")
+```
+
+**Output:**
+
+```text
+1. Notebook x3
+3. Pulpen x10
+```
+
+**Kesalahan umum:** Mengira `range(1, 5)` menyertakan angka `5` (padahal berhenti di `4`), atau lupa bahwa `zip()` otomatis berhenti mengikuti panjang list yang paling pendek.

@@ -1,0 +1,136 @@
+---
+course: python-menengah
+chapter: 6
+slug: fungsi-lanjutan-lambda
+title: Fungsi lanjutan, scope, dan lambda
+exercises:
+  - id: py-m-06-01
+    instruction: |
+      Buat fungsi `hitung_tagihan` dengan parameter *default* dan *keyword* yang membulatkan total pembayaran ke dua angka di belakang koma.
+
+      **Contoh serupa:**
+      ```python
+      def harga_akhir(harga, pajak_persen=10.0, potongan=0.0):
+          total = harga * (1 + pajak_persen / 100) - potongan
+          return round(total, 2)
+
+      print(harga_akhir(50000))
+      print(harga_akhir(50000, potongan=5000))
+      ```
+      Output:
+      ```text
+      55000.0
+      50000.0
+      ```
+
+      **Langkah:**
+      1. Definisikan `hitung_tagihan(harga, jumlah=1, diskon_persen=0.0)`.
+      2. Hitung `harga * jumlah * (1 - diskon_persen / 100)`.
+      3. Kembalikan hasil yang dibulatkan 2 desimal dengan `round(..., 2)`.
+    starter: |
+      def hitung_tagihan(harga, jumlah=1, diskon_persen=0.0):
+          # Hitung harga * jumlah * (1 - diskon_persen / 100) lalu round(..., 2)
+          total = ___
+          return ___
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(hitung_tagihan), hitung_tagihan(25000) == 25000.0, hitung_tagihan(25000, 3, 10) == 67500.0, hitung_tagihan(harga=85000, diskon_persen=15) == 72250.0, hitung_tagihan(12345, jumlah=2, diskon_persen=7.5) == 22838.25]), "hitung_tagihan harus mendukung parameter default, positional, keyword, dan mengembalikan round(..., 2)")
+    hints:
+      - |
+        Parameter `jumlah=1` dan `diskon_persen=0.0` otomatis terisi bila pemanggil tidak menyertakannya.
+      - |
+        Kalikan `harga * jumlah * (1 - diskon_persen / 100)` lalu bungkus dengan `round(..., 2)`.
+      - |
+        Isi `total = harga * jumlah * (1 - diskon_persen / 100)` dan `return round(total, 2)`.
+    solution: |
+      def hitung_tagihan(harga, jumlah=1, diskon_persen=0.0):
+          total = harga * jumlah * (1 - diskon_persen / 100)
+          return round(total, 2)
+  - id: py-m-06-02
+    instruction: |
+      Buat fungsi `ringkasan_angka(daftar_angka, target=80)` yang memakai fungsi bawaan numerik dan mengembalikan tiga nilai sekaligus (*multiple return*) tanpa menyentuh variabel global.
+
+      **Langkah:**
+      1. Hitung `rata_rata = round(sum(daftar_angka) / len(daftar_angka), 2)`.
+      2. Hitung `rentang = max(daftar_angka) - min(daftar_angka)`.
+      3. Hitung selisih mutlak dari target: `selisih_target = round(abs(rata_rata - target), 2)`.
+      4. Kembalikan ketiganya sebagai *tuple* `return rata_rata, rentang, selisih_target`.
+    starter: |
+      def ringkasan_angka(daftar_angka, target=80):
+          # Hitung rata_rata, rentang (max - min), dan selisih_target memakai abs/round
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(ringkasan_angka), (r1 := ringkasan_angka([88, 72, 64, 91])) == (78.75, 27, 1.25), isinstance(r1, tuple), ringkasan_angka([90, 80, 100], target=85) == (90.0, 20, 5.0)]), "ringkasan_angka harus mengembalikan tuple (rata_rata, rentang, selisih_target) memakai sum, min, max, round, dan abs")
+    hints:
+      - |
+        Gunakan `sum(daftar_angka) / len(daftar_angka)` untuk rata-rata, lalu `max(daftar_angka) - min(daftar_angka)` untuk rentang.
+      - |
+        Gunakan `abs(rata_rata - target)` agar selisih selalu non-negatif, dan bungkus `round(..., 2)` untuk presisi desimal.
+      - |
+        Tulis `return rata_rata, rentang, selisih_target` agar Python mengembalikan tuple tiga elemen.
+    solution: |
+      def ringkasan_angka(daftar_angka, target=80):
+          rata_rata = round(sum(daftar_angka) / len(daftar_angka), 2)
+          rentang = max(daftar_angka) - min(daftar_angka)
+          selisih_target = round(abs(rata_rata - target), 2)
+          return rata_rata, rentang, selisih_target
+  - id: py-m-06-03
+    instruction: |
+      Buat fungsi `urutkan_mahasiswa(daftar)` yang mengurutkan *list of dicts* `{"nama": ..., "nilai": ...}` menggunakan `sorted()` dan `lambda` tanpa mengubah list asli.
+
+      **Langkah:**
+      1. Terima `daftar` berisi dictionary mahasiswa dengan kunci `"nama"` dan `"nilai"`.
+      2. Gunakan `sorted(daftar, key=lambda m: (-m["nilai"], m["nama"]))` agar nilai tertinggi tampil lebih dulu dan nilai yang sama diurutkan menurut abjad `"nama"` (A–Z).
+      3. Kembalikan list baru hasil `sorted()` tanpa memutasi `daftar`.
+    starter: |
+      def urutkan_mahasiswa(daftar):
+          # Urutkan menurun berdasarkan "nilai", lalu naik berdasarkan "nama" memakai lambda
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(urutkan_mahasiswa), (asal := [{"nama": "Citra", "nilai": 88}, {"nama": "Alya", "nilai": 88}, {"nama": "Bima", "nilai": 91}]) or True, urutkan_mahasiswa(asal) == [{"nama": "Bima", "nilai": 91}, {"nama": "Alya", "nilai": 88}, {"nama": "Citra", "nilai": 88}], asal == [{"nama": "Citra", "nilai": 88}, {"nama": "Alya", "nilai": 88}, {"nama": "Bima", "nilai": 91}], urutkan_mahasiswa([{"nama": "Eka", "nilai": 57}, {"nama": "Deni", "nilai": 72}]) == [{"nama": "Deni", "nilai": 72}, {"nama": "Eka", "nilai": 57}]]), "urutkan_mahasiswa harus mengurutkan nilai tertinggi dulu lalu nama A-Z tanpa mengubah list asli")
+    hints:
+      - |
+        Nilai negatif `-m["nilai"]` membuat angka lebih besar berada di posisi paling depan saat diurutkan naik oleh `sorted()`.
+      - |
+        Tuple `(-m["nilai"], m["nama"])` di dalam `lambda m:` menjadi kunci urutan utama lalu kunci penentu saat nilai seri.
+      - |
+        Kembalikan langsung `return sorted(daftar, key=lambda m: (-m["nilai"], m["nama"]))`.
+    solution: |
+      def urutkan_mahasiswa(daftar):
+          urut = sorted(daftar, key=lambda m: (-m["nilai"], m["nama"]))
+          return urut
+---
+
+# Fungsi lanjutan, scope, dan lambda
+
+**Parameter *default*, *keyword*, dan *multiple return*:** Di Beginner Bab 10 kamu sudah menulis fungsi dasar `def`. Sekarang kamu bisa memberi nilai bawaan (`def hitung(harga, diskon=0):`), memanggilnya lewat nama parameter (`hitung(harga=50000, diskon=5000)`), serta mengembalikan beberapa hasil sekaligus sebagai *tuple* (`return rata, selisih`).
+
+**Scope dan fungsi bawaan:** Variabel yang dibuat di dalam fungsi berada pada *scope lokal* dan tidak bocor keluar, sedangkan variabel di luar fungsi berada pada *scope global*. Biasakan melewatkan data lewat parameter dan mengembalikan hasil lewat `return` daripada mengubah variabel global. Untuk mengolah angka dengan cepat, manfaatkan fungsi bawaan seperti `round()`, `abs()`, `sum()`, `min()`, dan `max()`.
+
+**`lambda` dan `key=`:** Fungsi anonim satu baris `lambda x: ...` praktis sebagai argumen `key=` di `sorted()`, `min()`, atau `max()` saat mengurutkan dictionary.
+
+```python
+def ringkas_saham(harga, target=105.0):
+    """Kembalikan rata-rata dan jarak absolut ke target."""
+    rata = round(sum(harga) / len(harga), 2)
+    return rata, round(abs(rata - target), 2)
+
+saham = [
+    {"ticker": "TECH", "harga": 91.5},
+    {"ticker": "DATA", "harga": 108.25},
+]
+urut = sorted(saham, key=lambda s: s["harga"], reverse=True)
+print(ringkas_saham([102.5, 108.25, 105.0]), urut[0]["ticker"])
+```
+
+**Output:**
+```text
+(105.25, 0.25) DATA
+```
+
+**Kesalahan umum:** Memberi nilai *default* berupa list/dict kosong (`def tambah(item, daftar=[]):`) membuat satu list yang sama dipakai berulang antar-panggilan. Gunakan `daftar=None` lalu buat `daftar = []` di dalam fungsi bila `daftar is None`.

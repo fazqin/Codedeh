@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/8bit/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/8bit/tabs';
 import { PythonRunner, SqlRunner } from '../lib/runners';
 import type { SqlRows } from '../lib/sql-results';
+import { DATASET_LIST } from '../lib/datasets';
 import {
   PLAYGROUND_PRESETS,
   PYTHON_STARTER,
@@ -210,6 +211,29 @@ export default function Playground() {
                 </CardContent>
               </Card>
             </div>
+
+            {language === 'python' && (
+              <div className="px-1.5">
+                <Card font="normal" className="bg-[var(--pixel-surface)]">
+                  <CardContent className="space-y-1.5 p-3.5 text-xs text-[var(--pixel-text-secondary)]">
+                    <p className="font-pixel-ui text-sm font-semibold text-[var(--pixel-text)]">
+                      Dataset CSV tersedia (baca-saja via{' '}
+                      <code className="border border-[var(--pixel-border)] bg-[var(--pixel-terminal)] px-1.5 py-0.5 font-mono text-[var(--pixel-accent-soft)]">
+                        open(...)
+                      </code>
+                      ):
+                    </p>
+                    <ul className="space-y-1 font-mono text-[11px] text-[var(--pixel-muted)]">
+                      {DATASET_LIST.map((item) => (
+                        <li key={item.filename}>
+                          <span className="text-[var(--pixel-accent-soft)]">{item.filename}</span> — {item.columns}
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
 
             {language === 'sql' && (
               <div className="px-1.5">

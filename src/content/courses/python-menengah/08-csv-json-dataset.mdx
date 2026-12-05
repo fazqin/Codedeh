@@ -1,0 +1,278 @@
+---
+course: python-menengah
+chapter: 8
+slug: csv-json-dataset
+title: CSV dan JSON dengan dataset terpasang
+exercises:
+  - id: py-m-08-01
+    instruction: |
+      Baca dataset terpasang `"nilai_mahasiswa.csv"` dengan `csv.DictReader`, lewati baris kosong serta `nilai_akhir` yang tidak valid, lalu hitung jumlah mahasiswa yang berstatus `"lulus"`.
+
+      **Contoh serupa:**
+      ```python
+      import csv
+
+      aman = 0
+      with open("harga_saham.csv", "r", encoding="utf-8", newline="") as f:
+          for baris in csv.DictReader(f):
+              if not baris:
+                  continue
+              if (baris.get("ticker") or "").strip().upper() == "DATA":
+                  aman += 1
+      print(aman)
+      ```
+      Output:
+      ```text
+      11
+      ```
+
+      **Langkah:**
+      1. Impor `csv` dan buka `"nilai_mahasiswa.csv"` dengan `open(..., "r", encoding="utf-8", newline="")`.
+      2. Baca tiap baris memakai `csv.DictReader(f)`, lalu lewati bila `baris` kosong.
+      3. Konversi `baris.get("nilai_akhir", "").strip()` menjadi `int` di dalam `try/except ValueError`; lewati bila gagal atau nilai berada di luar rentang `0 <= nilai <= 100`.
+      4. Jika `(baris.get("status") or "").strip().lower() == "lulus"`, tambahkan `1` ke `jumlah_lulus`.
+    starter: |
+      import csv
+
+      jumlah_lulus = 0
+      with open(___, "r", encoding="utf-8", newline="") as f:
+          for baris in csv.DictReader(f):
+              # Lewati baris kosong, validasi nilai_akhir (0..100), lalu cek status == "lulus"
+              ___
+    check:
+      type: variable
+      name: jumlah_lulus
+      expected: 10
+    hints:
+      - |
+        Gunakan `nama_file = "nilai_mahasiswa.csv"` pada `open(...)` dan lewati baris kosong dengan `if not baris: continue`.
+      - |
+        Di dalam loop, coba `nilai = int((baris.get("nilai_akhir") or "").strip())` dalam blok `try/except ValueError: continue`, lalu cek `if not (0 <= nilai <= 100): continue`.
+      - |
+        Terakhir, cek `if (baris.get("status") or "").strip().lower() == "lulus": jumlah_lulus += 1`.
+    solution: |
+      import csv
+
+      jumlah_lulus = 0
+      with open("nilai_mahasiswa.csv", "r", encoding="utf-8", newline="") as f:
+          for baris in csv.DictReader(f):
+              if not baris:
+                  continue
+              try:
+                  nilai = int((baris.get("nilai_akhir") or "").strip())
+              except ValueError:
+                  continue
+              if not (0 <= nilai <= 100):
+                  continue
+              if (baris.get("status") or "").strip().lower() == "lulus":
+                  jumlah_lulus += 1
+  - id: py-m-08-02
+    instruction: |
+      Buat fungsi `filter_penjualan_kota(nama_file, kota)` untuk membaca CSV transaksi memakai `csv.DictReader`, membersihkan data kotor, menghindari duplikat `transaksi_id`, dan menyaring baris sesuai kota.
+
+      **Langkah:**
+      1. Buka `nama_file` dengan `encoding="utf-8", newline=""` dan baca memakai `csv.DictReader`.
+      2. Siapkan set `sudah_ada = set()` untuk melewatkan baris kosong atau `transaksi_id` duplikat.
+      3. Bersihkan `harga_satuan` dari `"Rp"`, `"."`, dan spasi, lalu ubah `jumlah` dan `harga` menjadi `int` di `try/except ValueError` (lewati jika gagal atau `<= 0`).
+      4. Jika `kota_baris` (`.strip().title()`) sama dengan `kota.strip().title()`, tambahkan `{"transaksi_id": tid, "produk": produk_bersih, "total": jumlah * harga}` ke list hasil, lalu kembalikan list tersebut.
+    starter: |
+      import csv
+
+      def filter_penjualan_kota(nama_file, kota):
+          # Baca nama_file via csv.DictReader, bersihkan kota/produk/harga Rp, skip duplikat & baris rusak
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(filter_penjualan_kota), (medan := filter_penjualan_kota("penjualan.csv", "Medan")) == [{"transaksi_id": "11", "produk": "Monitor", "total": 150000}, {"transaksi_id": "21", "produk": "Mouse", "total": 255000}], len(filter_penjualan_kota("penjualan.csv", "bandung")) == 7, len(filter_penjualan_kota("penjualan.csv", "Jakarta")) == 7]), "filter_penjualan_kota harus menyaring kota (case-insensitive), membersihkan Rp/spasi, serta melewati baris rusak dan duplikat transaksi_id")
+    hints:
+      - |
+        Gunakan `harga_teks = (baris.get("harga_satuan") or "").replace("Rp", "").replace(".", "").strip()` sebelum mengubahnya ke `int(...)`.
+      - |
+        Simpan `tid = (baris.get("transaksi_id") or "").strip()` ke `sudah_ada` hanya untuk baris yang sudah dipastikan unik, dan normalisasi `produk` dengan `.strip().title()`.
+      - |
+        Pastikan syarat `jumlah <= 0 or harga <= 0` dilewati dengan `continue`, sehingga transaksi retur (`-2`, `0`) tidak masuk hasil.
+    solution: |
+      import csv
+
+      def filter_penjualan_kota(nama_file, kota):
+          target_kota = kota.strip().title()
+          hasil = []
+          sudah_ada = set()
+          with open(nama_file, "r", encoding="utf-8", newline="") as f:
+              for baris in csv.DictReader(f):
+                  if not baris:
+                      continue
+                  tid = (baris.get("transaksi_id") or "").strip()
+                  if not tid or tid in sudah_ada:
+                      continue
+                  sudah_ada.add(tid)
+                  kota_baris = (baris.get("kota") or "").strip().title()
+                  if kota_baris != target_kota:
+                      continue
+                  harga_teks = (baris.get("harga_satuan") or "").replace("Rp", "").replace(".", "").strip()
+                  try:
+                      jumlah = int((baris.get("jumlah") or "").strip())
+                      harga = int(harga_teks)
+                  except ValueError:
+                      continue
+                  if jumlah <= 0 or harga <= 0:
+                      continue
+                  produk = (baris.get("produk") or "").strip().title()
+                  hasil.append({"transaksi_id": tid, "produk": produk, "total": jumlah * harga})
+          return hasil
+  - id: py-m-08-03
+    instruction: |
+      Baca `"pelanggan.csv"`, kelompokkan nama pelanggan per `segmen` bersih ke file baru `"ringkasan_segmen.json"` dengan `json.dump()`, dan catat ringkasan proses ke file `"log.txt"` memakai mode append `"a"` lalu baca tiap barisnya.
+
+      **Langkah:**
+      1. Buka `"pelanggan.csv"` dengan `csv.DictReader`; lewati baris kosong, `pelanggan_id` duplikat, dan `segmen` kosong atau `"n/a"` (setelah `.strip().lower()`).
+      2. Kelompokkan `nama.strip()` ke dictionary `ringkasan` berdasar `segmen` bersih (`"mahasiswa"`, `"umum"`, `"bisnis"`).
+      3. Tulis `ringkasan` ke `"ringkasan_segmen.json"` menggunakan `json.dump(ringkasan, f, indent=2)`.
+      4. Tulis catatan proses ke file baru `"log.txt"` menggunakan mode `"a"` (setidaknya 1 baris), lalu baca `"log.txt"` baris per baris (`for baris in f:`) ke list `baris_log` (tiap item sudah `.strip()`).
+    starter: |
+      import csv
+      import json
+
+      ringkasan = {}
+      baris_log = []
+      # 1. Baca pelanggan.csv dengan csv.DictReader, skip duplikat/kosong/segmen N/A
+      # 2. Tulis ringkasan ke "ringkasan_segmen.json" memakai json.dump(..., indent=2)
+      # 3. Tambah catatan ke "log.txt" dengan mode "a", lalu baca baris per baris ke baris_log
+    check:
+      type: custom
+      code: |
+        ((lambda os, json: __import__("builtins").all([os.path.exists("ringkasan_segmen.json"), os.path.exists("log.txt"), (data := json.load(open("ringkasan_segmen.json", "r", encoding="utf-8"))) == {"mahasiswa": ["Alya", "Citra", "Fajar", "Intan", "Mira", "Putri"], "umum": ["Bima", "Eka", "Hadi", "Laras", "Oki"], "bisnis": ["Deni", "Gita", "Kiki", "Nando", "Rafi"]}, isinstance(baris_log, list) and len(baris_log) >= 1 and all(isinstance(x, str) and len(x) > 0 for x in baris_log)]))(__import__("os"), __import__("json")), "Pastikan ringkasan_segmen.json berisi pengelompokan segmen bersih yang valid dan log.txt ditulis dengan mode 'a' lalu dibaca ke baris_log")
+    hints:
+      - |
+        Gunakan `seen_id = set()` untuk membuang baris duplikat `pelanggan_id`, dan cek `if not segmen or segmen == "n/a": continue`.
+      - |
+        Kelompokkan dengan `ringkasan.setdefault(segmen, []).append(nama)` atau `if segmen not in ringkasan: ringkasan[segmen] = []`.
+      - |
+        Untuk log, tulis dengan `with open("log.txt", "a", encoding="utf-8") as f: f.write(...)`, lalu baca kembali memakai `for baris in f: baris_log.append(baris.strip())`.
+    solution: |
+      import csv
+      import json
+
+      ringkasan = {}
+      seen_id = set()
+      with open("pelanggan.csv", "r", encoding="utf-8", newline="") as f:
+          for baris in csv.DictReader(f):
+              if not baris:
+                  continue
+              pid = (baris.get("pelanggan_id") or "").strip()
+              if not pid or pid in seen_id:
+                  continue
+              seen_id.add(pid)
+              segmen = (baris.get("segmen") or "").strip().lower()
+              if not segmen or segmen == "n/a":
+                  continue
+              nama = (baris.get("nama") or "").strip()
+              if segmen not in ringkasan:
+                  ringkasan[segmen] = []
+              ringkasan[segmen].append(nama)
+
+      with open("ringkasan_segmen.json", "w", encoding="utf-8") as f:
+          json.dump(ringkasan, f, indent=2)
+
+      with open("log.txt", "a", encoding="utf-8") as f:
+          f.write(f"Selesai memproses {len(seen_id)} pelanggan unik\n")
+
+      baris_log = []
+      with open("log.txt", "r", encoding="utf-8") as f:
+          for baris in f:
+              if baris.strip():
+                  baris_log.append(baris.strip())
+  - id: py-m-08-04
+    instruction: |
+      Baca `"harga_saham.csv"`, saring baris yang rusak atau duplikat `(tanggal, ticker)`, lalu ekspor hasilnya ke dua file baru: `"saham_bersih.csv"` memakai `csv.writer` dan `"ringkasan_saham.json"` memakai `json.dump()`.
+
+      **Langkah:**
+      1. Baca `"harga_saham.csv"` dengan `csv.DictReader`; bersihkan `tanggal = baris["tanggal"].strip()` dan `ticker = baris["ticker"].strip().upper()`.
+      2. Lewati baris kosong, pasangan `(tanggal, ticker)` duplikat, atau baris yang `harga_buka`/`harga_tutup`/`volume`-nya tidak bisa dikonversi menjadi angka (`float` dan `int`).
+      3. Hitung `perubahan = round(tutup - buka, 2)` untuk tiap baris valid.
+      4. Tulis ke `"saham_bersih.csv"` dengan `csv.writer` berheader `["tanggal", "ticker", "perubahan", "volume"]`, serta tulis list dictionary `{"tanggal": ..., "ticker": ..., "perubahan": ..., "volume": ...}` ke `"ringkasan_saham.json"`.
+    starter: |
+      import csv
+      import json
+
+      # 1. Baca harga_saham.csv dan kumpulkan baris valid & unik (tanggal, ticker)
+      # 2. Tulis ke "saham_bersih.csv" menggunakan csv.writer
+      # 3. Tulis ke "ringkasan_saham.json" menggunakan json.dump(..., indent=2)
+    check:
+      type: custom
+      code: |
+        ((lambda os, csv, json: __import__("builtins").all([os.path.exists("saham_bersih.csv"), os.path.exists("ringkasan_saham.json"), (j := json.load(open("ringkasan_saham.json", "r", encoding="utf-8"))) and len(j) == 15 and j[0] == {"tanggal": "2025-01-02", "ticker": "DATA", "perubahan": 2.5, "volume": 1200} and j[-1]["ticker"] == "DATA", (rows := list(csv.reader(open("saham_bersih.csv", "r", encoding="utf-8", newline="")))) and rows[0] == ["tanggal", "ticker", "perubahan", "volume"] and len(rows) == 16 and rows[1] == ["2025-01-02", "DATA", "2.5", "1200"]]))(__import__("os"), __import__("csv"), __import__("json")), "Pastikan saham_bersih.csv (1 header + 15 baris) dan ringkasan_saham.json (15 item valid) dibuat dengan format tepat")
+    hints:
+      - |
+        Gunakan `seen = set()` berisi tuple `(tanggal, ticker)` agar baris duplikat seperti `2025-01-16,TECH` hanya masuk satu kali.
+      - |
+        Konversi `buka = float(...)`, `tutup = float(...)`, dan `volume = int(...)` dalam blok `try/except ValueError: continue`.
+      - |
+        Saat menulis CSV dengan `csv.writer`, selalu buka file dengan `newline=""`, panggil `writer.writerow(["tanggal", "ticker", "perubahan", "volume"])` terlebih dahulu, lalu tulis tiap baris data.
+    solution: |
+      import csv
+      import json
+
+      data_bersih = []
+      seen = set()
+      with open("harga_saham.csv", "r", encoding="utf-8", newline="") as f:
+          for baris in csv.DictReader(f):
+              if not baris:
+                  continue
+              tanggal = (baris.get("tanggal") or "").strip()
+              ticker = (baris.get("ticker") or "").strip().upper()
+              if not tanggal or not ticker or (tanggal, ticker) in seen:
+                  continue
+              try:
+                  buka = float((baris.get("harga_buka") or "").strip())
+                  tutup = float((baris.get("harga_tutup") or "").strip())
+                  volume = int((baris.get("volume") or "").strip())
+              except ValueError:
+                  continue
+              seen.add((tanggal, ticker))
+              data_bersih.append({
+                  "tanggal": tanggal,
+                  "ticker": ticker,
+                  "perubahan": round(tutup - buka, 2),
+                  "volume": volume,
+              })
+
+      with open("saham_bersih.csv", "w", encoding="utf-8", newline="") as f:
+          writer = csv.writer(f)
+          writer.writerow(["tanggal", "ticker", "perubahan", "volume"])
+          for item in data_bersih:
+              writer.writerow([item["tanggal"], item["ticker"], item["perubahan"], item["volume"]])
+
+      with open("ringkasan_saham.json", "w", encoding="utf-8") as f:
+          json.dump(data_bersih, f, indent=2)
+---
+
+# CSV dan JSON dengan dataset terpasang
+
+Di folder kerja setiap eksekusi tersedia empat dataset CSV bawaan (`nilai_mahasiswa.csv`, `penjualan.csv`, `pelanggan.csv`, `harga_saham.csv`) dalam mode **baca-saja** dan mengandung cacat nyata (spasi tepi, huruf acak, baris kosong, `N/A`). Oleh sebab itu, selalu tulis file baru (`hasil.csv` atau `output.json`) alih-alih menimpa dataset sumber.
+
+**Modul `csv` dan iterasi baris:** Gunakan `with open(nama, "r", encoding="utf-8", newline="") as f:` bersama `csv.DictReader(f)` agar tiap baris terbaca sebagai dictionary per nama kolom (atau `csv.writer(f)` saat menulis CSV baru). Untuk file teks biasa, kamu juga bisa melakukan iterasi hemat memori baris per baris dengan `for baris in f:` dan menambah baris baru memakai mode `"a"` (*append*).
+
+**Modul `json`:** Untuk pertukaran data terstruktur antara Python (`dict`/`list`) dan teks JSON, gunakan `json.dumps()` / `json.loads()` pada string, atau `json.dump(obj, f, indent=2)` / `json.load(f)` langsung ke file (`ensure_ascii=False` jika ingin karakter non-ASCII tetap utuh).
+
+```python
+import csv
+import json
+
+total_baris = 0
+with open("pelanggan.csv", "r", encoding="utf-8", newline="") as f:
+    for baris in csv.DictReader(f):
+        if baris:
+            total_baris += 1
+
+teks_json = json.dumps({"baris_terbaca": total_baris})
+print(json.loads(teks_json)["baris_terbaca"])
+```
+
+**Output:**
+```text
+18
+```
+
+**Kesalahan umum:** Membuka dataset CSV bawaan memakai mode `"w"` atau `"a"` akan memicu `PermissionError` karena file sumber dikunci baca-saja. Selalu simpan hasil ke file baru dengan nama berbeda, serta sertakan `newline=""` di `open()` saat memakai modul `csv`.

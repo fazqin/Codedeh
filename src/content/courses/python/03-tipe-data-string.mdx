@@ -111,6 +111,32 @@ exercises:
       is_lulus = True
       ringkasan = f"Skor: {skor} (+{bonus}), Lulus: {is_lulus}"
       print(ringkasan)
+  - id: py-03-04
+    instruction: |
+      Ubah angka menjadi teks memakai `str()` agar bisa digabung dengan teks lain menggunakan operator `+`.
+
+      1. Buat variabel `kode = 104` (bertipe `int`) dan `awalan = "PRD-"` (bertipe `str`).
+      2. Konversi `kode` menjadi string dengan `str(...)`, lalu gabungkan `awalan` dan hasil konversi memakai `+` ke variabel `label`.
+      3. Cetak `label` dan `type(label)`.
+    starter: |
+      # Buat kode (104) dan awalan ("PRD-"), ubah kode memakai str(), lalu gabungkan dengan + ke label dan cetak
+    check:
+      type: custom
+      code: |
+        (type(kode) is int and kode == 104 and awalan == "PRD-" and isinstance(label, str) and label == "PRD-104", "Pastikan kode=104 (int), awalan='PRD-', dan label='PRD-104' (str)")
+    hints:
+      - |
+        Angka `104` tidak bisa langsung digabung ke teks dengan `+`. Bungkus dulu variabel `kode` dengan fungsi konversi string `str(...)`.
+      - |
+        Gabungkan variabel `awalan` dengan hasil konversi memakai operator `+` dan simpan hasilnya ke `label`.
+      - |
+        Cetak `label` dan `type(label)` di dua baris terpisah menggunakan `print(...)`.
+    solution: |
+      kode = 104
+      awalan = "PRD-"
+      label = awalan + str(kode)
+      print(label)
+      print(type(label))
 ---
 
 # Tipe data dan string
@@ -123,7 +149,7 @@ Setiap nilai di Python punya **tipe data** (*data type*). Empat tipe paling dasa
 - **`str`** (*string*): teks di antara tanda kutip, misalnya `"DATA"` atau `"Bandung"`.
 - **`bool`** (*boolean*): nilai kebenaran, hanya ada dua: `True` atau `False` (huruf pertama kapital, tanpa tanda kutip).
 
-Untuk mengecek tipe data sebuah variabel, gunakan fungsi `type()`. Jika data angka datang sebagai teks (misalnya `"1200"` atau `"108.5"`), ubah dulu memakai `int(...)` atau `float(...)`. Untuk menggabungkan teks, angka, dan boolean menjadi satu kalimat, pakai **f-string** karena `f"{ticker}: {harga}"` otomatis menyisipkan berbagai tipe data ke dalam string.
+Untuk mengecek tipe data sebuah variabel, gunakan fungsi `type()`. Jika data angka datang sebagai teks (misalnya `"1200"` atau `"108.5"`), ubah dulu memakai `int(...)` atau `float(...)`. Sebaliknya, bila kamu perlu mengubah angka atau boolean menjadi teks—misalnya untuk digabung dengan string lain memakai operator `+`—gunakan `str(...)`, seperti `"PRD-" + str(104)` yang menghasilkan `"PRD-104"`. Untuk menyusun kalimat dari berbagai tipe data sekaligus, kamu juga dapat memakai **f-string** seperti `f"{ticker}: {harga}"`.
 
 ```python
 teks_angka = "40"
@@ -144,20 +170,26 @@ print(type(is_naik))
 <class 'bool'>
 ```
 
-Berikut contoh penyusunan ringkasan harga saham harian dengan `f-string` dari beberapa tipe data sekaligus.
+Berikut contoh penyusunan ringkasan harga saham memakai `f-string`, serta penggabungan angka dan teks memakai `str()` dan operator `+`.
 
 ```python
 ticker = "DATA"
 harga = 108.25
 volume = 1500
+kode = 104
+label = "PRD-" + str(kode)
 
 print(f"Saham {ticker} ditutup pada {harga} (volume {volume})")
+print(label)
+print(type(label))
 ```
 
 **Output:**
 
 ```text
 Saham DATA ditutup pada 108.25 (volume 1500)
+PRD-104
+<class 'str'>
 ```
 
-**Kesalahan umum:** Menulis `harga = 105` saat diminta `float` (Python menyimpannya sebagai `int`), atau menulis `is_lulus = "True"` dengan tanda kutip sehingga nilainya menjadi `str`, bukan `bool`.
+**Kesalahan umum:** Menulis `harga = 105` saat diminta `float` (Python menyimpannya sebagai `int`), atau menulis `is_lulus = "True"` dengan tanda kutip sehingga nilainya menjadi `str`, bukan `bool`. Menggabungkan string dan angka langsung memakai `+` tanpa `str()` (misalnya `"PRD-" + 104`) juga akan memicu `TypeError`.

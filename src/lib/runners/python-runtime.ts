@@ -1,3 +1,4 @@
+import { encodeUtf8Base64 } from '../datasets';
 import type { RunRequest, RunResult } from './types';
 
 export interface PythonRuntime {
@@ -28,6 +29,24 @@ __codingdeh_prepare()
 del __codingdeh_prepare
 `.trim();
 
+function buildDatasetWriteCode(datasets: Record<string, string>): string {
+  const payloadB64 = encodeUtf8Base64(JSON.stringify(datasets));
+  return `
+def __codingdeh_load_datasets():
+    import base64, json, os
+    files = json.loads(base64.b64decode("${payloadB64}").decode("utf-8"))
+    for name, content in files.items():
+        safe_name = os.path.basename(name)
+        if not safe_name:
+            continue
+        with open(safe_name, "w", encoding="utf-8", newline="") as handle:
+            handle.write(content)
+        os.chmod(safe_name, 0o444)
+__codingdeh_load_datasets()
+del __codingdeh_load_datasets
+`.trim();
+}
+
 const RUNTIME_CLEANUP_CODE = `
 def __codingdeh_cleanup():
     import builtins, os, shutil
@@ -37,6 +56,17 @@ def __codingdeh_cleanup():
         try:
             os.chdir(prev_cwd)
         finally:
+            for root, dirs, files in os.walk(run_dir, topdown=False):
+                for fname in files:
+                    try:
+                        os.chmod(os.path.join(root, fname), 0o644)
+                    except OSError:
+                        pass
+                for dname in dirs:
+                    try:
+                        os.chmod(os.path.join(root, dname), 0o755)
+                    except OSError:
+                        pass
             shutil.rmtree(run_dir, ignore_errors=True)
         delattr(builtins, "__codingdeh_run_state")
 __codingdeh_cleanup()
@@ -76,6 +106,9 @@ export async function executePython(runtime: PythonRuntime, req: RunRequest): Pr
     });
 
     await runtime.runPythonAsync(RUNTIME_PREPARE_CODE);
+    if (req.datasets && Object.keys(req.datasets).length > 0) {
+      await runtime.runPythonAsync(buildDatasetWriteCode(req.datasets));
+    }
     await runtime.runPythonAsync(req.code);
     const result: RunResult = { ok: true, stdout: output.join('\n') };
 

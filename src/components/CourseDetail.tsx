@@ -24,11 +24,13 @@ export interface CourseHighlight {
 }
 
 interface Props {
-  course: 'python' | 'sql' | 'javascript';
+  course: string;
   title: string;
   subtitle: string;
   level: string;
   videoSrc: string;
+  prerequisites?: string[];
+  status?: string;
   chapters: CourseChapterItem[];
   topics: string[];
   highlights: CourseHighlight[];
@@ -41,6 +43,8 @@ export default function CourseDetail({
   subtitle,
   level,
   videoSrc,
+  prerequisites = [],
+  status = 'aktif',
   chapters,
   topics,
   highlights,
@@ -183,6 +187,11 @@ export default function CourseDetail({
             <span className="font-pixel-ui rounded-md border border-[var(--pixel-rune)]/60 bg-[var(--pixel-panel)]/90 px-3 py-1 text-xs font-semibold tracking-widest text-[var(--pixel-rune-text)] uppercase">
               Course
             </span>
+            {status === 'segera' && (
+              <span className="font-pixel-ui rounded-md border border-[var(--pixel-accent)]/70 bg-[var(--pixel-panel)]/90 px-3 py-1 text-xs font-semibold tracking-wider text-[var(--pixel-accent)] uppercase">
+                Segera Hadir
+              </span>
+            )}
           </div>
 
           <h1 className="font-pixel-display text-3xl leading-tight text-[var(--pixel-text)] sm:text-5xl">
@@ -191,8 +200,12 @@ export default function CourseDetail({
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--pixel-text-secondary)] sm:text-base">
             {subtitle}
           </p>
+          <p className="mt-2.5 text-xs font-medium text-[var(--pixel-muted)] sm:text-sm">
+            <span className="text-[var(--pixel-accent-soft)]">Prasyarat:</span>{' '}
+            {prerequisites.length > 0 ? prerequisites.join(', ') : 'Tidak ada (terbuka untuk pemula)'}
+          </p>
 
-          {targetChapter && (
+          {targetChapter ? (
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <a
                 href={`/${course}/${targetChapter.slug}`}
@@ -201,6 +214,16 @@ export default function CourseDetail({
                 <PixelIcon name="run" className="size-4" />
                 <span>{hasProgress ? 'Lanjutkan Belajar' : 'Mulai Belajar'}</span>
               </a>
+              <a
+                href="/#katalog"
+                className="stone-btn font-pixel-ui inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"
+              >
+                <PixelIcon name="list" className="size-4" />
+                <span>Semua Kursus</span>
+              </a>
+            </div>
+          ) : (
+            <div className="mt-6 flex flex-wrap items-center gap-4">
               <a
                 href="/#katalog"
                 className="stone-btn font-pixel-ui inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"
@@ -233,6 +256,22 @@ export default function CourseDetail({
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_320px]">
           {/* LEFT: Chapter Timeline Accordion */}
           <div className="relative rounded-lg border-2 border-[var(--pixel-border)] bg-[var(--pixel-panel)] p-4 sm:p-6">
+            {chapters.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-[var(--pixel-border)] bg-[var(--pixel-editor)] p-6 text-center">
+                <p className="font-pixel-ui text-base font-semibold text-[var(--pixel-text)]">
+                  Materi bab sedang disiapkan
+                </p>
+                <p className="mt-2 text-sm text-[var(--pixel-muted)]">
+                  Kurikulum {title} sudah terdaftar dan bab-bab interaktifnya akan segera hadir. Sementara itu, kamu bisa bereksperimen bebas di Playground.
+                </p>
+                <a
+                  href="/playground"
+                  className="stone-btn stone-btn-rune stone-btn-compact font-pixel-ui mt-4 inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold"
+                >
+                  Buka Playground
+                </a>
+              </div>
+            ) : (
             <div className="relative space-y-5">
               {/* Vertical timeline line */}
               <div
@@ -365,6 +404,7 @@ export default function CourseDetail({
                 );
               })}
             </div>
+            )}
           </div>
 
           {/* RIGHT SIDEBAR */}

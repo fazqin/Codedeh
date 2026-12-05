@@ -6,10 +6,21 @@ import { getAppName } from '../../lib/config';
 import { sortChapters, type ChapterSummary } from '../../lib/chapter-navigation';
 
 export async function getStaticPaths() {
-  const chapters = await getCollection('courses');
+  const [metaEntries, chapters] = await Promise.all([
+    getCollection('coursesMeta'),
+    getCollection('courses'),
+  ]);
   if (chapters.length === 0) {
     throw new Error('Koleksi courses kosong. Pastikan src/content/courses berisi file MDX dan loader glob terkonfigurasi.');
   }
+
+  const courseOrder = Object.fromEntries(
+    metaEntries.map((entry) => [entry.data.slug, entry.data.order]),
+  );
+  const runtimeByCourse = Object.fromEntries(
+    metaEntries.map((entry) => [entry.data.slug, entry.data.runtime]),
+  );
+
   const allChapters: ChapterSummary[] = sortChapters(
     chapters.map((item) => ({
       course: item.data.course,
@@ -17,14 +28,20 @@ export async function getStaticPaths() {
       slug: item.data.slug,
       title: item.data.title,
     })),
+    courseOrder,
   );
   return chapters.map((chapter) => ({
     params: { course: chapter.data.course, slug: chapter.data.slug },
-    props: { chapter, allChapters },
+    props: {
+      chapter,
+      allChapters,
+      courseOrder,
+      runtime: runtimeByCourse[chapter.data.course] ?? (chapter.data.course === 'sql' ? 'sql' : 'python'),
+    },
   }));
 }
 
-const { chapter, allChapters } = Astro.props;
+const { chapter, allChapters, courseOrder, runtime } = Astro.props;
 const { Content } = await render(chapter);
 const appName = getAppName();
 ---
@@ -33,6 +50,8 @@ const appName = getAppName();
   <main class="flex min-h-0 flex-1 flex-col">
     <ChapterWorkspace
       course={chapter.data.course}
+      runtime={runtime}
+      courseOrder={courseOrder}
       chapterSlug={chapter.data.slug}
       chapterTitle={chapter.data.title}
       chapterNumber={chapter.data.chapter}

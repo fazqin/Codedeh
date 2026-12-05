@@ -1,0 +1,40 @@
+{
+  "slug": "python-menengah",
+  "title": "Python Menengah",
+  "description": "Pembersihan teks, list & kontrol loop, comprehension, dictionary bersarang, lambda, validasi error, CSV/JSON, stdlib data, dan dasar OOP.",
+  "order": 2,
+  "prerequisites": ["Python Fondasi"],
+  "status": "aktif",
+  "runtime": "python",
+  "level": "MENENGAH",
+  "videoSrc": "/Python_inter.mp4",
+  "topics": [
+    "Manipulasi string, slicing, & pembersihan teks",
+    "List lanjutan, kontrol loop (enumerate/zip), & comprehension",
+    "Dictionary bersarang, lambda, & validasi data (raise)",
+    "Olah dataset CSV/JSON, datetime, statistics, & Counter",
+    "Dasar OOP (@dataclass) & pipeline ETL mini"
+  ],
+  "highlights": [
+    {
+      "title": "Bersihkan Baris CSV Kotor",
+      "code": "harga_teks = \" Rp 150.000 \"\nharga = int(harga_teks.replace(\"Rp\", \"\").replace(\".\", \"\").strip())\nprint(f\"Rp{harga:,}\")",
+      "output": "Rp150,000"
+    },
+    {
+      "title": "Comprehension & Filter Data",
+      "code": "nilai = [88, 57, 72, 64, 91]\nlulus = [n for n in nilai if n >= 70]\nprint(lulus, all(n >= 50 for n in nilai))",
+      "output": "[88, 72, 91] True"
+    },
+    {
+      "title": "Baca Dataset dengan DictReader",
+      "code": "import csv\nwith open(\"penjualan.csv\", \"r\", encoding=\"utf-8\", newline=\"\") as f:\n    baris = next(csv.DictReader(f))\nprint(baris[\"produk\"], baris[\"kota\"])",
+      "output": "Notebook Bandung"
+    },
+    {
+      "title": "Model Data dengan Dataclass",
+      "code": "from dataclasses import dataclass\n\n@dataclass\nclass Transaksi:\n    produk: str\n    jumlah: int\n    harga: int\n    def total(self) -> int:\n        return self.jumlah * self.harga\n\nprint(Transaksi(\"Notebook\", 3, 25000).total())",
+      "output": "75000"
+    }
+  ]
+}

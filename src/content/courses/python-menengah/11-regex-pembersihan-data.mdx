@@ -1,0 +1,147 @@
+---
+course: python-menengah
+chapter: 11
+slug: regex-pembersihan-data
+title: Regex untuk pembersihan data (Opsional)
+exercises:
+  - id: py-m-11-01
+    instruction: |
+      Buat fungsi `ekstrak_angka(teks)` memakai `re.findall()` untuk mengambil seluruh angka dari string harga kotor menjadi satu `int`.
+
+      **Contoh serupa:**
+      ```python
+      import re
+
+      def ambil_digit_teks(kode):
+          bagian = re.findall(r"\d+", kode)
+          return "".join(bagian) if bagian else None
+
+      print(ambil_digit_teks("ID-04-2025"), ambil_digit_teks("KOSONG"))
+      ```
+      Output:
+      ```text
+      042025 None
+      ```
+
+      **Langkah:**
+      1. Impor modul `re` dan panggil `re.findall(r"\d+", teks)`.
+      2. Jika tidak ada angka yang ditemukan (`not bagian`), kembalikan `None`.
+      3. Jika ditemukan, gabungkan list digit dengan `"".join(bagian)` lalu ubah menjadi `int(...)`.
+    starter: |
+      import re
+
+      def ekstrak_angka(teks):
+          bagian = re.findall(___, teks)
+          # Kembalikan int dari gabungan digit, atau None bila tidak ada digit
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(ekstrak_angka), ekstrak_angka("Rp 150.000,-") == 150000, ekstrak_angka("25.000") == 25000, ekstrak_angka("Gratis") is None, ekstrak_angka("SKU-09-qty-12") == 912]), "ekstrak_angka harus mengembalikan int gabungan seluruh digit atau None jika tidak ada digit")
+    hints:
+      - |
+        Pola regex untuk satu atau lebih digit berurutan adalah raw string `r"\d+"`.
+      - |
+        Cek `if not bagian: return None` sebelum menggabungkan hasil `re.findall(...)`.
+      - |
+        Gunakan `return int("".join(bagian))` untuk menyatukan digit menjadi angka bulat.
+    solution: |
+      import re
+
+      def ekstrak_angka(teks):
+          bagian = re.findall(r"\d+", teks)
+          if not bagian:
+              return None
+          return int("".join(bagian))
+  - id: py-m-11-02
+    instruction: |
+      Buat fungsi `rapikan_spasi(teks)` menggunakan `re.sub()` untuk mengganti spasi berlebih, tab, dan baris baru menjadi satu spasi tunggal.
+
+      **Langkah:**
+      1. Bersihkan spasi di awal dan akhir string dengan `teks.strip()`.
+      2. Ganti setiap rangkaian whitespace (`r"\s+"`) menjadi satu spasi `" "` memakai `re.sub(...)`.
+      3. Kembalikan hasilnya (untuk string kosong/spasi saja, hasilnya `""`).
+    starter: |
+      import re
+
+      def rapikan_spasi(teks):
+          # Normalkan whitespace berlebih menjadi satu spasi memakai re.sub()
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(rapikan_spasi), rapikan_spasi("  Alya   Putri\t\nInformatika  ") == "Alya Putri Informatika", rapikan_spasi("   Bandung   ") == "Bandung", rapikan_spasi("   ") == ""]), "rapikan_spasi harus mengubah spasi ganda, tab, dan newline menjadi satu spasi tunggal")
+    hints:
+      - |
+        Token `r"\s+"` cocok dengan satu atau lebih karakter whitespace (spasi, tab `\t`, dan newline `\n`).
+      - |
+        Panggil `re.sub(r"\s+", " ", teks.strip())` agar tidak ada sisa spasi di tepi kiri maupun kanan.
+      - |
+        Cukup satu baris `return re.sub(r"\s+", " ", teks.strip())`.
+    solution: |
+      import re
+
+      def rapikan_spasi(teks):
+          teks_bersih = teks.strip()
+          hasil = re.sub(r"\s+", " ", teks_bersih)
+          return hasil
+  - id: py-m-11-03
+    instruction: |
+      Buat fungsi `ekstrak_kode_transaksi(teks)` menggunakan `re.search()` dan grup penangkap `(...)` untuk mengambil nomor transaksi 4 digit dan kode kota huruf besar.
+
+      **Langkah:**
+      1. Gunakan `re.search(r"TRX-(\d{4})-([A-Z]+)", teks)`.
+      2. Simpan hasilnya ke `cocok`; jika `cocok is None`, kembalikan `None`.
+      3. Jika cocok, kembalikan tuple dua string `(cocok.group(1), cocok.group(2))`.
+    starter: |
+      import re
+
+      def ekstrak_kode_transaksi(teks):
+          # Gunakan re.search dengan pola TRX-(\d{4})-([A-Z]+) dan tangani None dengan aman
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(ekstrak_kode_transaksi), ekstrak_kode_transaksi("Ref: TRX-0128-BDG lunas") == ("0128", "BDG"), ekstrak_kode_transaksi("TRX-9901-JKT") == ("9901", "JKT"), ekstrak_kode_transaksi("TRX-12-BDG") is None, ekstrak_kode_transaksi("tanpa kode") is None]), "ekstrak_kode_transaksi harus mengembalikan tuple (nomor_4_digit, kode_kota) atau None")
+    hints:
+      - |
+        Gunakan `r"TRX-(\d{4})-([A-Z]+)"` dengan dua pasang tanda kurung untuk membentuk grup 1 dan grup 2.
+      - |
+        Selalu cek `if cocok is None: return None` sebelum memanggil `.group(...)`.
+      - |
+        Tuple hasil bisa diambil dengan `(cocok.group(1), cocok.group(2))` atau `cocok.groups()`.
+    solution: |
+      import re
+
+      def ekstrak_kode_transaksi(teks):
+          cocok = re.search(r"TRX-(\d{4})-([A-Z]+)", teks)
+          if cocok is None:
+              return None
+          return cocok.group(1), cocok.group(2)
+---
+
+# Regex untuk pembersihan data (Opsional)
+
+> **Catatan:** Bab 11 ini bersifat **opsional** dan **bukan prasyarat** untuk Bab 12 (*Proyek Akhir*). Seluruh latihan Bab 12 tetap dapat diselesaikan memakai method string dan `try/except`.
+
+**Pola dasar dan raw string `r"..."`:** *Regular expression* (regex) lewat modul `re` memudahkan pencarian pola teks kompleks. Selalu tulis pola dengan awalan `r"..."` agar backslash seperti `\d` (digit), `\w` (alfanumerik), `\s` (spasi/tab/newline) tidak ditafsirkan sebagai escape string biasa. Pengukur jumlah `+` berarti satu atau lebih, `*` nol atau lebih, `?` opsional, `[...]` kelas karakter, dan `(...)` membentuk grup penangkap.
+
+**`search`/`match`, `findall`, dan `sub`:** `re.match()` memeriksa kecocokan dari awal string, sedangkan `re.search()` mencari di mana saja; keduanya mengembalikan objek match atau `None`, sehingga wajib diperiksa `if cocok is not None:` sebelum membaca `.group(1)`. Sementara itu, `re.findall()` mengembalikan list seluruh kecocokan dan `re.sub()` mengganti pola cocok dengan teks baru.
+
+```python
+import re
+
+teks = "Harga: Rp 150.000 (TRX-0128)"
+print(re.findall(r"\d+", teks))
+cocok = re.search(r"TRX-(\d{4})", teks)
+if cocok is not None:
+    print(cocok.group(1), re.sub(r"\D+", "", "Rp 25.000"))
+```
+
+**Output:**
+```text
+['150', '000', '0128']
+0128 25000
+```
+
+**Kesalahan umum:** Langsung memanggil `re.search(...).group(1)` tanpa mengecek `None` akan memicu `AttributeError` saat teks tidak cocok pola.

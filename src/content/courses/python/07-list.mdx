@@ -30,16 +30,51 @@ exercises:
       harga = [105.0, 103.5, 108.25]
       print(len(harga))
   - id: py-07-03
-    instruction: Tambahkan 91 ke list `nilai`.
-    starter: nilai = [88, 72, 64]
+    instruction: |
+      Tambahkan 91 ke list `nilai`.
+    starter: |
+      nilai = [88, 72, 64]
     check:
       type: custom
-      code: (nilai == [88, 72, 64, 91], "nilai harus berisi 88, 72, 64, 91")
+      code: |
+        (nilai == [88, 72, 64, 91], "nilai harus berisi 88, 72, 64, 91")
     hints:
-      - Gunakan method `append()`.
+      - |
+        Gunakan method `append()`.
     solution: |
       nilai = [88, 72, 64]
       nilai.append(91)
+  - id: py-07-04
+    instruction: |
+      Ringkas daftar `nilai = [88, 72, 64, 91]` menggunakan `sum()`, `min()`, `max()`, serta cek keanggotaan dengan `in` dan `not in`.
+
+      1. Hitung `total = sum(nilai)`, `terendah = min(nilai)`, dan `tertinggi = max(nilai)`.
+      2. Simpan hasil cek apakah `100` ada di `nilai` (`100 in nilai`) ke `ada_100`.
+      3. Simpan hasil cek apakah `0` tidak ada di `nilai` (`0 not in nilai`) ke `tidak_ada_nol`.
+      4. Cetak `total`.
+    starter: |
+      nilai = [88, 72, 64, 91]
+      # 1. Hitung total (sum), terendah (min), dan tertinggi (max)
+      # 2. Cek ada_100 (in) dan tidak_ada_nol (not in), lalu cetak total
+    check:
+      type: custom
+      code: |
+        (total == 315 and terendah == 64 and tertinggi == 91 and ada_100 is False and tidak_ada_nol is True, "Pastikan total=315, terendah=64, tertinggi=91, ada_100=False, dan tidak_ada_nol=True")
+    hints:
+      - |
+        Gunakan `sum(nilai)`, `min(nilai)`, dan `max(nilai)` untuk menghitung jumlah, nilai terkecil, dan nilai terbesar secara langsung.
+      - |
+        Operator `in` memeriksa apakah sebuah nilai berada di dalam list, sedangkan `not in` kebalikannya. Keduanya menghasilkan `True` atau `False`.
+      - |
+        Setelah kelima variabel terisi, panggil `print(total)` di baris terakhir.
+    solution: |
+      nilai = [88, 72, 64, 91]
+      total = sum(nilai)
+      terendah = min(nilai)
+      tertinggi = max(nilai)
+      ada_100 = 100 in nilai
+      tidak_ada_nol = 0 not in nilai
+      print(total)
 ---
 
 # List
@@ -48,7 +83,7 @@ Di bab ini kamu akan belajar menyimpan banyak data secara berurutan di dalam sat
 
 **`list`** dibuat dengan kurung siku `[...]` dan tiap elemen dipisahkan koma, misalnya `nilai = [88, 72, 64]`. Untuk mengambil satu elemen, tuliskan posisinya—yang disebut **indeks** (*index*)—di dalam kurung siku. Ingat bahwa indeks di Python selalu **dimulai dari `0`**, bukan `1`. Jadi `nilai[0]` adalah `88`, dan `nilai[1]` adalah `72`. Kamu juga bisa mengubah elemen tertentu secara langsung, misalnya `nilai[2] = 70`.
 
-Untuk mengetahui banyaknya elemen di dalam `list`, gunakan fungsi **`len()`** (*length*), misalnya `len(nilai)` menghasilkan `3`. Jika ada data baru masuk, gunakan method **`.append()`** untuk menambahkannya ke posisi paling akhir, misalnya `nilai.append(91)`.
+Untuk mengetahui banyaknya elemen di dalam `list`, gunakan fungsi **`len()`** (*length*), misalnya `len(nilai)` menghasilkan `3`. Untuk list angka, Python juga menyediakan **`sum()`** (total seluruh elemen), **`min()`** (nilai terkecil), dan **`max()`** (nilai terbesar). Untuk mengecek apakah suatu nilai ada di dalam list, pakai operator keanggotaan **`in`** atau **`not in`** (hasilnya boolean `True`/`False`). Jika ada data baru masuk, gunakan method **`.append()`** untuk menambahkannya ke posisi paling akhir, misalnya `nilai.append(91)`.
 
 ```python
 nilai = [88, 72, 64]
@@ -74,15 +109,19 @@ Contoh berikut memperlihatkan cara menambahkan data harga penutupan saham baru k
 harga = [105.0, 103.5, 108.25]
 harga.append(109.75)
 
-print(harga)
 print(f"Total hari pengamatan: {len(harga)}")
+print(f"Terendah: {min(harga)}, Tertinggi: {max(harga)}")
+print(f"Jumlah harga: {sum(harga)}")
+print(105.0 in harga, 99.0 not in harga)
 ```
 
 **Output:**
 
 ```text
-[105.0, 103.5, 108.25, 109.75]
 Total hari pengamatan: 4
+Terendah: 103.5, Tertinggi: 109.75
+Jumlah harga: 426.5
+True True
 ```
 
 **Kesalahan umum:** Mengakses elemen pertama memakai indeks `1` (`nilai[1]` mengambil elemen kedua), atau mengakses indeks yang melebihi panjang list seperti `nilai[3]` pada list berisi 3 item (`IndexError`). Hati-hati juga: `nilai.append(91)` langsung mengubah list aslinya dan tidak perlu ditulis `nilai = nilai.append(91)`.

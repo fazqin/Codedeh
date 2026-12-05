@@ -1,0 +1,219 @@
+---
+course: python-menengah
+chapter: 1
+slug: manipulasi-string-teks
+title: Manipulasi string dan pembersihan teks
+exercises:
+  - id: py-m-01-01
+    instruction: |
+      Bersihkan teks nama kota kotor dan ambil huruf terakhirnya memakai slicing atau indeks negatif.
+
+      **Contoh serupa:**
+      ```python
+      mentah = "  jakarta \n"
+      bersih = mentah.strip().title()
+      akhir = bersih[-1]
+      print(bersih, akhir)
+      ```
+      Output:
+      ```text
+      Jakarta a
+      ```
+
+      **Langkah:**
+      1. Bersihkan spasi dan baris baru pada `kota_kotor` (`"  bandung \n"`) lalu ubah ke Title Case ke variabel `kota_bersih`.
+      2. Ambil 3 huruf pertama dari `kota_bersih` menggunakan slicing (`[0:3]` atau `[:3]`) ke variabel `awalan`.
+      3. Cetak `kota_bersih` dan `awalan`.
+    starter: |
+      kota_kotor = "  bandung \n"
+      # 1. Bersihkan spasi/newline dan ubah ke Title Case ke variabel kota_bersih
+      kota_bersih = ___
+      # 2. Ambil 3 huruf pertama kota_bersih ke variabel awalan
+      awalan = ___
+      # 3. Cetak kota_bersih dan awalan
+    check:
+      type: custom
+      code: |
+        (kota_bersih == "Bandung" and awalan == "Ban", "kota_bersih harus 'Bandung' dan awalan harus 'Ban'")
+    hints:
+      - |
+        Gunakan `.strip()` untuk menghapus spasi dan `\n` di tepi teks, lalu rangkai dengan `.title()`.
+      - |
+        Untuk mengambil 3 karakter pertama, gunakan slicing `kota_bersih[:3]` pada kerangka `awalan = ___`.
+      - |
+        Pastikan `kota_bersih` bernilai `"Bandung"` dan `awalan` bernilai `"Ban"`.
+    solution: |
+      kota_kotor = "  bandung \n"
+      kota_bersih = kota_kotor.strip().title()
+      awalan = kota_bersih[:3]
+      print(kota_bersih, awalan)
+  - id: py-m-01-02
+    instruction: |
+      Buat fungsi untuk membersihkan teks harga berimbuhan `"Rp"` dan pemisah ribuan menjadi bilangan bulat.
+
+      **Contoh serupa:**
+      ```python
+      def bersihkan_angka(teks):
+          rapi = teks.replace("IDR", "").replace(".", "").strip()
+          return int(rapi)
+
+      print(bersihkan_angka(" IDR 45.000 "))
+      ```
+      Output:
+      ```text
+      45000
+      ```
+
+      **Langkah:**
+      1. Definisikan fungsi `bersihkan_harga(teks)`.
+      2. Hapus `"Rp"` dan tanda titik `"."` memakai `.replace(...)`, lalu buang spasi tepi dengan `.strip()`.
+      3. Konversi hasilnya ke `int` dan kembalikan dengan `return`.
+    starter: |
+      def bersihkan_harga(teks):
+          # Hapus "Rp", titik ".", dan spasi tepi, lalu kembalikan int(...)
+          pass
+    check:
+      type: custom
+      code: |
+        (callable(bersihkan_harga) and bersihkan_harga(" Rp 150.000 ") == 150000 and bersihkan_harga("Rp25.000") == 25000 and bersihkan_harga(" 5000 ") == 5000, "bersihkan_harga harus mengembalikan int untuk ' Rp 150.000 ', 'Rp25.000', dan ' 5000 '")
+    hints:
+      - |
+        Method `.replace(lama, baru)` dapat dirangkai dua kali untuk mengganti `"Rp"` dan `"."` menjadi string kosong `""`.
+      - |
+        Panggil `.strip()` sesudah `.replace(...)`, lalu bungkus dengan `int(...)`.
+      - |
+        Hapus `pass` dan kembalikan hasil `int(...)` memakai `return`.
+    solution: |
+      def bersihkan_harga(teks):
+          bersih = teks.replace("Rp", "").replace(".", "").strip()
+          return int(bersih)
+  - id: py-m-01-03
+    instruction: |
+      Baca satu baris data mahasiswa berformat CSV kotor dari `input()`, pecah kolomnya, rapikan teks, lalu cetak ringkasannya.
+
+      **Contoh serupa:**
+      ```python
+      baris = input()
+      bagian = baris.split(",")
+      kota = bagian[0].strip().title()
+      jumlah = bagian[1].strip()
+      print(f"{kota}: {jumlah}")
+      ```
+      Output (masukan `  surabaya , 12 `):
+      ```text
+      Surabaya: 12
+      ```
+
+      **Langkah:**
+      1. Baca satu baris masukan dengan `input()` lalu pecah di tanda koma `","` memakai `.split(",")`.
+      2. Bersihkan spasi dan normalkan huruf `nama` (kolom 0) serta `jurusan` (kolom 1) menjadi Title Case, lalu bersihkan spasi pada `nilai` (kolom 2).
+      3. Cetak persis dalam format `<Nama> (<Jurusan>) - Nilai: <Nilai>`.
+    starter: |
+      # 1. Baca baris dari input() dan pecah dengan .split(",")
+      # 2. Rapikan nama (.strip().title()), jurusan (.strip().title()), dan nilai (.strip())
+      # 3. Cetak: <Nama> (<Jurusan>) - Nilai: <Nilai>
+    check:
+      type: stdout
+      cases:
+        - stdin: "  alya , informatika , 88 "
+          expected: "Alya (Informatika) - Nilai: 88"
+        - stdin: " bima , STATISTIKA , 72"
+          expected: "Bima (Statistika) - Nilai: 72"
+        - stdin: "citra, sains data , 64"
+          expected: "Citra (Sains Data) - Nilai: 64"
+    hints:
+      - |
+        Setelah `bagian = input().split(",")`, akses tiap kolom memakai `bagian[0]`, `bagian[1]`, dan `bagian[2]`.
+      - |
+        Terapkan `.strip().title()` pada `bagian[0]` dan `bagian[1]`, serta `.strip()` pada `bagian[2]`.
+      - |
+        Cetak hasil akhir dengan `f"{nama} ({jurusan}) - Nilai: {nilai}"`.
+    solution: |
+      bagian = input().split(",")
+      nama = bagian[0].strip().title()
+      jurusan = bagian[1].strip().title()
+      nilai = bagian[2].strip()
+      print(f"{nama} ({jurusan}) - Nilai: {nilai}")
+  - id: py-m-01-04
+    instruction: |
+      Gabungkan pemecahan string, slicing kode transaksi, pengecekan awalan, pembersihan teks, dan pemformatan angka `f-string`.
+
+      **Contoh serupa:**
+      ```python
+      def format_item(teks):
+          kode, barang, qty, harga = teks.split("|")
+          kode = kode.strip()
+          nomor = kode[4:] if kode.startswith("ORD-") else kode
+          total = int(qty.strip()) * float(harga.strip())
+          return f"{barang.strip().title()} (#{nomor}): Rp{total:,.2f}"
+
+      print(format_item(" ORD-009 | pulpen | 2 | 5000.5 "))
+      ```
+      Output:
+      ```text
+      Pulpen (#009): Rp10,001.00
+      ```
+
+      **Langkah:**
+      1. Buat fungsi `ringkas_transaksi(baris_teks)` yang memecah string pada pemisah `"|"` (4 bagian: kode, produk, jumlah, harga).
+      2. Jika `kode` setelah `.strip()` diawali `"TRX-"` (`.startswith("TRX-")`), potong angkanya memakai slicing `kode[4:]` ke `nomor`; jika tidak, pakai `kode` apa adanya.
+      3. Ubah `produk` menjadi Title Case tanpa spasi tepi, hitung `total = int(...) * float(...)`, lalu kembalikan format `<Produk> (#<Nomor>): Rp<Total:,.2f>`.
+    starter: |
+      def ringkas_transaksi(baris_teks):
+          # 1. Pecah baris_teks dengan "|" menjadi 4 bagian lalu .strip() masing-masing
+          # 2. Ambil nomor pakai .startswith("TRX-") dan slicing [4:]
+          # 3. Hitung total dan kembalikan format "<Produk> (#<Nomor>): Rp<Total:,.2f>"
+          pass
+    check:
+      type: custom
+      code: |
+        (callable(ringkas_transaksi) and ringkas_transaksi(" TRX-001 | notebook | 3 | 25000.5 ") == "Notebook (#001): Rp75,001.50" and ringkas_transaksi("MAN-12 | mouse pad | 2 | 50000") == "Mouse Pad (#MAN-12): Rp100,000.00", "ringkas_transaksi harus memformat produk, nomor transaksi, dan Rp total:,.2f dengan tepat")
+    hints:
+      - |
+        Gunakan `bagian = baris_teks.split("|")`, lalu bersihkan tiap elemen `bagian[0]`, `bagian[1]`, `bagian[2]`, dan `bagian[3]` memakai `.strip()`.
+      - |
+        Gunakan `kode.startswith("TRX-")` untuk memeriksa awalan, lalu slicing `kode[4:]` untuk mengambil bagian setelah `"TRX-"`.
+      - |
+        Konversi jumlah dengan `int(...)` dan harga dengan `float(...)`, lalu kembalikan `f"{produk} (#{nomor}): Rp{total:,.2f}"`.
+    solution: |
+      def ringkas_transaksi(baris_teks):
+          bagian = baris_teks.split("|")
+          kode = bagian[0].strip()
+          produk = bagian[1].strip().title()
+          jumlah = int(bagian[2].strip())
+          harga = float(bagian[3].strip())
+          nomor = kode[4:] if kode.startswith("TRX-") else kode
+          total = jumlah * harga
+          return f"{produk} (#{nomor}): Rp{total:,.2f}"
+---
+
+# Manipulasi string dan pembersihan teks
+
+Di bab ini kamu akan mengolah data teks mentah agar siap dihitung, karena baris data dari file atau formulir sering memiliki spasi berlebih, huruf besar-kecil acak, atau imbuhan mata uang. Di Beginner Bab 3 kamu sudah memakai `str()`, dan sekarang kita masuk ke operasi teks lebih dalam.
+
+**Indexing negatif dan slicing:** Kamu dapat membaca huruf dari belakang memakai indeks negatif (`teks[-1]` untuk karakter terakhir) atau memotong rentang karakter dengan pola `teks[awal:batas:langkah]`. Contohnya, `"TRX-001"[4:]` mengambil `"001"`, sedangkan `"Bandung"[:3]` mengambil `"Ban"`.
+
+**Method pembersihan teks:** String Python tidak berubah di tempat, melainkan mengembalikan string baru. Gunakan `.strip()` untuk menghapus spasi/newline di tepi, `.lower()`, `.upper()`, atau `.title()` untuk menyeragamkan kapitalisasi, serta `.replace(lama, baru)` untuk membuang karakter seperti `"Rp"` atau titik ribuan.
+
+**Pemecahan dan pengecekan:** Gunakan `.split(pemisah)` untuk memecah satu baris teks menjadi `list`, serta `.startswith(awalan)` atau `.endswith(akhiran)` untuk memeriksa pola ujung teks.
+
+**Format `f-string`:** Kamu bisa mengatur tampilan angka langsung di dalam kurung kurawal, misalnya `f"Rp{total:,.2f}"` untuk memberi koma pemisah ribuan dan dua angka desimal.
+
+```python
+baris = " TRX-001 |  alat tulis | Rp 25.000 "
+bagian = baris.split("|")
+kode = bagian[0].strip()
+nomor = kode[4:] if kode.startswith("TRX-") else kode
+kategori = bagian[1].strip().title()
+harga = int(bagian[2].replace("Rp", "").replace(".", "").strip())
+
+print(f"#{nomor} {kategori}: Rp{harga:,.2f}")
+```
+
+**Output:**
+
+```text
+#001 Alat Tulis: Rp25,000.00
+```
+
+**Kesalahan umum:** Memanggil `kota.strip()` tanpa menyimpannya kembali ke variabel membuat perubahan hilang karena method string selalu mengembalikan string baru (`kota = kota.strip()`). Selain itu, memakai slicing dengan indeks terlalu panjang seperti `teks[10:]` tidak memicu error, melainkan menghasilkan string kosong `""`.

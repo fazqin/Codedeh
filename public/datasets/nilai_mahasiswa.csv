@@ -4,3 +4,19 @@ mahasiswa_id,nama,jurusan,semester,nilai_akhir,status
 3,Citra,Informatika,4,64,remedial
 4,Deni,Sains Data,1,91,lulus
 5,Eka,Statistika,4,57,remedial
+6, Fajar ,INFORMATIKA,3,79,LULUS
+7,Gita,sains data,2,84,Lulus
+
+8,Hadi,Statistika ,6,,remedial
+9,Intan,Informatika,1,N/A,lulus
+10,Joko, Sains Data ,4,120,lulus
+11,Kiki,informatika,2,-5,remedial
+3,Citra,Informatika,4,64,remedial
+12,Laras,Statistika,3,76,lulus
+13,Mira,Sains Data,5,95,LULUS
+14, Nando,Informatika,1,68,Remedial
+15,Oki,Statistika,2,81,lulus
+16,Putri,Sains Data ,4,74,lulus
+17,Rafi,INFORMATIKA,6,62,remedial
+18,Sinta,Statistika,1,,
+19,Tono,Sains Data,3,89,lulus

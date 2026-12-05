@@ -2,6 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { extractFrontmatter } from '../src/lib/frontmatter';
+import { loadDatasetsFromDisk } from '../src/lib/datasets-node';
 import { executePython, type PythonRuntime } from '../src/lib/runners/python-runtime';
 import { executeSql } from '../src/lib/runners/sql-runtime';
 import { evaluateExercise } from '../src/lib/exercise-runner';
@@ -90,6 +91,14 @@ const CASES: Record<string, TestCase> = {
     wrong: 'skor_teks = "85"\nbonus_teks = "2.5"\nskor = float(skor_teks)\nbonus = float(bonus_teks)\nis_lulus = True\nringkasan = f"Skor: {skor} (+{bonus}), Lulus: {is_lulus}"\n',
     wrongNote: 'skor dikonversi jadi float (85.0), bukan int (85)',
   },
+  'py-03-04': {
+    alt1: "kode = 104\nawalan = 'PRD-'\nlabel = awalan + str(kode)\nprint(label, type(label))\n",
+    alt1Note: 'Pakai tanda kutip tunggal dan satu panggilan print()',
+    alt2: 'kode = 104\nawalan = "PRD-"\nkode_teks = str(kode)\nlabel = f"{awalan}{kode_teks}"\nprint(label)\nprint(type(label))\n',
+    alt2Note: 'Konversi str(kode) ke variabel perantara lalu f-string',
+    wrong: 'kode = 104\nawalan = "PRD-"\nlabel = awalan + kode\nprint(label)\n',
+    wrongNote: 'Menggabungkan str dan int dengan + tanpa str() memicu TypeError',
+  },
   'py-04-01': {
     alt1: 'jumlah = 3\nharga = 25000\npotongan = 10000\nsubtotal = harga * jumlah\ntotal_bayar = subtotal - potongan\nprint(total_bayar)\n',
     alt1Note: 'Urutan perkalian dibalik',
@@ -106,13 +115,14 @@ const CASES: Record<string, TestCase> = {
     wrong: 'n1 = 78\nn2 = 86\nn3 = 91\nrata_rata = n1 + n2 + n3 / 3\nstatus = "lulus" if rata_rata >= 80 else "remedial"\n',
     wrongNote: 'Lupa tanda kurung sehingga hanya n3 dibagi 3 (194.333...)',
   },
+  // Alasan update py-04-03: instruksi diubah untuk melatih abs() dan round(..., 2) pada kasus penurunan harga saham.
   'py-04-03': {
-    alt1: 'buka = 200.0\ntutup = 216.0\nvolume = 1500\nselisih = tutup - buka\nkenaikan_persen = (selisih / buka) * 100\nsinyal_kuat = (kenaikan_persen >= 5) and (volume >= 1000)\narah = "turun" if tutup <= buka else "naik"\nringkasan = f"{arah} ({kenaikan_persen}%), kuat={sinyal_kuat}"\nprint(ringkasan)\n',
-    alt1Note: 'Hitung selisih dulu dan pakai tanda kurung pada and',
-    alt2: 'buka = 200.0\ntutup = 216.0\nvolume = 1500\nkenaikan_persen = ((tutup - buka) * 100) / buka\nsinyal_kuat = not (kenaikan_persen < 5 or volume < 1000)\narah = "naik" if buka < tutup else "turun"\nringkasan = arah + " (" + str(kenaikan_persen) + "%), kuat=" + str(sinyal_kuat)\n',
-    alt2Note: 'Hukum De Morgan dan konkatenasi string',
-    wrong: 'buka = 200.0\ntutup = 216.0\nvolume = 1500\nkenaikan_persen = tutup - buka / buka * 100\nsinyal_kuat = kenaikan_persen >= 5 and volume >= 1000\narah = "naik" if tutup > buka else "turun"\nringkasan = f"{arah} ({kenaikan_persen}%), kuat={sinyal_kuat}"\n',
-    wrongNote: 'Lupa tanda kurung pada (tutup - buka) sehingga kenaikan_persen menjadi 116.0',
+    alt1: 'buka = 210.0\ntutup = 195.0\nvolume = 1500\nselisih_harga = abs(buka - tutup)\nperubahan_persen = round(((tutup - buka) * 100) / buka, 2)\narah = "naik" if buka < tutup else "turun"\nsinyal_kuat = (abs(perubahan_persen) >= 5) and (volume >= 1000)\nringkasan = f"{arah} ({perubahan_persen}%), selisih={selisih_harga}, kuat={sinyal_kuat}"\nprint(ringkasan)\n',
+    alt1Note: 'Pakai abs(buka - tutup) dan tanda kurung tambahan pada round/and',
+    alt2: 'buka = 210.0\ntutup = 195.0\nvolume = 1500\nselisih = tutup - buka\nselisih_harga = abs(selisih)\nperubahan_persen = round((selisih / buka) * 100, 2)\narah = "turun" if tutup <= buka else "naik"\nsinyal_kuat = not (abs(perubahan_persen) < 5 or volume < 1000)\nringkasan = arah + " (" + str(perubahan_persen) + "%), selisih=" + str(selisih_harga) + ", kuat=" + str(sinyal_kuat)\nprint(ringkasan)\n',
+    alt2Note: 'Hukum De Morgan dan konkatenasi string dengan str()',
+    wrong: 'buka = 210.0\ntutup = 195.0\nvolume = 1500\nselisih_harga = tutup - buka\nperubahan_persen = (tutup - buka) / buka * 100\narah = "naik" if tutup > buka else "turun"\nsinyal_kuat = abs(perubahan_persen) >= 5 and volume >= 1000\nringkasan = f"{arah} ({perubahan_persen}%), selisih={selisih_harga}, kuat={sinyal_kuat}"\n',
+    wrongNote: 'Lupa memakai abs() (selisih negatif -15.0) dan round(..., 2)',
   },
   'py-04-04': {
     alt1: 'total_barang = 53\nkapasitas_dus = 12\njumlah_dus = total_barang // kapasitas_dus\nsisa_barang = total_barang - (jumlah_dus * kapasitas_dus)\nada_sisa = sisa_barang != 0\ncatatan = f"{jumlah_dus} dus penuh, sisa {sisa_barang}"\nprint(catatan)\n',
@@ -210,6 +220,15 @@ const CASES: Record<string, TestCase> = {
     wrong: 'nilai = [88, 72, 64]\nnilai.append("91")\n',
     wrongNote: 'Menambahkan string "91" bukan integer 91',
   },
+  // Latihan baru py-07-04 melatih sum(), min(), max(), in, dan not in.
+  'py-07-04': {
+    alt1: 'nilai = [88, 72, 64, 91]\ntotal = 88 + 72 + 64 + 91\nterendah = sorted(nilai)[0]\ntertinggi = sorted(nilai)[-1]\nada_100 = not (100 not in nilai)\ntidak_ada_nol = not (0 in nilai)\nprint(total)\n',
+    alt1Note: 'Pakai sorted() dan negasi logika untuk in/not in',
+    alt2: 'nilai = [88, 72, 64, 91]\ntotal = sum(nilai)\nterendah = min(nilai)\ntertinggi = max(nilai)\nada_100 = 100 in [88, 72, 64, 91]\ntidak_ada_nol = 0 not in [88, 72, 64, 91]\nprint(f"{total}")\n',
+    alt2Note: 'Pakai sum/min/max dan cek in/not in langsung pada literal',
+    wrong: 'nilai = [88, 72, 64, 91]\ntotal = sum(nilai)\nterendah = max(nilai)\ntertinggi = min(nilai)\nada_100 = 100 in nilai\ntidak_ada_nol = 0 in nilai\n',
+    wrongNote: 'Tertukar min/max dan memakai in alih-alih not in untuk tidak_ada_nol',
+  },
   'py-08-01': {
     alt1: 'transaksi = [75000, 170000, 50000]\nprint(sum(transaksi))\n',
     alt1Note: 'Pakai fungsi bawaan sum()',
@@ -265,6 +284,15 @@ const CASES: Record<string, TestCase> = {
     alt2Note: 'Tuple packing tanpa tanda kurung',
     wrong: 'koordinat = [6.9, 107.6]\n',
     wrongNote: 'List, bukan tuple',
+  },
+  // Latihan baru py-09-04 melatih mutasi dict d[k]=v dan .keys()/.values()/.items().
+  'py-09-04': {
+    alt1: 'stok = {"Notebook": 10, "Mouse": 5}\nstok["Mouse"] = 8\nstok["Keyboard"] = 3\ndaftar_kunci = [k for k in stok.keys()]\ndaftar_nilai = [v for v in stok.values()]\ndaftar_item = [item for item in stok.items()]\n',
+    alt1Note: 'Mengonversi view keys/values/items ke list dengan comprehension',
+    alt2: 'stok = dict(Notebook=10, Mouse=5)\nstok.update({"Mouse": 8, "Keyboard": 3})\ndaftar_kunci = list(stok.keys())\ndaftar_nilai = list(stok.values())\ndaftar_item = list(stok.items())\n',
+    alt2Note: 'Memakai .update() lalu list(keys/values/items)',
+    wrong: 'stok = {"Notebook": 10, "Mouse": 5}\nstok["Keyboard"] = 3\ndaftar_kunci = list(stok.keys())\ndaftar_nilai = list(stok.values())\ndaftar_item = list(stok.items())\n',
+    wrongNote: 'Lupa memperbarui stok["Mouse"] menjadi 8',
   },
   'py-10-01': {
     alt1: 'def total_harga(jumlah, harga):\n    hasil = jumlah * harga\n    return hasil\ntotal = total_harga(3, 25000)\n',
@@ -345,6 +373,336 @@ const CASES: Record<string, TestCase> = {
     alt2Note: 'Pakai StringIO.readlines()',
     wrong: 'laporan = "Alya,88\\nBima,72"\nprint(len(laporan))\n',
     wrongNote: 'Menghitung jumlah karakter, bukan jumlah baris',
+  },
+
+  // === PYTHON MENENGAH (BATCH 1: BAB 1-4) ===
+  'py-m-01-01': {
+    alt1: 'kota_kotor = "  bandung \\n"\nbersih = kota_kotor.strip()\nkota_bersih = bersih.lower().capitalize()\nawalan = kota_bersih[0:3]\nprint(kota_bersih, awalan)\n',
+    alt1Note: 'Pakai .capitalize() setelah .strip() dan slicing eksplisit [0:3]',
+    alt2: 'kota_kotor = "  bandung \\n"\nkota_bersih = kota_kotor.lstrip().rstrip().title()\nawalan = kota_bersih[:-4]\n',
+    alt2Note: 'Pakai .lstrip().rstrip() dan negative slicing [:-4]',
+    wrong: 'kota_kotor = "  bandung \\n"\nkota_bersih = kota_kotor.strip()\nawalan = kota_bersih[:3]\n',
+    wrongNote: 'Lupa mengubah ke Title Case (tetap "bandung")',
+  },
+  'py-m-01-02': {
+    alt1: 'def bersihkan_harga(teks):\n    t = teks.strip()\n    if t.startswith("Rp"):\n        t = t[2:]\n    return int(t.replace(".", "").strip())\n',
+    alt1Note: 'Hapus awalan "Rp" pakai startswith + slicing [2:]',
+    alt2: 'def bersihkan_harga(teks):\n    s = teks.replace("Rp", "").replace(".", "").replace(" ", "")\n    return int(s)\n',
+    alt2Note: 'Hapus spasi memakai .replace(" ", "") selain .strip()',
+    wrong: 'def bersihkan_harga(teks):\n    return int(teks.replace("Rp", "").strip())\n',
+    wrongNote: 'Lupa menghapus titik pemisah ribuan "." sebelum int()',
+  },
+  'py-m-01-03': {
+    alt1: 'nama, jurusan, nilai = [x.strip() for x in input().split(",")]\nprint(f"{nama.title()} ({jurusan.title()}) - Nilai: {nilai}")\n',
+    alt1Note: 'Unpacking list comprehension dan format f-string',
+    alt2: 'baris = input().split(",")\nprint(baris[0].strip().title() + " (" + baris[1].strip().title() + ") - Nilai: " + baris[2].strip())\n',
+    alt2Note: 'Konkatenasi string memakai +',
+    wrong: 'a, b, c = input().split(",")\nprint(f"{a} ({b}) - Nilai: {c}")\n',
+    wrongNote: 'Lupa .strip() dan .title() pada nama/jurusan',
+  },
+  'py-m-01-04': {
+    alt1: 'def ringkas_transaksi(baris_teks):\n    kode, produk, qty, harga = [p.strip() for p in baris_teks.split("|")]\n    nomor = kode.replace("TRX-", "", 1) if kode.startswith("TRX-") else kode\n    total = int(qty) * float(harga)\n    return f"{produk.title()} (#{nomor}): Rp{total:,.2f}"\n',
+    alt1Note: 'Pakai unpacking + .replace("TRX-", "", 1)',
+    alt2: 'def ringkas_transaksi(baris_teks):\n    parts = baris_teks.split("|")\n    k = parts[0].strip()\n    nomor = k[4:] if k[:4] == "TRX-" else k\n    nama = parts[1].strip().title()\n    nilai = int(parts[2].strip()) * float(parts[3].strip())\n    return "{} (#{}): Rp{:,.2f}".format(nama, nomor, nilai)\n',
+    alt2Note: 'Pakai slicing k[:4] dan str.format()',
+    wrong: 'def ringkas_transaksi(baris_teks):\n    kode, produk, qty, harga = [p.strip() for p in baris_teks.split("|")]\n    total = int(qty) * float(harga)\n    return f"{produk.title()} (#{kode}): Rp{total:,.2f}"\n',
+    wrongNote: 'Lupa memotong awalan "TRX-" dari kode transaksi',
+  },
+  'py-m-02-01': {
+    alt1: 'harga = [102.5, 105.0, 103.5, 108.25, 109.75]\ntiga_terakhir = harga[2:]\ncadangan = harga[:]\ncadangan += [110.0, 112.5]\nterhapus = cadangan.pop(0)\nada_105 = 105.0 in cadangan\n',
+    alt1Note: 'Pakai slicing positif [2:], salinan [:], dan +=',
+    alt2: 'harga = [102.5, 105.0, 103.5, 108.25, 109.75]\ntiga_terakhir = harga[-3:]\ncadangan = list(harga)\ncadangan.extend((110.0, 112.5))\nterhapus = cadangan[0]\ndel cadangan[0]\nada_105 = not (105.0 not in cadangan)\n',
+    alt2Note: 'Salinan list(), extend tuple, dan del cadangan[0]',
+    wrong: 'harga = [102.5, 105.0, 103.5, 108.25, 109.75]\ntiga_terakhir = harga[-3:]\ncadangan = harga\ncadangan.extend([110.0, 112.5])\nterhapus = cadangan.pop(0)\nada_105 = 105.0 in cadangan\n',
+    wrongNote: 'Memakai cadangan = harga tanpa .copy() sehingga list harga asli ikut berubah',
+  },
+  'py-m-02-02': {
+    alt1: 'def kelola_antrean(daftar, baru, batal):\n    salinan = daftar[:]\n    salinan.insert(0, baru)\n    if batal in salinan:\n        salinan.pop(salinan.index(batal))\n    return sorted(salinan, reverse=True)\n',
+    alt1Note: 'Pakai slice copy [:], pop(index()), dan sorted()',
+    alt2: 'def kelola_antrean(daftar, baru, batal):\n    res = [baru] + list(daftar)\n    while batal in res:\n        res.remove(batal)\n        break\n    res.sort(reverse=True)\n    return res\n',
+    alt2Note: 'Sisipkan di depan via [baru] + list(daftar)',
+    wrong: 'def kelola_antrean(daftar, baru, batal):\n    daftar.insert(0, baru)\n    if batal in daftar:\n        daftar.remove(batal)\n    daftar.sort(reverse=True)\n    return daftar\n',
+    wrongNote: 'Memutasi langsung list daftar asli tanpa menyalin dulu',
+  },
+  'py-m-02-03': {
+    alt1: 'def dua_tertinggi(daftar_nilai):\n    salinan = daftar_nilai.copy()\n    salinan.sort(reverse=True)\n    return salinan[:2]\n',
+    alt1Note: 'Pakai .copy() lalu .sort(reverse=True)',
+    alt2: 'def dua_tertinggi(daftar_nilai):\n    return sorted(daftar_nilai)[-2:][::-1]\n',
+    alt2Note: 'Urutkan naik lalu ambil 2 terakhir dibalik',
+    wrong: 'def dua_tertinggi(daftar_nilai):\n    daftar_nilai.sort(reverse=True)\n    return daftar_nilai[:2]\n',
+    wrongNote: 'Memutasi list asli dengan .sort() tanpa .copy()',
+  },
+  'py-m-03-01': {
+    alt1: 'nomor_genap = list(range(2, 11, 2))\n',
+    alt1Note: 'Konversi langsung list(range(2, 11, 2))',
+    alt2: 'nomor_genap = []\nfor x in range(1, 11):\n    if x % 2 == 0:\n        nomor_genap.append(x)\n',
+    alt2Note: 'Iterasi range(1, 11) dan filter genap dengan % 2 == 0',
+    wrong: 'nomor_genap = list(range(2, 10, 2))\n',
+    wrongNote: 'Batas atas 10 tidak mengikutsertakan angka 10',
+  },
+  'py-m-03-02': {
+    alt1: 'def cari_stok_menipis(daftar_stok, batas):\n    for i, s in enumerate(daftar_stok):\n        if s < batas:\n            return i\n    return -1\n',
+    alt1Note: 'Early return langsung di dalam enumerate loop',
+    alt2: 'def cari_stok_menipis(daftar_stok, batas):\n    posisi = -1\n    for idx in range(len(daftar_stok)):\n        if daftar_stok[idx] < batas:\n            posisi = idx\n            break\n    return posisi\n',
+    alt2Note: 'Pakai range(len(...)) + break',
+    wrong: 'def cari_stok_menipis(daftar_stok, batas):\n    hasil = -1\n    for idx, stok in enumerate(daftar_stok):\n        if stok < batas:\n            hasil = idx\n    return hasil\n',
+    wrongNote: 'Lupa break sehingga mengembalikan indeks terakhir yang < batas, bukan pertama',
+  },
+  'py-m-03-03': {
+    alt1: 'produk = ["Notebook", "Mouse", "Pulpen"]\nharga = [25000, 0, 5000]\nkatalog = [f"{p}: {h}" for p, h in zip(produk, harga) if h > 0]\n',
+    alt1Note: 'List comprehension dengan zip()',
+    alt2: 'produk = ["Notebook", "Mouse", "Pulpen"]\nharga = [25000, 0, 5000]\nkatalog = []\nfor i in range(len(produk)):\n    if harga[i] > 0:\n        katalog.append(produk[i] + ": " + str(harga[i]))\n',
+    alt2Note: 'Loop indeks dengan range(len(...)) dan konkatenasi',
+    wrong: 'produk = ["Notebook", "Mouse", "Pulpen"]\nharga = [25000, 0, 5000]\nkatalog = [f"{p}: {h}" for p, h in zip(produk, harga)]\n',
+    wrongNote: 'Lupa melewati harga <= 0 (Mouse 0 ikut masuk)',
+  },
+  'py-m-03-04': {
+    alt1: 'def hitung_omzet_harian(tabel_hari):\n    return sum(qty * price for hari in tabel_hari for qty, price in hari if qty > 0)\n',
+    alt1Note: 'Generator expression bersarang dengan sum()',
+    alt2: 'def hitung_omzet_harian(tabel_hari):\n    total = 0\n    for baris in tabel_hari:\n        for item in baris:\n            if item[0] > 0:\n                total += item[0] * item[1]\n    return total\n',
+    alt2Note: 'Nested loop akses indeks item[0], item[1]',
+    wrong: 'def hitung_omzet_harian(tabel_hari):\n    total = 0\n    for hari in tabel_hari:\n        for qty, harga in hari:\n            total += qty * harga\n    return total\n',
+    wrongNote: 'Lupa melewati baris jumlah <= 0 sehingga retur mengurangi omzet',
+  },
+  'py-m-04-01': {
+    alt1: 'nilai_mentah = [88, 57, 70, 64, 91]\nlulus = []\nfor x in nilai_mentah:\n    if x >= 70:\n        lulus.append(x)\n',
+    alt1Note: 'Loop for + append() konvensional',
+    alt2: 'nilai_mentah = [88, 57, 70, 64, 91]\nlulus = list(filter(lambda x: x >= 70, nilai_mentah))\n',
+    alt2Note: 'Fungsi filter()',
+    wrong: 'nilai_mentah = [88, 57, 70, 64, 91]\nlulus = [n for n in nilai_mentah if n > 70]\n',
+    wrongNote: 'Operator > 70 menolak nilai batas 70',
+  },
+  'py-m-04-02': {
+    alt1: 'kota_mentah = [" bandung", "Jakarta ", "BANDUNG", "surabaya "]\nkota_unik = set([k.strip().title() for k in kota_mentah])\nlabel_kota = ["Kota: " + k for k in sorted(kota_unik)]\n',
+    alt1Note: 'Konversi set() dari list comprehension dan + string',
+    alt2: 'kota_mentah = [" bandung", "Jakarta ", "BANDUNG", "surabaya "]\nkota_unik = set()\nfor k in kota_mentah:\n    kota_unik.add(k.strip().title())\nlabel_kota = [f"Kota: {kota}" for kota in sorted(kota_unik)]\n',
+    alt2Note: 'Membangun set dengan loop .add()',
+    wrong: 'kota_mentah = [" bandung", "Jakarta ", "BANDUNG", "surabaya "]\nkota_unik = [k.strip().title() for k in kota_mentah]\nlabel_kota = [f"Kota: {k}" for k in sorted(kota_unik)]\n',
+    wrongNote: 'kota_unik berupa list bukan set dan masih mengandung duplikat Bandung',
+  },
+  'py-m-04-03': {
+    alt1: 'def peta_predikat(daftar_pasangan):\n    hasil = {}\n    for nama, nilai in daftar_pasangan:\n        if 0 <= nilai <= 100:\n            hasil[nama] = "Lulus" if nilai >= 70 else "Remedial"\n    return hasil\n',
+    alt1Note: 'Loop for + mutasi dict',
+    alt2: 'def peta_predikat(daftar_pasangan):\n    return dict((k, "Remedial" if v < 70 else "Lulus") for k, v in daftar_pasangan if v >= 0 and v <= 100)\n',
+    alt2Note: 'Konstruktor dict() dengan generator',
+    wrong: 'def peta_predikat(daftar_pasangan):\n    return {nama: ("Lulus" if n >= 70 else "Remedial") for nama, n in daftar_pasangan}\n',
+    wrongNote: 'Lupa menyaring rentang valid 0 <= n <= 100 (120 dan -5 ikut masuk)',
+  },
+  'py-m-04-04': {
+    alt1: 'def evaluasi_batch(daftar_nilai):\n    valid = True\n    istimewa = False\n    for n in daftar_nilai:\n        if not (0 <= n <= 100):\n            valid = False\n        if 90 <= n <= 100:\n            istimewa = True\n    return {"semua_valid": valid, "ada_istimewa": istimewa}\n',
+    alt1Note: 'Evaluasi manual memakai flag boolean dalam loop',
+    alt2: 'def evaluasi_batch(daftar_nilai):\n    return dict(\n        semua_valid=all([0 <= x <= 100 for x in daftar_nilai]),\n        ada_istimewa=any([90 <= x <= 100 for x in daftar_nilai]),\n    )\n',
+    alt2Note: 'Pakai dict() dan list comprehension di dalam all()/any()',
+    wrong: 'def evaluasi_batch(daftar_nilai):\n    return {\n        "semua_valid": all(0 <= n <= 100 for n in daftar_nilai),\n        "ada_istimewa": any(n >= 90 for n in daftar_nilai),\n    }\n',
+    wrongNote: 'ada_istimewa menganggap nilai invalid > 100 seperti 120 sebagai istimewa',
+  },
+  'py-m-05-01': {
+    alt1: 'stok = {"Notebook": 10, "Mouse": 5, "Lama": 1}\nstok.update({"Mouse": 8, "Keyboard": 3})\ndihapus = stok["Lama"]\ndel stok["Lama"]\nmonitor = stok["Monitor"] if "Monitor" in stok else 0\nkosong = stok.get("TidakAda", None)\nis_kosong = True if kosong is None else False\n',
+    alt1Note: 'Pakai .update(), del, dan ekspresi kondisional in',
+    alt2: 'stok = dict(Notebook=10, Mouse=5, Lama=1)\nstok["Mouse"] = 8\nstok["Keyboard"] = 3\ndihapus = stok.pop("Lama", None)\nmonitor = stok.get("Monitor") or 0\nkosong = stok.get("TidakAda")\nis_kosong = kosong is None\n',
+    alt2Note: 'Pakai konstruktor dict() dan .pop() dengan nilai default',
+    wrong: 'stok = {"Notebook": 10, "Mouse": 5, "Lama": 1}\nstok["Mouse"] = 8\nstok["Keyboard"] = 3\ndihapus = stok.pop("Lama")\nmonitor = stok.get("Monitor")\nkosong = stok.get("TidakAda")\nis_kosong = kosong is None\n',
+    wrongNote: 'Lupa default 0 pada .get("Monitor", 0) sehingga monitor bernilai None',
+  },
+  'py-m-05-02': {
+    alt1: 'nilai_jurusan = {"Statistika": [72, 57], "Informatika": [88, 64, 91]}\nfor jurusan in sorted(nilai_jurusan.keys()):\n    print(jurusan + ": " + str(len(nilai_jurusan[jurusan])) + " mhs")\n',
+    alt1Note: 'Iterasi sorted(.keys()) + konkatenasi string',
+    alt2: 'nilai_jurusan = {"Statistika": [72, 57], "Informatika": [88, 64, 91]}\nbaris = [f"{k}: {len(v)} mhs" for k, v in sorted(nilai_jurusan.items())]\nprint("\\n".join(baris))\n',
+    alt2Note: 'List comprehension atas sorted(.items()) + join newline',
+    wrong: 'nilai_jurusan = {"Statistika": [72, 57], "Informatika": [88, 64, 91]}\nfor jurusan, daftar in nilai_jurusan.items():\n    print(f"{jurusan}: {len(daftar)} mhs")\n',
+    wrongNote: 'Lupa mengurutkan dengan sorted() sehingga Statistika tampil sebelum Informatika',
+  },
+  'py-m-05-03': {
+    alt1: 'def cari_email_aman(daftar_pelanggan, target_nama):\n    for p in daftar_pelanggan:\n        if p.get("nama") == target_nama:\n            mail = p.get("email")\n            if not mail or not mail.strip():\n                return "Email belum tersedia"\n            return mail.strip()\n    return "Email belum tersedia"\n',
+    alt1Note: 'Early return dengan pemeriksaan truthiness if not mail',
+    alt2: 'def cari_email_aman(daftar_pelanggan, target_nama):\n    cocok = [p.get("email") for p in daftar_pelanggan if p.get("nama") == target_nama]\n    if not cocok or cocok[0] is None or cocok[0].strip() == "":\n        return "Email belum tersedia"\n    return cocok[0].strip()\n',
+    alt2Note: 'List comprehension filter + cek None dan string kosong',
+    wrong: 'def cari_email_aman(daftar_pelanggan, target_nama):\n    for p in daftar_pelanggan:\n        if p["nama"] == target_nama:\n            return p["email"].strip()\n    return "Email belum tersedia"\n',
+    wrongNote: 'Mengakses p["email"].strip() langsung memicu AttributeError pada None dan KeyError saat kunci absen',
+  },
+  'py-m-05-04': {
+    alt1: 'def rekap_per_kategori(transaksi):\n    hasil = {}\n    for row in transaksi:\n        k = row["kategori"]\n        if k not in hasil:\n            hasil[k] = 0\n        hasil[k] += row["jumlah"] * row["harga"]\n    return hasil\n',
+    alt1Note: 'Inisialisasi manual if k not in hasil',
+    alt2: 'def rekap_per_kategori(transaksi):\n    hasil = {}\n    for row in transaksi:\n        hasil.setdefault(row["kategori"], 0)\n        hasil[row["kategori"]] += row["harga"] * row["jumlah"]\n    return hasil\n',
+    alt2Note: 'Memakai .setdefault() dan urutan perkalian dibalik',
+    wrong: 'def rekap_per_kategori(transaksi):\n    hasil = {}\n    for row in transaksi:\n        hasil[row["kategori"]] = row["jumlah"] * row["harga"]\n    return hasil\n',
+    wrongNote: 'Menimpa kategori alih-alih menjumlahkan dengan .get(kat, 0)',
+  },
+  'py-m-06-01': {
+    alt1: 'def hitung_tagihan(harga, jumlah=1, diskon_persen=0.0):\n    faktor = (100 - diskon_persen) / 100\n    return round(jumlah * harga * faktor, 2)\n',
+    alt1Note: 'Menghitung faktor diskon (100 - diskon_persen) / 100',
+    alt2: 'def hitung_tagihan(harga, jumlah=1, diskon_persen=0.0):\n    kotor = harga * jumlah\n    potongan = kotor * diskon_persen / 100\n    return round(kotor - potongan, 2)\n',
+    alt2Note: 'Mengurangi potongan dari total kotor',
+    wrong: 'def hitung_tagihan(harga, jumlah=1, diskon_persen=0.0):\n    return round(harga * jumlah * (1 - diskon_persen), 2)\n',
+    wrongNote: 'Lupa membagi diskon_persen dengan 100',
+  },
+  'py-m-06-02': {
+    alt1: 'def ringkasan_angka(daftar_angka, target=80):\n    rata = round(sum(daftar_angka) / len(daftar_angka), 2)\n    terkecil = min(daftar_angka)\n    terbesar = max(daftar_angka)\n    jarak = round(abs(target - rata), 2)\n    return (rata, terbesar - terkecil, jarak)\n',
+    alt1Note: 'Urutan abs(target - rata) dibalik dan kurung tuple eksplisit',
+    alt2: 'def ringkasan_angka(daftar_angka, target=80):\n    total = 0\n    for x in daftar_angka:\n        total += x\n    rata = round(total / len(daftar_angka), 2)\n    urut = sorted(daftar_angka)\n    return rata, urut[-1] - urut[0], round(abs(rata - target), 2)\n',
+    alt2Note: 'Mengakumulasi manual + mengambil min/max via sorted()',
+    wrong: 'def ringkasan_angka(daftar_angka, target=80):\n    rata = round(sum(daftar_angka) / len(daftar_angka), 2)\n    rentang = max(daftar_angka) - min(daftar_angka)\n    selisih = round(rata - target, 2)\n    return rata, rentang, selisih\n',
+    wrongNote: 'Lupa abs() sehingga selisih bisa bernilai negatif (-1.25)',
+  },
+  'py-m-06-03': {
+    alt1: 'def urutkan_mahasiswa(daftar):\n    hasil = daftar.copy()\n    hasil.sort(key=lambda item: (-item["nilai"], item["nama"]))\n    return hasil\n',
+    alt1Note: 'Salin dengan .copy() lalu .sort(key=lambda ...)',
+    alt2: 'def urutkan_mahasiswa(daftar):\n    urut_nama = sorted(daftar, key=lambda m: m["nama"])\n    return sorted(urut_nama, key=lambda m: m["nilai"], reverse=True)\n',
+    alt2Note: 'Memanfaatkan sifat stable sort Python dua tahap (nama A-Z lalu nilai DESC)',
+    wrong: 'def urutkan_mahasiswa(daftar):\n    return sorted(daftar, key=lambda m: m["nilai"], reverse=True)\n',
+    wrongNote: 'Tidak menangani tie-breaker nama A-Z (mempertahankan urutan asal Citra sebelum Alya)',
+  },
+  'py-m-07-01': {
+    alt1: 'def ambil_int_aman(kamus, kunci):\n    try:\n        return int(kamus[kunci])\n    except KeyError:\n        return None\n    except ValueError:\n        return None\n    except TypeError:\n        return None\n',
+    alt1Note: 'Blok except terpisah untuk masing-masing error',
+    alt2: 'def ambil_int_aman(kamus, kunci):\n    try:\n        nilai = kamus[kunci]\n    except KeyError:\n        return None\n    try:\n        return int(nilai)\n    except (ValueError, TypeError):\n        return None\n',
+    alt2Note: 'Memisahkan try untuk akses dictionary dan konversi int',
+    wrong: 'def ambil_int_aman(kamus, kunci):\n    try:\n        return int(kamus[kunci])\n    except ValueError:\n        return None\n',
+    wrongNote: 'Hanya menangkap ValueError sehingga KeyError/TypeError tidak tertangkap',
+  },
+  'py-m-07-02': {
+    alt1: 'def validasi_nilai(nilai):\n    if isinstance(nilai, bool):\n        raise ValueError("Boolean ditolak")\n    if not isinstance(nilai, (int, float)):\n        raise ValueError("Bukan angka")\n    if nilai < 0 or nilai > 100:\n        raise ValueError("Di luar rentang")\n    return float(nilai)\n',
+    alt1Note: 'Validasi terpisah per kondisi dengan batas < 0 or > 100',
+    alt2: 'def validasi_nilai(nilai):\n    angka_sah = (type(nilai) is int or type(nilai) is float) and 0 <= nilai <= 100\n    if not angka_sah:\n        raise ValueError("Tidak valid")\n    return float(nilai)\n',
+    alt2Note: 'Memeriksa type(nilai) persis int/float',
+    wrong: 'def validasi_nilai(nilai):\n    if not isinstance(nilai, (int, float)) or not (0 <= nilai <= 100):\n        raise ValueError("Tidak valid")\n    return float(nilai)\n',
+    wrongNote: 'Lupa menolak bool (isinstance(True, int) bernilai True dan lolos sebagai 1.0)',
+  },
+  'py-m-07-03': {
+    alt1: 'def proses_baris_aman(baris_list):\n    valid, error = [], []\n    total = 0\n    for b in baris_list:\n        try:\n            if not isinstance(b["nama"], str) or len(b["nama"].strip()) == 0:\n                raise ValueError("nama invalid")\n            if isinstance(b["nilai"], bool):\n                raise ValueError("bool invalid")\n            angka = int(b["nilai"])\n            if angka < 0 or angka > 100:\n                raise ValueError("rentang invalid")\n        except KeyError as err:\n            error.append(f"Key hilang: {err}")\n        except (ValueError, TypeError) as err:\n            error.append(str(err))\n        else:\n            valid.append({"nama": b["nama"].strip(), "nilai": angka})\n        finally:\n            total += 1\n    return {"valid": valid, "error": error, "total_dicek": total}\n',
+    alt1Note: 'Memisahkan except KeyError as err dan ValueError/TypeError',
+    alt2: 'def proses_baris_aman(baris_list):\n    hasil = {"valid": [], "error": [], "total_dicek": 0}\n    for item in baris_list:\n        try:\n            nama = item.get("nama") if "nama" in item else item["nama"]\n            if not isinstance(nama, str) or not nama.strip():\n                raise ValueError("nama kosong")\n            raw = item["nilai"]\n            if isinstance(raw, bool):\n                raise TypeError("boolean tidak diizinkan")\n            n = int(raw)\n            if not (0 <= n <= 100):\n                raise ValueError("nilai invalid")\n        except (KeyError, ValueError, TypeError) as exc:\n            hasil["error"].append(str(exc))\n        else:\n            hasil["valid"].append({"nama": nama.strip(), "nilai": n})\n        finally:\n            hasil["total_dicek"] += 1\n    return hasil\n',
+    alt2Note: 'Langsung mengisi struktur dictionary hasil di tiap cabang try/except/else/finally',
+    wrong: 'def proses_baris_aman(baris_list):\n    valid, error, total_dicek = [], [], 0\n    for baris in baris_list:\n        try:\n            nama = baris["nama"].strip()\n            nilai = int(baris["nilai"])\n        except (KeyError, ValueError, TypeError) as e:\n            error.append(str(e))\n        else:\n            valid.append({"nama": nama, "nilai": nilai})\n        finally:\n            total_dicek += 1\n    return {"valid": valid, "error": error, "total_dicek": total_dicek}\n',
+    wrongNote: 'Lupa memvalidasi rentang 0..100 sehingga Citra (120) masuk valid',
+  },
+  'py-m-08-01': {
+    alt1: 'import csv\n\njumlah_lulus = 0\nwith open("nilai_mahasiswa.csv", "r", encoding="utf-8", newline="") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for kolom in reader:\n        if len(kolom) < 6:\n            continue\n        try:\n            angka = int(kolom[4].strip())\n        except ValueError:\n            continue\n        if 0 <= angka <= 100 and kolom[5].strip().lower() == "lulus":\n            jumlah_lulus += 1\n',
+    alt1Note: 'Membaca dengan csv.reader berbasis indeks kolom',
+    alt2: 'import csv\n\njumlah_lulus = 0\nwith open("nilai_mahasiswa.csv", encoding="utf-8", newline="") as f:\n    baris_valid = []\n    for r in csv.DictReader(f):\n        if r and (r.get("nilai_akhir") or "").strip().isdigit():\n            n = int(r["nilai_akhir"].strip())\n            if 0 <= n <= 100 and (r.get("status") or "").strip().lower() == "lulus":\n                baris_valid.append(r)\n    jumlah_lulus = len(baris_valid)\n',
+    alt2Note: 'Memakai .isdigit() (otomatis menolak "-5", "N/A", "") sebelum int() dan len()',
+    wrong: 'import csv\n\njumlah_lulus = 0\nwith open("nilai_mahasiswa.csv", "r", encoding="utf-8", newline="") as f:\n    for baris in csv.DictReader(f):\n        if baris and (baris.get("status") or "").strip().lower() == "lulus":\n            jumlah_lulus += 1\n',
+    wrongNote: 'Tidak memvalidasi nilai_akhir (0..100) sehingga Intan (N/A) dan Joko (120) ikut terhitung (12 != 10)',
+  },
+  'py-m-08-02': {
+    alt1: 'import csv\n\ndef filter_penjualan_kota(nama_file, kota):\n    hasil = []\n    tercatat = []\n    with open(nama_file, encoding="utf-8", newline="") as f:\n        for row in csv.DictReader(f):\n            if not row:\n                continue\n            tid = (row.get("transaksi_id") or "").strip()\n            if not tid or tid in tercatat:\n                continue\n            tercatat.append(tid)\n            if (row.get("kota") or "").strip().lower() != kota.strip().lower():\n                continue\n            try:\n                qty = int((row.get("jumlah") or "").strip())\n                harga = int((row.get("harga_satuan") or "").replace("Rp", "").replace(".", "").replace(" ", ""))\n            except ValueError:\n                continue\n            if qty > 0 and harga > 0:\n                hasil.append({"transaksi_id": tid, "produk": (row.get("produk") or "").strip().title(), "total": qty * harga})\n    return hasil\n',
+    alt1Note: 'Memakai list tercatat dan perbandingan .lower() untuk kota',
+    alt2: 'import csv\n\ndef filter_penjualan_kota(nama_file, kota):\n    hasil = []\n    seen = set()\n    target = kota.strip().title()\n    with open(nama_file, "r", encoding="utf-8", newline="") as berkas:\n        pembaca = csv.reader(berkas)\n        header = next(pembaca)\n        for sel in pembaca:\n            if len(sel) < len(header):\n                continue\n            tid, _, _, prod, _, jml_s, hrg_s, k_s = [s.strip() for s in sel]\n            if not tid or tid in seen:\n                continue\n            seen.add(tid)\n            if k_s.title() != target:\n                continue\n            try:\n                j, h = int(jml_s), int(hrg_s.replace("Rp", "").replace(".", "").strip())\n            except ValueError:\n                continue\n            if j > 0 and h > 0:\n                hasil.append({"transaksi_id": tid, "produk": prod.title(), "total": j * h})\n    return hasil\n',
+    alt2Note: 'Membaca dengan csv.reader dan tuple unpacking 8 kolom',
+    wrong: 'import csv\n\ndef filter_penjualan_kota(nama_file, kota):\n    hasil = []\n    with open(nama_file, "r", encoding="utf-8", newline="") as f:\n        for row in csv.DictReader(f):\n            if not row:\n                continue\n            if (row.get("kota") or "").strip().title() != kota.strip().title():\n                continue\n            try:\n                qty = int((row.get("jumlah") or "").strip())\n                harga = int((row.get("harga_satuan") or "").replace("Rp", "").replace(".", "").strip())\n            except ValueError:\n                continue\n            if qty > 0 and harga > 0:\n                hasil.append({"transaksi_id": row["transaksi_id"].strip(), "produk": row["produk"].strip().title(), "total": qty * harga})\n    return hasil\n',
+    wrongNote: 'Lupa melewati duplikat transaksi_id (Jakarta menghasilkan 8 item alih-alih 7)',
+  },
+  'py-m-08-03': {
+    alt1: 'import csv\nimport json\n\nringkasan = {}\nseen = set()\nwith open("pelanggan.csv", "r", encoding="utf-8", newline="") as f:\n    for r in csv.DictReader(f):\n        if not r:\n            continue\n        pid = (r.get("pelanggan_id") or "").strip()\n        if not pid or pid in seen:\n            continue\n        seen.add(pid)\n        seg = (r.get("segmen") or "").strip().lower()\n        if seg in ("mahasiswa", "umum", "bisnis"):\n            ringkasan.setdefault(seg, []).append((r.get("nama") or "").strip())\n\nwith open("ringkasan_segmen.json", "w", encoding="utf-8") as f:\n    f.write(json.dumps(ringkasan, indent=2))\n\nwith open("log.txt", "a", encoding="utf-8") as f:\n    f.write("Ekspor segmen selesai\\n")\n\nwith open("log.txt", "r", encoding="utf-8") as f:\n    baris_log = [line.strip() for line in f if line.strip()]\n',
+    alt1Note: 'Pakai .setdefault() dan json.dumps() + f.write()',
+    alt2: 'import csv\nimport json\n\nringkasan = {"mahasiswa": [], "umum": [], "bisnis": []}\nids = set()\nwith open("pelanggan.csv", "r", encoding="utf-8", newline="") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for row in reader:\n        if len(row) < 5:\n            continue\n        pid, nama, _, _, seg = [x.strip() for x in row]\n        seg_kecil = seg.lower()\n        if pid and pid not in ids and seg_kecil in ringkasan:\n            ids.add(pid)\n            ringkasan[seg_kecil].append(nama)\n\nwith open("ringkasan_segmen.json", "w", encoding="utf-8") as f:\n    json.dump(ringkasan, f)\n\nwith open("log.txt", "a", encoding="utf-8") as f:\n    f.write("OK\\n")\n\nbaris_log = []\nwith open("log.txt", "r", encoding="utf-8") as f:\n    for baris in f:\n        baris_log.append(baris.strip())\n',
+    alt2Note: 'Membaca dengan csv.reader dan menampung di dict awal 3 segmen',
+    wrong: 'import csv\nimport json\n\nringkasan = {}\nwith open("pelanggan.csv", "r", encoding="utf-8", newline="") as f:\n    for r in csv.DictReader(f):\n        if not r:\n            continue\n        seg = (r.get("segmen") or "").strip().lower()\n        if seg and seg != "n/a":\n            ringkasan.setdefault(seg, []).append((r.get("nama") or "").strip())\n\nwith open("ringkasan_segmen.json", "w", encoding="utf-8") as f:\n    json.dump(ringkasan, f, indent=2)\n\nwith open("log.txt", "a", encoding="utf-8") as f:\n    f.write("Selesai\\n")\n\nwith open("log.txt", "r", encoding="utf-8") as f:\n    baris_log = [line.strip() for line in f]\n',
+    wrongNote: 'Lupa deduplikasi pelanggan_id sehingga Deni muncul dua kali di bisnis',
+  },
+  'py-m-08-04': {
+    alt1: 'import csv\nimport json\n\nbersih = []\nseen = set()\nwith open("harga_saham.csv", encoding="utf-8", newline="") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for col in reader:\n        if len(col) < 5:\n            continue\n        tgl, tkr = col[0].strip(), col[1].strip().upper()\n        if (tgl, tkr) in seen:\n            continue\n        try:\n            b, t, v = float(col[2].strip()), float(col[3].strip()), int(col[4].strip())\n        except ValueError:\n            continue\n        seen.add((tgl, tkr))\n        bersih.append({"tanggal": tgl, "ticker": tkr, "perubahan": round(t - b, 2), "volume": v})\n\nwith open("saham_bersih.csv", "w", encoding="utf-8", newline="") as f:\n    w = csv.writer(f)\n    w.writerows([["tanggal", "ticker", "perubahan", "volume"]] + [[x["tanggal"], x["ticker"], x["perubahan"], x["volume"]] for x in bersih])\n\nwith open("ringkasan_saham.json", "w", encoding="utf-8") as f:\n    f.write(json.dumps(bersih, indent=2))\n',
+    alt1Note: 'Pakai csv.reader, writer.writerows(), dan json.dumps()',
+    alt2: 'import csv\nimport json\n\nhasil = []\nunik = set()\nwith open("harga_saham.csv", "r", encoding="utf-8", newline="") as f:\n    for row in csv.DictReader(f):\n        if not row:\n            continue\n        tgl = (row.get("tanggal") or "").strip()\n        tkr = (row.get("ticker") or "").strip().upper()\n        try:\n            selisih = round(float(row["harga_tutup"].strip()) - float(row["harga_buka"].strip()), 2)\n            vol = int(row["volume"].strip())\n        except (ValueError, AttributeError):\n            continue\n        if tgl and tkr and (tgl, tkr) not in unik:\n            unik.add((tgl, tkr))\n            hasil.append({"tanggal": tgl, "ticker": tkr, "perubahan": selisih, "volume": vol})\n\nwith open("saham_bersih.csv", "w", encoding="utf-8", newline="") as f:\n    cw = csv.writer(f)\n    cw.writerow(["tanggal", "ticker", "perubahan", "volume"])\n    for h in hasil:\n        cw.writerow([h["tanggal"], h["ticker"], h["perubahan"], h["volume"]])\n\nwith open("ringkasan_saham.json", "w", encoding="utf-8") as f:\n    json.dump(hasil, f, indent=2)\n',
+    alt2Note: 'Tangkap AttributeError selain ValueError saat validasi field',
+    wrong: 'import csv\nimport json\n\ndata = []\nwith open("harga_saham.csv", "r", encoding="utf-8", newline="") as f:\n    for row in csv.DictReader(f):\n        if not row:\n            continue\n        try:\n            perubahan = round(float(row["harga_tutup"]) - float(row["harga_buka"]), 2)\n            vol = int(row["volume"])\n        except ValueError:\n            continue\n        data.append({"tanggal": row["tanggal"].strip(), "ticker": row["ticker"].strip().upper(), "perubahan": perubahan, "volume": vol})\n\nwith open("saham_bersih.csv", "w", encoding="utf-8", newline="") as f:\n    w = csv.writer(f)\n    w.writerow(["tanggal", "ticker", "perubahan", "volume"])\n    for x in data:\n        w.writerow([x["tanggal"], x["ticker"], x["perubahan"], x["volume"]])\n\nwith open("ringkasan_saham.json", "w", encoding="utf-8") as f:\n    json.dump(data, f)\n',
+    wrongNote: 'Lupa deduplikasi (tanggal, ticker) sehingga jumlah baris 16 bukan 15',
+  },
+  'py-m-09-01': {
+    alt1: 'from datetime import datetime\n\ndef parse_tanggal_fleksibel(teks):\n    bersih = teks.strip()\n    for pola in ["%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d"]:\n        try:\n            return datetime.strptime(bersih, pola).strftime("%Y-%m-%d")\n        except ValueError:\n            pass\n    return None\n',
+    alt1Note: 'Pakai list pola dan langsung return hasil strftime',
+    alt2: 'import datetime\n\ndef parse_tanggal_fleksibel(teks):\n    s = teks.strip()\n    if "/" in s:\n        return datetime.datetime.strptime(s, "%Y/%m/%d").strftime("%Y-%m-%d")\n    try:\n        return datetime.datetime.strptime(s, "%Y-%m-%d").strftime("%Y-%m-%d")\n    except ValueError:\n        try:\n            return datetime.datetime.strptime(s, "%d-%m-%Y").strftime("%Y-%m-%d")\n        except ValueError:\n            return None\n',
+    alt2Note: 'Memakai import datetime dan blok try/except bertingkat',
+    wrong: 'from datetime import datetime\n\ndef parse_tanggal_fleksibel(teks):\n    try:\n        return datetime.strptime(teks.strip(), "%Y-%m-%d").strftime("%Y-%m-%d")\n    except ValueError:\n        return None\n',
+    wrongNote: 'Hanya mendukung format %Y-%m-%d (gagal untuk 04-02-2025 dan 2025/02/12)',
+  },
+  'py-m-09-02': {
+    alt1: 'from statistics import mean, median, stdev\n\ndef ringkasan_statistik(daftar_angka):\n    return {\n        "mean": round(mean(daftar_angka), 2),\n        "median": round(median(daftar_angka), 2),\n        "stdev": 0.0 if len(daftar_angka) < 2 else round(stdev(daftar_angka), 2),\n    }\n',
+    alt1Note: 'Impor fungsi langsung dan ekspresi kondisional stdev',
+    alt2: 'import statistics as st\n\ndef ringkasan_statistik(daftar_angka):\n    s = 0.0\n    if len(daftar_angka) > 1:\n        s = round(st.stdev(daftar_angka), 2)\n    return dict(mean=round(st.mean(daftar_angka), 2), median=round(st.median(daftar_angka), 2), stdev=s)\n',
+    alt2Note: 'Alias modul statistics as st dan konstruktor dict()',
+    wrong: 'import statistics\n\ndef ringkasan_statistik(daftar_angka):\n    return {\n        "mean": round(statistics.mean(daftar_angka), 2),\n        "median": round(statistics.median(daftar_angka), 2),\n        "stdev": round(statistics.stdev(daftar_angka), 2),\n    }\n',
+    wrongNote: 'Lupa menjaga len < 2 sehingga ringkasan_statistik([50]) memicu StatisticsError',
+  },
+  'py-m-09-03': {
+    alt1: 'import csv\nfrom collections import Counter, defaultdict\n\ndef analisis_penjualan_produk(nama_file):\n    counter = Counter()\n    omzet = defaultdict(int)\n    terlihat = set()\n    with open(nama_file, encoding="utf-8", newline="") as f:\n        for r in csv.DictReader(f):\n            tid = (r.get("transaksi_id") or "").strip()\n            if not tid or tid in terlihat:\n                continue\n            terlihat.add(tid)\n            try:\n                q = int((r.get("jumlah") or "").strip())\n                h = int((r.get("harga_satuan") or "").replace("Rp", "").replace(".", "").replace(" ", ""))\n            except ValueError:\n                continue\n            if q > 0 and h > 0:\n                counter[(r.get("produk") or "").strip().title()] += q\n                omzet[(r.get("kategori") or "").strip().title()] += q * h\n    return {"top_produk": counter.most_common(2), "omzet_kategori": dict(omzet)}\n',
+    alt1Note: 'Menghapus spasi dengan .replace() dan cek kondisi positif tergabung',
+    alt2: 'import csv\nfrom collections import Counter, defaultdict\n\ndef analisis_penjualan_produk(nama_file):\n    unit = Counter()\n    omzet = defaultdict(lambda: 0)\n    ids = []\n    with open(nama_file, "r", encoding="utf-8", newline="") as berkas:\n        pembaca = csv.reader(berkas)\n        next(pembaca)\n        for sel in pembaca:\n            if len(sel) < 8:\n                continue\n            tid, _, _, prod, kat, jml_s, hrg_s, _ = [x.strip() for x in sel]\n            if not tid or tid in ids:\n                continue\n            ids.append(tid)\n            try:\n                j, h = int(jml_s), int(hrg_s.replace("Rp", "").replace(".", "").strip())\n            except ValueError:\n                continue\n            if j > 0 and h > 0:\n                unit.update({prod.title(): j})\n                omzet[kat.title()] += j * h\n    return {"top_produk": unit.most_common(2), "omzet_kategori": dict(omzet)}\n',
+    alt2Note: 'Memakai csv.reader, Counter.update(), dan defaultdict(lambda: 0)',
+    wrong: 'import csv\nfrom collections import Counter, defaultdict\n\ndef analisis_penjualan_produk(nama_file):\n    unit = Counter()\n    omzet = defaultdict(int)\n    with open(nama_file, "r", encoding="utf-8", newline="") as f:\n        for r in csv.DictReader(f):\n            try:\n                j = int(r["jumlah"])\n                h = int(r["harga_satuan"].replace("Rp", "").replace(".", "").strip())\n            except ValueError:\n                continue\n            if j > 0 and h > 0:\n                unit[r["produk"].strip().title()] += j\n                omzet[r["kategori"].strip().title()] += j * h\n    return {"top_produk": unit.most_common(2), "omzet_kategori": dict(omzet)}\n',
+    wrongNote: 'Lupa deduplikasi transaksi_id (Notebook menjadi 22 bukan 18 dan Alat Tulis 862000)',
+  },
+  'py-m-10-01': {
+    alt1: 'class Mahasiswa:\n    def __init__(self, nama, nilai):\n        self.nama = nama\n        self.nilai = nilai\n\n    def is_lulus(self):\n        if self.nilai >= 70:\n            return True\n        return False\n\nm1 = Mahasiswa(nama="Alya", nilai=88)\nm2 = Mahasiswa(nama="Citra", nilai=64)\n',
+    alt1Note: 'Method is_lulus dengan if/return eksplisit dan keyword arguments',
+    alt2: 'class Mahasiswa:\n    def __init__(self, nama: str, nilai: int) -> None:\n        self.nama = nama\n        self.nilai = nilai\n\n    def is_lulus(self) -> bool:\n        return not (self.nilai < 70)\n\nm1 = Mahasiswa("Alya", 88)\nm2 = Mahasiswa("Citra", 64)\n',
+    alt2Note: 'Type hints di method __init__/is_lulus dan negasi < 70',
+    wrong: 'class Mahasiswa:\n    def __init__(self, nama, nilai):\n        self.nama = nama\n        self.nilai = nilai\n\n    def is_lulus(self):\n        return self.nilai > 70\n\nm1 = Mahasiswa("Alya", 88)\nm2 = Mahasiswa("Citra", 64)\n',
+    wrongNote: 'Operator > 70 menolak nilai batas tepat 70',
+  },
+  'py-m-10-02': {
+    alt1: 'from dataclasses import dataclass\n\n@dataclass\nclass Transaksi:\n    produk: str\n    jumlah: int\n    harga_satuan: int\n\n    def total(self):\n        return self.harga_satuan * self.jumlah\n',
+    alt1Note: 'Tanpa return annotation pada method total()',
+    alt2: 'import dataclasses\n\n@dataclasses.dataclass\nclass Transaksi:\n    produk: str\n    jumlah: int\n    harga_satuan: int\n\n    def total(self) -> int:\n        hasil = self.jumlah * self.harga_satuan\n        return hasil\n',
+    alt2Note: 'Memakai @dataclasses.dataclass lengkap',
+    wrong: 'class Transaksi:\n    def __init__(self, produk, jumlah, harga_satuan):\n        self.produk = produk\n        self.jumlah = jumlah\n        self.harga_satuan = harga_satuan\n\n    def total(self):\n        return self.jumlah * self.harga_satuan\n',
+    wrongNote: 'Class biasa tanpa dekorator @dataclass gagal di is_dataclass dan ==',
+  },
+  'py-m-10-03': {
+    alt1: 'import csv\nfrom dataclasses import dataclass\n\n@dataclass\nclass BarisSaham:\n    tanggal: str\n    ticker: str\n    buka: float\n    tutup: float\n    volume: int\n\n    def selisih(self) -> float:\n        return round(self.tutup - self.buka, 2)\n\ndef muat_saham(nama_file):\n    daftar = []\n    unik = set()\n    with open(nama_file, encoding="utf-8", newline="") as f:\n        reader = csv.reader(f)\n        next(reader)\n        for col in reader:\n            if len(col) < 5:\n                continue\n            tgl, tkr = col[0].strip(), col[1].strip().upper()\n            if (tgl, tkr) in unik:\n                continue\n            try:\n                b, t, v = float(col[2]), float(col[3]), int(col[4])\n            except ValueError:\n                continue\n            unik.add((tgl, tkr))\n            daftar.append(BarisSaham(tgl, tkr, b, t, v))\n    return daftar\n',
+    alt1Note: 'Memuat data memakai csv.reader alih-alih DictReader',
+    alt2: 'import csv\nfrom dataclasses import dataclass\n\n@dataclass\nclass BarisSaham:\n    tanggal: str\n    ticker: str\n    buka: float\n    tutup: float\n    volume: int\n\n    def selisih(self) -> float:\n        return round(-self.buka + self.tutup, 2)\n\ndef muat_saham(nama_file):\n    hasil = []\n    tercatat = []\n    with open(nama_file, "r", encoding="utf-8", newline="") as f:\n        for r in csv.DictReader(f):\n            tgl = (r.get("tanggal") or "").strip()\n            tkr = (r.get("ticker") or "").strip().upper()\n            if not tgl or not tkr or (tgl, tkr) in tercatat:\n                continue\n            try:\n                obj = BarisSaham(\n                    tanggal=tgl,\n                    ticker=tkr,\n                    buka=float(r["harga_buka"]),\n                    tutup=float(r["harga_tutup"]),\n                    volume=int(r["volume"]),\n                )\n            except ValueError:\n                continue\n            tercatat.append((tgl, tkr))\n            hasil.append(obj)\n    return hasil\n',
+    alt2Note: 'Instansiasi BarisSaham dengan keyword arguments di dalam blok try',
+    wrong: 'import csv\nfrom dataclasses import dataclass\n\n@dataclass\nclass BarisSaham:\n    tanggal: str\n    ticker: str\n    buka: float\n    tutup: float\n    volume: int\n\n    def selisih(self) -> float:\n        return round(self.tutup - self.buka, 2)\n\ndef muat_saham(nama_file):\n    hasil = []\n    with open(nama_file, "r", encoding="utf-8", newline="") as f:\n        for r in csv.DictReader(f):\n            try:\n                hasil.append(BarisSaham(r["tanggal"].strip(), r["ticker"].strip().upper(), float(r["harga_buka"]), float(r["harga_tutup"]), int(r["volume"])))\n            except ValueError:\n                continue\n    return hasil\n',
+    wrongNote: 'Lupa deduplikasi (tanggal, ticker) sehingga jumlah 16 alih-alih 15',
+  },
+  'py-m-11-01': {
+    alt1: 'import re\n\ndef ekstrak_angka(teks):\n    hasil = re.sub(r"\\D", "", teks)\n    return int(hasil) if hasil else None\n',
+    alt1Note: 'Pakai re.sub(r"\\D", "", teks) untuk menyisakan digit saja',
+    alt2: 'import re\n\ndef ekstrak_angka(teks):\n    digit = re.findall(r"[0-9]+", teks)\n    return None if len(digit) == 0 else int("".join(digit))\n',
+    alt2Note: 'Kelas karakter [0-9]+ dengan ternary',
+    wrong: 'import re\n\ndef ekstrak_angka(teks):\n    bagian = re.findall(r"\\d+", teks)\n    return int("".join(bagian))\n',
+    wrongNote: 'Tidak mengecek list kosong sehingga input "Gratis" memicu ValueError',
+  },
+  'py-m-11-02': {
+    alt1: 'import re\n\ndef rapikan_spasi(teks):\n    bersih = re.sub(r"[ \\t\\n\\r]+", " ", teks)\n    return bersih.strip()\n',
+    alt1Note: 'Kelas whitespace eksplisit lalu .strip() di akhir',
+    alt2: 'import re\n\ndef rapikan_spasi(teks):\n    tanpa_tepi = re.sub(r"^\\s+|\\s+$", "", teks)\n    return re.sub(r"\\s+", " ", tanpa_tepi)\n',
+    alt2Note: 'Memangkas tepi dengan anchor regex ^ dan $ lalu menormalkan spasi tengah',
+    wrong: 'import re\n\ndef rapikan_spasi(teks):\n    return re.sub(r"\\s+", " ", teks)\n',
+    wrongNote: 'Lupa .strip() sehingga menyisakan spasi di awal/akhir hasil',
+  },
+  'py-m-11-03': {
+    alt1: 'import re\n\ndef ekstrak_kode_transaksi(teks):\n    hasil = re.search(r"TRX-([0-9]{4})-([A-Z]+)", teks)\n    if hasil is not None:\n        return hasil.groups()\n    return None\n',
+    alt1Note: 'Memakai [0-9]{4} dan .groups() setelah cek is not None',
+    alt2: 'import re\n\ndef ekstrak_kode_transaksi(teks):\n    pola = re.compile(r"TRX-(\\d{4})-([A-Z]+)")\n    m = pola.search(teks)\n    return (m.group(1), m.group(2)) if m else None\n',
+    alt2Note: 'Memakai re.compile() dan ekspresi kondisional',
+    wrong: 'import re\n\ndef ekstrak_kode_transaksi(teks):\n    cocok = re.match(r"TRX-(\\d{4})-([A-Z]+)", teks)\n    return None if cocok is None else (cocok.group(1), cocok.group(2))\n',
+    wrongNote: 'Memakai re.match() yang gagal ketika kode TRX-... tidak berada di awal string',
+  },
+  'py-m-12-01': {
+    alt1: 'from datetime import datetime\n\ndef bersihkan_baris(baris):\n    tid = (baris.get("transaksi_id") or "").strip()\n    pid = (baris.get("pelanggan_id") or "").strip()\n    produk = (baris.get("produk") or "").strip().title()\n    kategori = (baris.get("kategori") or "").strip().title()\n    kota = (baris.get("kota") or "").strip().title()\n    if not all([tid, pid, produk, kategori, kota]):\n        raise ValueError("Kosong")\n    tgl = None\n    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d"):\n        try:\n            tgl = datetime.strptime((baris.get("tanggal") or "").strip(), fmt).strftime("%Y-%m-%d")\n            break\n        except ValueError:\n            pass\n    if not tgl:\n        raise ValueError("Tanggal salah")\n    jml = int((baris.get("jumlah") or "").strip())\n    hrg = int((baris.get("harga_satuan") or "").replace("Rp", "").replace(".", "").replace(" ", ""))\n    if jml <= 0 or hrg <= 0:\n        raise ValueError("Non-positif")\n    return {"transaksi_id": tid, "tanggal": tgl, "pelanggan_id": pid, "produk": produk, "kategori": kategori, "jumlah": jml, "harga_satuan": hrg, "kota": kota, "omzet": jml * hrg}\n',
+    alt1Note: 'Pakai all([...]) untuk validasi kolom teks wajib dan .replace() spasi',
+    alt2: 'from datetime import datetime\n\ndef bersihkan_baris(baris):\n    wajib = {k: (baris.get(k) or "").strip() for k in ("transaksi_id", "pelanggan_id", "produk", "kategori", "kota", "tanggal", "jumlah", "harga_satuan")}\n    if any(not v for v in wajib.values()):\n        raise ValueError("Kolom kosong")\n    tgl_ok = ""\n    for f in ("%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d"):\n        try:\n            tgl_ok = datetime.strptime(wajib["tanggal"], f).strftime("%Y-%m-%d")\n            break\n        except ValueError:\n            continue\n    if not tgl_ok:\n        raise ValueError("Tanggal invalid")\n    q = int(wajib["jumlah"])\n    p = int(wajib["harga_satuan"].replace("Rp", "").replace(".", "").strip())\n    if q <= 0 or p <= 0:\n        raise ValueError("Angka invalid")\n    return {"transaksi_id": wajib["transaksi_id"], "tanggal": tgl_ok, "pelanggan_id": wajib["pelanggan_id"], "produk": wajib["produk"].title(), "kategori": wajib["kategori"].title(), "jumlah": q, "harga_satuan": p, "kota": wajib["kota"].title(), "omzet": q * p}\n',
+    alt2Note: 'Dict comprehension pembersihan awal sebelum parsing tanggal dan angka',
+    wrong: 'from datetime import datetime\n\ndef bersihkan_baris(baris):\n    tgl = datetime.strptime(baris["tanggal"].strip(), "%Y-%m-%d").strftime("%Y-%m-%d")\n    q = int(baris["jumlah"])\n    p = int(baris["harga_satuan"].replace("Rp", "").replace(".", "").strip())\n    return {"transaksi_id": baris["transaksi_id"], "tanggal": tgl, "pelanggan_id": baris["pelanggan_id"], "produk": baris["produk"].strip().title(), "kategori": baris["kategori"].strip().title(), "jumlah": q, "harga_satuan": p, "kota": baris["kota"].strip().title(), "omzet": q * p}\n',
+    wrongNote: 'Tidak mengecek jumlah <= 0 dan hanya mendukung satu format tanggal',
+  },
+  'py-m-12-02': {
+    alt1: 'import csv\n\ndef muat_peta_pelanggan(csv_pelanggan):\n    peta = {}\n    with open(csv_pelanggan, encoding="utf-8", newline="") as f:\n        for r in csv.DictReader(f):\n            pid = (r.get("pelanggan_id") or "").strip()\n            if pid and pid not in peta:\n                seg = (r.get("segmen") or "").strip().lower()\n                peta[pid] = {"nama": (r.get("nama") or "").strip(), "segmen": "tidak_diketahui" if seg in ("", "n/a") else seg}\n    return peta\n\ndef agregasi_per_kota(daftar_bersih, peta_pelanggan):\n    hasil = {}\n    for d in daftar_bersih:\n        k = d["kota"]\n        if k not in hasil:\n            hasil[k] = {"total_omzet": 0, "jumlah_transaksi": 0, "total_unit": 0, "pelanggan_aktif": []}\n        hasil[k]["total_omzet"] += d["omzet"]\n        hasil[k]["jumlah_transaksi"] += 1\n        hasil[k]["total_unit"] += d["jumlah"]\n        nama = peta_pelanggan.get(d["pelanggan_id"], {}).get("nama")\n        if nama and nama not in hasil[k]["pelanggan_aktif"]:\n            hasil[k]["pelanggan_aktif"].append(nama)\n            hasil[k]["pelanggan_aktif"].sort()\n    return hasil\n',
+    alt1Note: 'Tanpa defaultdict, membangun list pelanggan_aktif unik terurut langsung',
+    alt2: 'import csv\nfrom collections import defaultdict\n\ndef muat_peta_pelanggan(csv_pelanggan):\n    peta = {}\n    with open(csv_pelanggan, "r", encoding="utf-8", newline="") as f:\n        rd = csv.reader(f)\n        next(rd)\n        for row in rd:\n            if len(row) < 5:\n                continue\n            pid, nama, _, _, seg = [x.strip() for x in row]\n            if pid and pid not in peta:\n                s_low = seg.lower()\n                peta[pid] = {"nama": nama, "segmen": s_low if s_low and s_low != "n/a" else "tidak_diketahui"}\n    return peta\n\ndef agregasi_per_kota(daftar_bersih, peta_pelanggan):\n    omzet = defaultdict(int)\n    trx = defaultdict(int)\n    unit = defaultdict(int)\n    nama_kota = defaultdict(set)\n    for row in daftar_bersih:\n        k = row["kota"]\n        omzet[k] += row["omzet"]\n        trx[k] += 1\n        unit[k] += row["jumlah"]\n        if row["pelanggan_id"] in peta_pelanggan:\n            nama_kota[k].add(peta_pelanggan[row["pelanggan_id"]]["nama"])\n    return {k: {"total_omzet": omzet[k], "jumlah_transaksi": trx[k], "total_unit": unit[k], "pelanggan_aktif": sorted(nama_kota[k])} for k in omzet}\n',
+    alt2Note: 'Memakai csv.reader untuk pelanggan dan defaultdict terpisah per metrik',
+    wrong: 'import csv\n\ndef muat_peta_pelanggan(csv_pelanggan):\n    peta = {}\n    with open(csv_pelanggan, encoding="utf-8", newline="") as f:\n        for r in csv.DictReader(f):\n            pid = (r.get("pelanggan_id") or "").strip()\n            if pid:\n                peta[pid] = {"nama": r["nama"].strip(), "segmen": r["segmen"].strip().lower()}\n    return peta\n\ndef agregasi_per_kota(daftar_bersih, peta_pelanggan):\n    return {}\n',
+    wrongNote: 'Tidak menormalkan segmen "n/a" menjadi "tidak_diketahui" dan mengembalikan agregasi kosong',
+  },
+  'py-m-12-03': {
+    alt1: 'import csv\nimport json\nfrom datetime import datetime\n\ndef bersihkan_baris(baris):\n    tid = (baris.get("transaksi_id") or "").strip()\n    pid = (baris.get("pelanggan_id") or "").strip()\n    produk = (baris.get("produk") or "").strip().title()\n    kategori = (baris.get("kategori") or "").strip().title()\n    kota = (baris.get("kota") or "").strip().title()\n    if not tid or not pid or not produk or not kategori or not kota:\n        raise ValueError("Kosong")\n    tgl = None\n    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d"):\n        try:\n            tgl = datetime.strptime((baris.get("tanggal") or "").strip(), fmt).strftime("%Y-%m-%d")\n            break\n        except ValueError:\n            pass\n    if tgl is None:\n        raise ValueError("Tanggal salah")\n    jml = int((baris.get("jumlah") or "").strip())\n    hrg = int((baris.get("harga_satuan") or "").replace("Rp", "").replace(".", "").strip())\n    if jml <= 0 or hrg <= 0:\n        raise ValueError("Non-positif")\n    return {"transaksi_id": tid, "tanggal": tgl, "pelanggan_id": pid, "produk": produk, "kategori": kategori, "jumlah": jml, "harga_satuan": hrg, "kota": kota, "omzet": jml * hrg}\n\ndef jalankan_pipeline(csv_penjualan, csv_pelanggan, json_keluar):\n    peta = {}\n    with open(csv_pelanggan, encoding="utf-8", newline="") as f:\n        for r in csv.DictReader(f):\n            pid = (r.get("pelanggan_id") or "").strip()\n            if pid and pid not in peta:\n                peta[pid] = (r.get("nama") or "").strip()\n    bersih, seen, skip = [], set(), 0\n    with open(csv_penjualan, encoding="utf-8", newline="") as f:\n        for r in csv.DictReader(f):\n            tid = (r.get("transaksi_id") or "").strip()\n            if not tid or tid in seen:\n                skip += 1\n                continue\n            seen.add(tid)\n            try:\n                bersih.append(bersihkan_baris(r))\n            except ValueError:\n                skip += 1\n    kota_map = {}\n    for d in bersih:\n        k = d["kota"]\n        b = kota_map.setdefault(k, {"total_omzet": 0, "jumlah_transaksi": 0, "total_unit": 0, "pelanggan_aktif": []})\n        b["total_omzet"] += d["omzet"]\n        b["jumlah_transaksi"] += 1\n        b["total_unit"] += d["jumlah"]\n        nm = peta.get(d["pelanggan_id"])\n        if nm and nm not in b["pelanggan_aktif"]:\n            b["pelanggan_aktif"].append(nm)\n            b["pelanggan_aktif"].sort()\n    laporan = {"ringkasan_kota": kota_map, "baris_valid": len(bersih), "baris_dilewati": skip}\n    with open(json_keluar, "w", encoding="utf-8") as f:\n        f.write(json.dumps(laporan, indent=2))\n    return laporan\n',
+    alt1Note: 'Menyatukan logika di dalam jalankan_pipeline + setdefault + json.dumps()',
+    alt2: 'import csv\nimport json\nfrom collections import defaultdict\nfrom datetime import datetime\n\ndef jalankan_pipeline(csv_penjualan, csv_pelanggan, json_keluar):\n    pel = {}\n    with open(csv_pelanggan, "r", encoding="utf-8", newline="") as fp:\n        rd = csv.reader(fp)\n        next(rd)\n        for col in rd:\n            if len(col) >= 2 and col[0].strip() and col[0].strip() not in pel:\n                pel[col[0].strip()] = col[1].strip()\n    ringkas = defaultdict(lambda: {"total_omzet": 0, "jumlah_transaksi": 0, "total_unit": 0, "names": set()})\n    valid, skip, seen = 0, 0, set()\n    with open(csv_penjualan, "r", encoding="utf-8", newline="") as fj:\n        for row in csv.DictReader(fj):\n            tid = (row.get("transaksi_id") or "").strip()\n            if not tid or tid in seen:\n                skip += 1\n                continue\n            seen.add(tid)\n            tgl_ok = False\n            for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d"):\n                try:\n                    datetime.strptime((row.get("tanggal") or "").strip(), fmt)\n                    tgl_ok = True\n                    break\n                except ValueError:\n                    pass\n            try:\n                q = int((row.get("jumlah") or "").strip())\n                h = int((row.get("harga_satuan") or "").replace("Rp", "").replace(".", "").strip())\n            except ValueError:\n                skip += 1\n                continue\n            if not tgl_ok or q <= 0 or h <= 0:\n                skip += 1\n                continue\n            valid += 1\n            k = (row.get("kota") or "").strip().title()\n            ringkas[k]["total_omzet"] += q * h\n            ringkas[k]["jumlah_transaksi"] += 1\n            ringkas[k]["total_unit"] += q\n            if (row.get("pelanggan_id") or "").strip() in pel:\n                ringkas[k]["names"].add(pel[row["pelanggan_id"].strip()])\n    out = {"ringkasan_kota": {k: {"total_omzet": v["total_omzet"], "jumlah_transaksi": v["jumlah_transaksi"], "total_unit": v["total_unit"], "pelanggan_aktif": sorted(v["names"])} for k, v in ringkas.items()}, "baris_valid": valid, "baris_dilewati": skip}\n    with open(json_keluar, "w", encoding="utf-8") as fo:\n        json.dump(out, fo, indent=2)\n    return out\n',
+    alt2Note: 'Implementasi inline dengan csv.reader untuk pelanggan dan defaultdict untuk agregasi',
+    wrong: 'import csv\nimport json\n\ndef jalankan_pipeline(csv_penjualan, csv_pelanggan, json_keluar):\n    skip = 0\n    bersih = []\n    with open(csv_penjualan, encoding="utf-8", newline="") as f:\n        for r in csv.DictReader(f):\n            try:\n                q = int(r["jumlah"])\n                h = int(r["harga_satuan"].replace("Rp", "").replace(".", "").strip())\n            except ValueError:\n                skip += 1\n                continue\n            if q <= 0 or h <= 0:\n                skip += 1\n                continue\n            bersih.append(r)\n    laporan = {"ringkasan_kota": {}, "baris_valid": len(bersih), "baris_dilewati": skip}\n    with open(json_keluar, "w", encoding="utf-8") as f:\n        json.dump(laporan, f)\n    return laporan\n',
+    wrongNote: 'Lupa deduplikasi transaksi_id (baris_valid=20 bukan 19) dan ringkasan_kota kosong',
   },
 
   // === SQL ===
@@ -614,10 +972,11 @@ CASES['sql-09-01'].wrongNote = 'Memakai < bukan > (di bawah rata-rata)';
 
 async function main() {
   const contentRoot = join(process.cwd(), 'src', 'content', 'courses');
-  const courses = ['python', 'sql'];
+  const courseDirs = (await readdir(contentRoot, { withFileTypes: true })).filter((d) => d.isDirectory());
   const exercises: Array<{ course: string; file: string; ex: ExerciseDefinition }> = [];
 
-  for (const course of courses) {
+  for (const courseDir of courseDirs) {
+    const course = courseDir.name;
     const dir = join(contentRoot, course);
     const files = (await readdir(dir)).filter((f) => f.endsWith('.mdx')).sort();
     for (const file of files) {
@@ -635,6 +994,7 @@ async function main() {
     if (!CASES[ex.id]) throw new Error(`Missing test case for ${ex.id}`);
   }
 
+  const datasets = await loadDatasetsFromDisk();
   const { loadPyodide } = await import('pyodide');
   const pyodide = await loadPyodide({ indexURL: join(process.cwd(), 'node_modules', 'pyodide') + '/' });
   const pythonRuntime: PythonRuntime = {
@@ -675,9 +1035,9 @@ async function main() {
   async function runCase(course: string, ex: ExerciseDefinition, code: string) {
     const { displayResult, validation } = await evaluateExercise(
       async (request) => {
-        if (course === 'python') {
+        if (course !== 'sql') {
           await resetPython();
-          return executePython(pythonRuntime, request);
+          return executePython(pythonRuntime, { ...request, datasets });
         }
         return executeSql(db, request);
       },

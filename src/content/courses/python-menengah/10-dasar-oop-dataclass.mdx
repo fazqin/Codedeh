@@ -1,0 +1,196 @@
+---
+course: python-menengah
+chapter: 10
+slug: dasar-oop-dataclass
+title: Dasar OOP dan dataclass
+exercises:
+  - id: py-m-10-01
+    instruction: |
+      Buat class `Mahasiswa` dengan konstruktor `__init__` dan method `is_lulus()`, lalu buat dua *instance* `m1` dan `m2`.
+
+      **Contoh serupa:**
+      ```python
+      class Produk:
+          def __init__(self, nama, stok):
+              self.nama = nama
+              self.stok = stok
+
+          def tersedia(self):
+              return self.stok > 0
+
+      p = Produk("Pulpen", 5)
+      print(p.nama, p.tersedia())
+      ```
+      Output:
+      ```text
+      Pulpen True
+      ```
+
+      **Langkah:**
+      1. Definisikan class `Mahasiswa` dengan `__init__(self, nama, nilai)` yang menyimpan `self.nama` dan `self.nilai`.
+      2. Tambahkan method `is_lulus(self)` yang mengembalikan `self.nilai >= 70`.
+      3. Buat `m1 = Mahasiswa("Alya", 88)` dan `m2 = Mahasiswa("Citra", 64)`.
+    starter: |
+      class Mahasiswa:
+          # 1. Definisikan __init__(self, nama, nilai) dan method is_lulus(self)
+          pass
+
+      # 2. Buat dua instance: m1 = Mahasiswa("Alya", 88) dan m2 = Mahasiswa("Citra", 64)
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([isinstance(m1, Mahasiswa), isinstance(m2, Mahasiswa), m1.nama == "Alya", m1.nilai == 88, m1.is_lulus() is True, m2.nama == "Citra", m2.nilai == 64, m2.is_lulus() is False, Mahasiswa("Bima", 70).is_lulus() is True]), "Pastikan class Mahasiswa menyimpan nama/nilai dan method is_lulus() memakai batas >= 70")
+    hints:
+      - |
+        Di dalam `__init__`, tulis `self.nama = nama` dan `self.nilai = nilai`.
+      - |
+        Method `is_lulus(self)` cukup berisi `return self.nilai >= 70`.
+      - |
+        Pastikan kedua baris `m1 = Mahasiswa("Alya", 88)` dan `m2 = Mahasiswa("Citra", 64)` tetap ada di bawah definisi class.
+    solution: |
+      class Mahasiswa:
+          def __init__(self, nama, nilai):
+              self.nama = nama
+              self.nilai = nilai
+
+          def is_lulus(self):
+              return self.nilai >= 70
+
+      m1 = Mahasiswa("Alya", 88)
+      m2 = Mahasiswa("Citra", 64)
+  - id: py-m-10-02
+    instruction: |
+      Buat `@dataclass` bernama `Transaksi` lengkap dengan *type hints* field dan method `total()`.
+
+      **Langkah:**
+      1. Impor `dataclass` dari modul `dataclasses`.
+      2. Hiasi `class Transaksi:` dengan `@dataclass`.
+      3. Deklarasikan tiga field beserta tipe datanya: `produk: str`, `jumlah: int`, `harga_satuan: int`.
+      4. Tambahkan method `def total(self) -> int:` yang mengembalikan `self.jumlah * self.harga_satuan`.
+    starter: |
+      from dataclasses import dataclass
+
+      @dataclass
+      class Transaksi:
+          # Deklarasikan field produk: str, jumlah: int, harga_satuan: int dan method total(self)
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([__import__("dataclasses").is_dataclass(Transaksi), (t1 := Transaksi("Notebook", 3, 25000)) == Transaksi("Notebook", 3, 25000), t1.produk == "Notebook", t1.total() == 75000, Transaksi("Pulpen", 10, 5000).total() == 50000]), "Transaksi harus berupa @dataclass dengan produk, jumlah, harga_satuan, dan method total()")
+    hints:
+      - |
+        Di dalam `@dataclass`, field ditulis langsung di badan class dengan format `nama_field: tipe`, tanpa perlu menulis `__init__`.
+      - |
+        Tulis tiga field `produk: str`, `jumlah: int`, dan `harga_satuan: int`.
+      - |
+        Tambahkan method `def total(self) -> int:` berisi `return self.jumlah * self.harga_satuan`.
+    solution: |
+      from dataclasses import dataclass
+
+      @dataclass
+      class Transaksi:
+          produk: str
+          jumlah: int
+          harga_satuan: int
+
+          def total(self) -> int:
+              return self.jumlah * self.harga_satuan
+  - id: py-m-10-03
+    instruction: |
+      Buat `@dataclass` `BarisSaham` dan fungsi `muat_saham(nama_file)` untuk memuat baris valid dari dataset `"harga_saham.csv"` menjadi daftar objek.
+
+      **Langkah:**
+      1. Deklarasikan `@dataclass` `BarisSaham` dengan field `tanggal: str`, `ticker: str`, `buka: float`, `tutup: float`, `volume: int` serta method `selisih(self) -> float` yang mengembalikan `round(self.tutup - self.buka, 2)`.
+      2. Buat fungsi `muat_saham(nama_file)` yang membaca CSV dengan `csv.DictReader`, menormalkan `tanggal` (`.strip()`) dan `ticker` (`.strip().upper()`), serta melewati baris kosong, pasangan `(tanggal, ticker)` duplikat, atau angka yang gagal dikonversi ke `float`/`int`.
+      3. Kembalikan list berisi objek `BarisSaham`.
+    starter: |
+      import csv
+      from dataclasses import dataclass
+
+      # 1. Buat @dataclass BarisSaham dengan selisih(self)
+      # 2. Buat fungsi muat_saham(nama_file) yang mengembalikan list[BarisSaham]
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([__import__("dataclasses").is_dataclass(BarisSaham), callable(muat_saham), (daftar := muat_saham("harga_saham.csv")) or True, len(daftar) == 15, all(isinstance(x, BarisSaham) for x in daftar), daftar[0] == BarisSaham("2025-01-02", "DATA", 102.5, 105.0, 1200), daftar[0].selisih() == 2.5]), "Pastikan BarisSaham adalah @dataclass dengan selisih() dan muat_saham('harga_saham.csv') mengembalikan 15 objek valid")
+    hints:
+      - |
+        Field `BarisSaham` urutannya harus `tanggal: str`, `ticker: str`, `buka: float`, `tutup: float`, `volume: int`.
+      - |
+        Di `muat_saham`, konversi `buka = float(...)`, `tutup = float(...)`, dan `volume = int(...)` dalam `try/except ValueError: continue`.
+      - |
+        Simpan pasangan unik `(tanggal, ticker)` dalam `set()` agar baris duplikat seperti `2025-01-16,TECH` hanya masuk sekali.
+    solution: |
+      import csv
+      from dataclasses import dataclass
+
+      @dataclass
+      class BarisSaham:
+          tanggal: str
+          ticker: str
+          buka: float
+          tutup: float
+          volume: int
+
+          def selisih(self) -> float:
+              return round(self.tutup - self.buka, 2)
+
+      def muat_saham(nama_file):
+          hasil = []
+          seen = set()
+          with open(nama_file, "r", encoding="utf-8", newline="") as f:
+              for baris in csv.DictReader(f):
+                  if not baris:
+                      continue
+                  tanggal = (baris.get("tanggal") or "").strip()
+                  ticker = (baris.get("ticker") or "").strip().upper()
+                  if not tanggal or not ticker or (tanggal, ticker) in seen:
+                      continue
+                  try:
+                      buka = float((baris.get("harga_buka") or "").strip())
+                      tutup = float((baris.get("harga_tutup") or "").strip())
+                      volume = int((baris.get("volume") or "").strip())
+                  except ValueError:
+                      continue
+                  seen.add((tanggal, ticker))
+                  hasil.append(BarisSaham(tanggal, ticker, buka, tutup, volume))
+          return hasil
+---
+
+# Dasar OOP dan dataclass
+
+Ketika satu baris data memiliki banyak kolom—seperti tanggal, ticker, harga, dan volume—menyimpannya dalam dictionary mentah mudah memicu salah ketik nama kunci. Pemrograman berorientasi objek (OOP) menyatukan data (**atribut**) dan perilaku terkait (**method**) ke dalam sebuah cetakan bernama `class`.
+
+**`class`, `__init__`, atribut, dan method:** Method khusus `__init__(self, ...)` otomatis berjalan setiap kali objek baru (*instance*) dibuat dari cetakan class untuk mengisi atribut awal pada `self`. Method biasa seperti `def label(self):` membaca atribut tersebut melalui parameter pertama `self`. Sebagai kebiasaan baik agar objek mudah dibaca saat dicetak atau di-*debug*, kamu dapat menambahkan method `__repr__`.
+
+**`@dataclass` dengan *type hints*:** Untuk class yang fokus menyimpan struktur data, dekorator `@dataclass` dari modul bawaan `dataclasses` otomatis menghasilkan `__init__`, `__repr__`, serta perbandingan `==` cukup dari deklarasi *type hints* pada tiap field.
+
+```python
+from dataclasses import dataclass
+
+class Pelanggan:
+    def __init__(self, nama, kota):
+        self.nama = nama
+        self.kota = kota
+
+    def __repr__(self):
+        return f"Pelanggan({self.nama!r}, {self.kota!r})"
+
+@dataclass
+class ItemPesanan:
+    produk: str
+    qty: int
+
+    def label(self) -> str:
+        return f"{self.produk} x{self.qty}"
+
+print(Pelanggan("Alya", "Bandung"), ItemPesanan("Notebook", 3).label())
+```
+
+**Output:**
+```text
+Pelanggan('Alya', 'Bandung') Notebook x3
+```
+
+**Kesalahan umum:** Melupakan `self` sebagai parameter pertama pada method di dalam `class` akan memicu `TypeError` saat method dipanggil pada objek.

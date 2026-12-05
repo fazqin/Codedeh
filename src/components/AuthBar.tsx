@@ -35,7 +35,10 @@ export default function AuthBar() {
           />
           <span className="font-pixel-display text-base text-[var(--pixel-accent-soft)] sm:text-lg">{appName}</span>
         </a>
-        <a href="/playground" className="font-pixel-ui text-sm font-medium text-[var(--pixel-text-secondary)] hover:text-[var(--pixel-text)] hover:underline sm:text-base">Playground</a>
+        <nav aria-label="Navigasi utama" className="flex items-center gap-4">
+          <a href="/" className="font-pixel-ui text-sm font-medium text-[var(--pixel-text-secondary)] hover:text-[var(--pixel-text)] hover:underline sm:text-base">Beranda</a>
+          <a href="/playground" className="font-pixel-ui text-sm font-medium text-[var(--pixel-text-secondary)] hover:text-[var(--pixel-text)] hover:underline sm:text-base">Playground</a>
+        </nav>
       </div>
       <div className="flex items-center gap-3">
         {error && <span role="alert" className="text-[var(--pixel-error)]">{error}</span>}
