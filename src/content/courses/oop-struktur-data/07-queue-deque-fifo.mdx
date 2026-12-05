@@ -1,0 +1,239 @@
+---
+course: oop-struktur-data
+chapter: 7
+slug: queue-deque-fifo
+title: Queue dan Deque (FIFO)
+exercises:
+  - id: py-oop-07-01
+    instruction: |
+      Implementasikan class `Queue` (*First-In, First-Out*) memakai `collections.deque` agar operasi `enqueue` dan `dequeue` berjalan dalam $O(1)$ langkah tanpa geseran `list.pop(0)`.
+
+      **Contoh serupa:**
+      ```python
+      from collections import deque
+
+      class AntreanCetak:
+          def __init__(self):
+              self._q = deque()
+
+          def masuk(self, berkas):
+              self._q.append(berkas)
+
+          def proses(self):
+              if not self._q:
+                  raise IndexError("Antrean kosong")
+              return self._q.popleft()
+
+      ac = AntreanCetak()
+      ac.masuk("faktur.pdf")
+      ac.masuk("rekap.csv")
+      print(ac.proses(), len(ac._q))
+      ```
+      Output:
+      ```text
+      faktur.pdf 1
+      ```
+
+      **Langkah:**
+      1. Di `__init__`, buat `self._items = deque()`.
+      2. `enqueue(self, item)`: tambahkan ke belakang antrean (`append`).
+      3. `dequeue(self)` dan `front(self)`: jika kosong, lempar `raise IndexError("Queue kosong")`; `dequeue` mencabut elemen terdepan (`popleft()`), sedangkan `front` melihat `self._items[0]` tanpa menghapus.
+      4. Tambahkan `is_empty(self)` dan `__len__(self)`.
+    starter: |
+      from collections import deque
+
+      class Queue:
+          def __init__(self):
+              self._items = deque()
+
+          # Implementasikan enqueue(item), dequeue(), front(), is_empty(), dan __len__()
+    check:
+      type: custom
+      code: |
+        ((lambda cls, dq: (lambda raises_ie: __import__("builtins").all([(q := cls()) or True, isinstance(q._items, dq), q.is_empty() is True, len(q) == 0, raises_ie(lambda: q.dequeue()), raises_ie(lambda: q.front()), q.enqueue("T1") or True, q.enqueue("T2") or True, len(q) == 2, q.front() == "T1", q.dequeue() == "T1", q.dequeue() == "T2", q.is_empty() is True]))(lambda fn: (lambda ns: (__import__("builtins").exec("try:\n  fn()\n  ok = False\nexcept IndexError:\n  ok = True\n", ns), ns["ok"])[1])({"fn": fn})))(Queue, __import__("collections").deque), "Queue harus memakai collections.deque dan menyediakan enqueue, dequeue, front, is_empty, __len__")
+    hints:
+      - |
+        Gunakan `self._items.append(item)` pada `enqueue`, lalu `self._items.popleft()` pada `dequeue`.
+      - |
+        Di `front(self)`, periksa `if self.is_empty(): raise IndexError(...)`, lalu kembalikan `self._items[0]`.
+      - |
+        Simpan `self._items` bertipe `deque()` agar penghapusan di depan berbiaya $O(1)$, bukan `list.pop(0)` yang $O(n)$.
+    solution: |
+      from collections import deque
+
+      class Queue:
+          def __init__(self):
+              self._items = deque()
+
+          def enqueue(self, item):
+              self._items.append(item)
+
+          def dequeue(self):
+              if self.is_empty():
+                  raise IndexError("Queue kosong")
+              return self._items.popleft()
+
+          def front(self):
+              if self.is_empty():
+                  raise IndexError("Queue kosong")
+              return self._items[0]
+
+          def is_empty(self):
+              return len(self._items) == 0
+
+          def __len__(self):
+              return len(self._items)
+  - id: py-oop-07-02
+    instruction: |
+      Buat fungsi `simulasi_round_robin(daftar_tugas, kuota)` memakai `deque` untuk memproses daftar `(nama, sisa_waktu)` secara bergilir sesuai `kuota`, lalu mengembalikan `(urutan_selesai, total_putaran)`.
+
+      **Contoh serupa:**
+      ```python
+      from collections import deque
+
+      def putar_batch(antrean, batas):
+          q = deque(antrean)
+          langkah = 0
+          urutan = []
+          while q:
+              langkah += 1
+              item = q.popleft()
+              if item <= batas:
+                  urutan.append(item)
+              else:
+                  q.append(item - batas)
+          return urutan, langkah
+
+      print(putar_batch([4, 2], 3))
+      ```
+      Output:
+      ```text
+      ([2, 1], 3)
+      ```
+
+      **Langkah:**
+      1. Masukkan seluruh elemen `(nama, beban)` dari `daftar_tugas` ke `deque`.
+      2. Selama antrean tidak kosong, keluarkan tugas terdepan dengan `popleft()`, naikkan `total_putaran += 1`, lalu kurangi `sisa = beban - kuota`.
+      3. Jika `sisa > 0`, masukkan kembali `(nama, sisa)` ke belakang antrean (`append`). Jika `sisa <= 0`, tambahkan `nama` ke list `urutan_selesai`.
+      4. Kembalikan `(urutan_selesai, total_putaran)`.
+    starter: |
+      from collections import deque
+
+      def simulasi_round_robin(daftar_tugas, kuota):
+          # Simulasikan antrean FIFO round-robin dan hitung total_putaran dequeue
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(simulasi_round_robin), simulasi_round_robin([("A", 5), ("B", 2), ("C", 4)], 3) == (["B", "A", "C"], 5), simulasi_round_robin([("X", 6)], 2) == (["X"], 3), simulasi_round_robin([], 3) == ([], 0)]), "simulasi_round_robin harus mengembalikan (urutan_selesai, total_putaran) dengan aturan FIFO round-robin")
+    hints:
+      - |
+        Gunakan `q = deque(daftar_tugas)` untuk menyalin pasangan `(nama, beban)` awal.
+      - |
+        Setiap pemanggilan `nama, beban = q.popleft()` terhitung `1` putaran (`total_putaran += 1`).
+      - |
+        Jika `beban > kuota`, tulis `q.append((nama, beban - kuota))`; jika tidak, `urutan_selesai.append(nama)`.
+    solution: |
+      from collections import deque
+
+      def simulasi_round_robin(daftar_tugas, kuota):
+          q = deque(daftar_tugas)
+          urutan_selesai = []
+          total_putaran = 0
+          while q:
+              nama, beban = q.popleft()
+              total_putaran += 1
+              sisa = beban - kuota
+              if sisa > 0:
+                  q.append((nama, sisa))
+              else:
+                  urutan_selesai.append(nama)
+          return urutan_selesai, total_putaran
+  - id: py-oop-07-03
+    instruction: |
+      Buat fungsi `antrean_layanan_ganda(kejadian)` memakai `collections.deque` untuk menangani perintah `"VIP:<nama>"` (masuk depan), `"REG:<nama>"` (masuk belakang), dan `"LAYANI"` (keluarkan depan) dalam $O(n)$ total langkah.
+
+      **Contoh serupa:**
+      ```python
+      from collections import deque
+
+      def jalankan_opsi(perintah_list):
+          dq = deque()
+          for p in perintah_list:
+              if p.startswith("DEPAN:"):
+                  dq.appendleft(p[6:])
+              elif p.startswith("BELAKANG:"):
+                  dq.append(p[9:])
+          return list(dq)
+
+      print(jalankan_opsi(["BELAKANG:Bima", "DEPAN:Alya"]))
+      ```
+      Output:
+      ```text
+      ['Alya', 'Bima']
+      ```
+
+      **Langkah:**
+      1. Siapkan `dq = deque()`, list `dilayani = []`, dan `langkah = 0`.
+      2. Untuk setiap string `cmd` dalam `kejadian`, naikkan `langkah += 1`:
+         - Jika diawali `"VIP:"`, ambil nama setelah titik dua dan masukkan ke depan lewat `dq.appendleft(...)`.
+         - Jika diawali `"REG:"`, ambil nama setelah titik dua dan masukkan ke belakang lewat `dq.append(...)`.
+         - Jika `cmd == "LAYANI"` dan `dq` tidak kosong, keluarkan elemen terdepan dengan `dq.popleft()` lalu masukkan ke `dilayani`.
+      3. Kembalikan `(dilayani, langkah)`.
+    starter: |
+      from collections import deque
+
+      def antrean_layanan_ganda(kejadian):
+          # Proses VIP (appendleft), REG (append), LAYANI (popleft) dan hitung langkah
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(antrean_layanan_ganda), antrean_layanan_ganda(["REG:Bima", "VIP:Alya", "REG:Citra", "LAYANI", "LAYANI", "LAYANI", "LAYANI"]) == (["Alya", "Bima", "Citra"], 7), antrean_layanan_ganda(["VIP:Eka", "VIP:Deni", "LAYANI"]) == (["Deni"], 3), (res := antrean_layanan_ganda(["REG:X"] * 400 + ["LAYANI"] * 400)) and len(res[0]) == 400 and res[1] <= 800]), "antrean_layanan_ganda harus melayani VIP dari depan, REG dari belakang, aman saat kosong, dan selesai dalam <= 800 langkah")
+    hints:
+      - |
+        Gunakan `cmd.split(":", 1)[1]` (atau slicing `cmd[4:]`) untuk mengekstrak nama pelanggan VIP/REG.
+      - |
+        Pada cabang `"LAYANI"`, pastikan mengecek `if dq:` sebelum memanggil `dq.popleft()` supaya antrean kosong tidak memicu `IndexError`.
+      - |
+        Karena `deque.appendleft` dan `deque.popleft` berbiaya $O(1)$, seluruh `kejadian` selesai tepat dalam `len(kejadian)` langkah.
+    solution: |
+      from collections import deque
+
+      def antrean_layanan_ganda(kejadian):
+          dq = deque()
+          dilayani = []
+          langkah = 0
+          for cmd in kejadian:
+              langkah += 1
+              if cmd.startswith("VIP:"):
+                  dq.appendleft(cmd[4:])
+              elif cmd.startswith("REG:"):
+                  dq.append(cmd[4:])
+              elif cmd == "LAYANI" and dq:
+                  dilayani.append(dq.popleft())
+          return dilayani, langkah
+---
+
+# Queue dan Deque (FIFO)
+
+**Queue** bekerja dengan prinsip **FIFO** (*First-In, First-Out*): elemen yang masuk paling awal wajib dilayani lebih dulu, persis seperti antrean loket tiket, antrean cetak berkas, atau pemrosesan pesanan masuk. Masalahnya, memakai `list.pop(0)` di Python memaksa seluruh sisa elemen di belakangnya bergeser satu indeks ke kiri ($O(n)$ per keluaran!). Pada antrean berisi 10.000 pesanan, memanggil `list.pop(0)` berulang kali memicu puluhan juta geseran memori yang lambat.
+
+**`collections.deque` untuk $O(1)$ di kedua ujung:** Sebagai solusi standar, Python menyediakan `deque` (*double-ended queue*) di dalam modul bawaan `collections`. Method `.append()` untuk masuk di belakang dan `.popleft()` untuk keluar dari depan menangani antrean FIFO dalam $O(1)$ langkah. Selain itu, `.appendleft()` dan `.pop()` memampukan penyisipan maupun pengambilan dari kedua sisi secara instan untuk antrean prioritas jalur cepat (*VIP*), jendela bergerak (*sliding window*), ataupun simulasi penjadwalan *round-robin*.
+
+```python
+from collections import deque
+
+antrean = deque(["P-101", "P-102"])
+antrean.append("P-103")
+antrean.appendleft("VIP-01")
+diproses = antrean.popleft()
+print("Diproses:", diproses, "| Sisa:", list(antrean))
+```
+
+**Output:**
+```text
+Diproses: VIP-01 | Sisa: ['P-101', 'P-102', 'P-103']
+```
+
+**Kesalahan umum:** Menggunakan `list.pop(0)` sebagai `dequeue()` terlihat tetap jalan pada 5 data uji kecil, tetapi merosot jadi $O(n^2)$ ketika memproses antrean panjang di aplikasi nyata. Biasakan selalu langsung memakai `collections.deque`.
