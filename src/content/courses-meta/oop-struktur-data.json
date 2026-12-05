@@ -1,0 +1,39 @@
+{
+  "slug": "oop-struktur-data",
+  "title": "OOP dan Struktur Data",
+  "description": "Encapsulation, inheritance, polymorphism, dunder methods, analisis Big-O berbasis langkah, hingga stack, queue, linked list, hash table, dan binary tree.",
+  "order": 3,
+  "prerequisites": ["Python Menengah"],
+  "status": "aktif",
+  "runtime": "python",
+  "level": "MENENGAH–LANJUT",
+  "topics": [
+    "Encapsulation (@property), inheritance (super()), & polymorphism",
+    "Dunder methods (__len__, __eq__, __iter__, __getitem__)",
+    "Analisis kompleksitas Big-O berbasis hitungan langkah",
+    "Stack (LIFO), Queue & Deque (FIFO), & Linked List",
+    "Hash Table (chaining), Binary Search Tree, & LRU Cache"
+  ],
+  "highlights": [
+    {
+      "title": "Validasi Aman dengan @property",
+      "code": "class Stok:\n    def __init__(self, jumlah):\n        self.jumlah = jumlah\n    @property\n    def jumlah(self):\n        return self._jumlah\n    @jumlah.setter\n    def jumlah(self, nilai):\n        if nilai < 0:\n            raise ValueError(\"Negatif\")\n        self._jumlah = nilai\n\nprint(Stok(5).jumlah)",
+      "output": "5"
+    },
+    {
+      "title": "Pewarisan dengan super()",
+      "code": "class Entitas:\n    def __init__(self, nama):\n        self.nama = nama\n\nclass VIP(Entitas):\n    def __init__(self, nama, diskon):\n        super().__init__(nama)\n        self.diskon = diskon\n\nprint(VIP(\"Alya\", 15).diskon)",
+      "output": "15"
+    },
+    {
+      "title": "Koleksi Pythonic via Dunder",
+      "code": "class Kumpulan:\n    def __init__(self, items):\n        self._items = list(items)\n    def __len__(self):\n        return len(self._items)\n    def __getitem__(self, idx):\n        return self._items[idx]\n\nk = Kumpulan([10, 20, 30])\nprint(len(k), k[-1])",
+      "output": "3 30"
+    },
+    {
+      "title": "Struktur Data Stack LIFO",
+      "code": "tumpukan = []\ntumpukan.append(\"A\")\ntumpukan.append(\"B\")\nprint(tumpukan.pop(), len(tumpukan))",
+      "output": "B 1"
+    }
+  ]
+}

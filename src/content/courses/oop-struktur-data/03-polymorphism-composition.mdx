@@ -1,0 +1,268 @@
+---
+course: oop-struktur-data
+chapter: 3
+slug: polymorphism-composition
+title: Polymorphism dan Composition
+exercises:
+  - id: py-oop-03-01
+    instruction: |
+      Buat dua class formatter dengan kontrak method `.format(baris)` yang sama agar fungsi `cetak_semua(formatter, daftar_baris)` dapat memakainya secara polimorfik.
+
+      **Contoh serupa:**
+      ```python
+      class EksporTeks:
+          def ubah(self, item):
+              return item["produk"]
+
+      class EksporHarga:
+          def ubah(self, item):
+              return f"{item['produk']}={item['harga']}"
+
+      def tampilkan(pengubah, data):
+          for d in data:
+              print(pengubah.ubah(d))
+
+      tampilkan(EksporHarga(), [{"produk": "Pulpen", "harga": 5000}])
+      ```
+      Output:
+      ```text
+      Pulpen=5000
+      ```
+
+      **Langkah:**
+      1. Buat class `FormatterTeks` dengan method `format(self, baris)` mengembalikan `f"{baris['nama']}: {baris['nilai']}"`.
+      2. Buat class `FormatterRingkas` dengan method `format(self, baris)` mengembalikan `f"{baris['nama']}({baris['nilai']})"`.
+      3. Buat fungsi `cetak_semua(formatter, daftar_baris)` yang mengiterasi `daftar_baris` dan mencetak `formatter.format(baris)` di tiap baris tanpa mengecek tipe class.
+      4. Panggil `cetak_semua` pada `data = [{"nama": "Alya", "nilai": 88}, {"nama": "Bima", "nilai": 72}]` memakai `FormatterTeks()`, lalu sekali lagi memakai `FormatterRingkas()`.
+    starter: |
+      class FormatterTeks:
+          # Definisikan format(self, baris) -> "<nama>: <nilai>"
+          pass
+
+      class FormatterRingkas:
+          # Definisikan format(self, baris) -> "<nama>(<nilai>)"
+          pass
+
+      def cetak_semua(formatter, daftar_baris):
+          # Cetak formatter.format(baris) untuk tiap baris
+          pass
+
+      data = [{"nama": "Alya", "nilai": 88}, {"nama": "Bima", "nilai": 72}]
+      # Panggil cetak_semua dengan FormatterTeks() lalu FormatterRingkas()
+    check:
+      type: stdout
+      expected: |
+        Alya: 88
+        Bima: 72
+        Alya(88)
+        Bima(72)
+    hints:
+      - |
+        Kedua class tidak harus saling mewarisi; cukup sama-sama memiliki method `format(self, baris)`.
+      - |
+        Di `cetak_semua`, cukup tulis `for baris in daftar_baris: print(formatter.format(baris))`.
+      - |
+        Di bagian bawah file, panggil `cetak_semua(FormatterTeks(), data)` diikuti `cetak_semua(FormatterRingkas(), data)`.
+    solution: |
+      class FormatterTeks:
+          def format(self, baris):
+              return f"{baris['nama']}: {baris['nilai']}"
+
+      class FormatterRingkas:
+          def format(self, baris):
+              return f"{baris['nama']}({baris['nilai']})"
+
+      def cetak_semua(formatter, daftar_baris):
+          for baris in daftar_baris:
+              print(formatter.format(baris))
+
+      data = [{"nama": "Alya", "nilai": 88}, {"nama": "Bima", "nilai": 72}]
+      cetak_semua(FormatterTeks(), data)
+      cetak_semua(FormatterRingkas(), data)
+  - id: py-oop-03-02
+    instruction: |
+      Buat kontrak abstrak sederhana `PenilaiRisiko`, dua implementasi konkretnya (`PenilaiNominal` dan `PenilaiKotaLuar`), lalu jumlahkan skornya secara polimorfik dengan `total_skor()`.
+
+      **Contoh serupa:**
+      ```python
+      class AturanDiskon:
+          def hitung(self, pesanan):
+              raise NotImplementedError("Subkelas wajib implementasi")
+
+      class DiskonMember(AturanDiskon):
+          def hitung(self, pesanan):
+              return 10000 if pesanan["member"] else 0
+
+      print(DiskonMember().hitung({"member": True}))
+      ```
+      Output:
+      ```text
+      10000
+      ```
+
+      **Langkah:**
+      1. Class `PenilaiRisiko`: method `hitung(self, transaksi)` melempar `raise NotImplementedError("Wajib diimplementasikan subclass")`.
+      2. `PenilaiNominal(PenilaiRisiko)`: `hitung(self, transaksi)` mengembalikan `transaksi["nominal"] // 100000` (skor `1` tiap kelipatan `100000`).
+      3. `PenilaiKotaLuar(PenilaiRisiko)`: `__init__(self, kota_asal)` menyimpan `self.kota_asal`, lalu `hitung(self, transaksi)` mengembalikan `2` jika `transaksi["kota"] != self.kota_asal`, selain itu `0`.
+      4. Fungsi `total_skor(daftar_penilai, transaksi)` menjumlahkan `penilai.hitung(transaksi)` untuk seluruh penilai.
+    starter: |
+      class PenilaiRisiko:
+          def hitung(self, transaksi):
+              # Lempar NotImplementedError
+              ___
+
+      class PenilaiNominal(PenilaiRisiko):
+          pass
+
+      class PenilaiKotaLuar(PenilaiRisiko):
+          pass
+
+      def total_skor(daftar_penilai, transaksi):
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda base, fn: (lambda raises_nie: __import__("builtins").all([issubclass(PenilaiNominal, base), issubclass(PenilaiKotaLuar, base), raises_nie(lambda: base().hitung({})), (penilai := [PenilaiNominal(), PenilaiKotaLuar("Bandung")]) or True, fn(penilai, {"nominal": 250000, "kota": "Jakarta"}) == 4, fn(penilai, {"nominal": 90000, "kota": "Bandung"}) == 0]))(lambda f: (lambda ns: (__import__("builtins").exec("try:\n  f()\n  ok = False\nexcept NotImplementedError:\n  ok = True\n", ns), ns["ok"])[1])({"f": f})))(PenilaiRisiko, total_skor), "Pastikan PenilaiRisiko melempar NotImplementedError dan total_skor menjumlahkan hasil penilai secara polimorfik")
+    hints:
+      - |
+        Gunakan `raise NotImplementedError(...)` di method dasar `PenilaiRisiko.hitung` agar subclass yang lupa meng-override langsung ketahuan.
+      - |
+        Di `PenilaiNominal.hitung`, pakai pembagian bulat `transaksi["nominal"] // 100000`.
+      - |
+        Di `total_skor`, cukup kembalikan `sum(p.hitung(transaksi) for p in daftar_penilai)`.
+    solution: |
+      class PenilaiRisiko:
+          def hitung(self, transaksi):
+              raise NotImplementedError("Subclass wajib mengimplementasikan hitung()")
+
+      class PenilaiNominal(PenilaiRisiko):
+          def hitung(self, transaksi):
+              return transaksi["nominal"] // 100000
+
+      class PenilaiKotaLuar(PenilaiRisiko):
+          def __init__(self, kota_asal):
+              self.kota_asal = kota_asal
+
+          def hitung(self, transaksi):
+              return 2 if transaksi["kota"] != self.kota_asal else 0
+
+      def total_skor(daftar_penilai, transaksi):
+          return sum(penilai.hitung(transaksi) for penilai in daftar_penilai)
+  - id: py-oop-03-03
+    instruction: |
+      Rakit class `MesinAntreanTugas` memakai teknik *composition* (*has-a*) dari dua komponen terpisah: `LoggerMemori` dan `KalkulatorBiaya`.
+
+      **Contoh serupa:**
+      ```python
+      class Penghitung:
+          def __init__(self):
+              self.total = 0
+
+          def tambah(self, n):
+              self.total += n
+
+      class Mesin:
+          def __init__(self, penghitung):
+              self.penghitung = penghitung
+
+          def jalankan(self, angka_list):
+              for x in angka_list:
+                  self.penghitung.tambah(x)
+              return self.penghitung.total
+
+      print(Mesin(Penghitung()).jalankan([3, 7]))
+      ```
+      Output:
+      ```text
+      10
+      ```
+
+      **Langkah:**
+      1. `LoggerMemori`: di `__init__`, siapkan `self.log = []`; buat method `catat(self, pesan)` untuk menambah ke `self.log`.
+      2. `KalkulatorBiaya`: buat method `hitung(self, jumlah, harga)` mengembalikan `jumlah * harga`.
+      3. `MesinAntreanTugas(logger, kalkulator)`: simpan `self.logger = logger` dan `self.kalkulator = kalkulator` (*composition*, bukan mewarisi keduanya).
+      4. Di `MesinAntreanTugas.proses(self, daftar_pesanan)`: untuk tiap dict `{"produk": ..., "jumlah": ..., "harga": ...}`, hitung biaya memakai `self.kalkulator.hitung(...)`, catat pesan `f"{produk}: {biaya}"` lewat `self.logger.catat(...)`, lalu kembalikan total seluruh biaya.
+    starter: |
+      class LoggerMemori:
+          # Simpan self.log = [] dan sediakan catat(self, pesan)
+          pass
+
+      class KalkulatorBiaya:
+          # Sediakan hitung(self, jumlah, harga) -> jumlah * harga
+          pass
+
+      class MesinAntreanTugas:
+          # Terima logger dan kalkulator di __init__, lalu proses(self, daftar_pesanan)
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([not issubclass(MesinAntreanTugas, LoggerMemori), not issubclass(MesinAntreanTugas, KalkulatorBiaya), (log := LoggerMemori()) or True, (kalk := KalkulatorBiaya()) or True, (mesin := MesinAntreanTugas(log, kalk)) or True, mesin.proses([{"produk": "Notebook", "jumlah": 3, "harga": 25000}, {"produk": "Pulpen", "jumlah": 2, "harga": 5000}]) == 85000, log.log == ["Notebook: 75000", "Pulpen: 10000"], mesin.proses([]) == 0]), "Pastikan MesinAntreanTugas memakai composition (bukan inheritance) untuk menyatukan LoggerMemori dan KalkulatorBiaya")
+    hints:
+      - |
+        Hindari mewarisi `LoggerMemori` atau `KalkulatorBiaya`; simpan keduanya sebagai atribut `self.logger` dan `self.kalkulator` di `__init__`.
+      - |
+        Di `proses`, hitung `biaya = self.kalkulator.hitung(p["jumlah"], p["harga"])` dan panggil `self.logger.catat(f"{p['produk']}: {biaya}")`.
+      - |
+        Tambahkan tiap `biaya` ke akumulator `total` dan kembalikan `total` setelah loop selesai.
+    solution: |
+      class LoggerMemori:
+          def __init__(self):
+              self.log = []
+
+          def catat(self, pesan):
+              self.log.append(pesan)
+
+      class KalkulatorBiaya:
+          def hitung(self, jumlah, harga):
+              return jumlah * harga
+
+      class MesinAntreanTugas:
+          def __init__(self, logger, kalkulator):
+              self.logger = logger
+              self.kalkulator = kalkulator
+
+          def proses(self, daftar_pesanan):
+              total = 0
+              for item in daftar_pesanan:
+                  biaya = self.kalkulator.hitung(item["jumlah"], item["harga"])
+                  self.logger.catat(f"{item['produk']}: {biaya}")
+                  total += biaya
+              return total
+---
+
+# Polymorphism dan Composition
+
+**Polymorphism dan *duck typing*:** Dalam Python, sebuah fungsi atau pipeline tidak perlu memeriksa jenis class persis dari objek yang diterimanya—selama objek tersebut menyediakan method bernama sama (misalnya `.tulis(data)`), seluruhnya bisa diproses seragam dalam satu perulangan. Prinsip inilah yang dikenal sebagai *duck typing*: fokus pada kontrak perilaku yang disediakan objek, bukan silsilah pewarisannya.
+
+**Kontrak abstrak sederhana:** Saat merancang keluarga class yang wajib menyediakan method tertentu, buat *parent class* kontrak berisi `raise NotImplementedError(...)` sebagai pengaman eksplisit apabila ada subclass yang lupa meng-override method wajib itu.
+
+***Composition* (*has-a*) daripada pewarisan kaku:** Tidak semua komponen cocok disusun dengan pewarisan. Hubungan seperti *"pipeline memiliki logger"* atau *"mesin memiliki kalkulator"* jauh lebih rapi dimodelkan memakai **composition**—menyimpan objek komponen sebagai atribut internal (`self.logger = logger`) sehingga tiap bagian mudah ditukar atau diuji terpisah.
+
+```python
+class EksporCSV:
+    def tulis(self, data):
+        return f"CSV:{len(data)}"
+
+class EksporJSON:
+    def tulis(self, data):
+        return f"JSON:{len(data)}"
+
+class PelaporPipeline:
+    def __init__(self, pengekspor):
+        self.pengekspor = pengekspor
+
+    def jalankan(self, data):
+        return self.pengekspor.tulis(data)
+
+for alat in (EksporCSV(), EksporJSON()):
+    print(PelaporPipeline(alat).jalankan(["A", "B"]))
+```
+
+**Output:**
+```text
+CSV:2
+JSON:2
+```
+
+**Kesalahan umum:** Memaksa pewarisan pada relasi yang bukan *"is-a"* (misalnya `class Pipeline(Logger):`) mengikat class terlalu erat; pilih *composition* dengan menyimpan objek komponen ke atribut `self`.

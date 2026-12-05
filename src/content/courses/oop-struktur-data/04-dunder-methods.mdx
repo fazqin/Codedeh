@@ -1,0 +1,290 @@
+---
+course: oop-struktur-data
+chapter: 4
+slug: dunder-methods
+title: Dunder Methods (__len__, __eq__, __iter__, __getitem__)
+exercises:
+  - id: py-oop-04-01
+    instruction: |
+      Implementasikan `__len__` dan `__eq__` pada class `KeranjangData` agar objek mendukung fungsi `len()` dan operator kesetaraan `==`.
+
+      **Contoh serupa:**
+      ```python
+      class GrupTag:
+          def __init__(self, tags):
+              self._tags = list(tags)
+
+          def __len__(self):
+              return len(self._tags)
+
+          def __eq__(self, other):
+              if not isinstance(other, GrupTag):
+                  return NotImplemented
+              return self._tags == other._tags
+
+      print(len(GrupTag(["a", "b"])), GrupTag(["a"]) == GrupTag(["a"]), GrupTag(["a"]) == ["a"])
+      ```
+      Output:
+      ```text
+      2 True False
+      ```
+
+      **Langkah:**
+      1. Di `__init__(self, items)`, simpan salinan list ke `self._items = list(items)`.
+      2. Implementasikan `def __len__(self)` mengembalikan panjang `self._items`.
+      3. Implementasikan `def __eq__(self, other)`: jika `not isinstance(other, KeranjangData)`, kembalikan `NotImplemented`; selain itu bandingkan `self._items == other._items`.
+    starter: |
+      class KeranjangData:
+          def __init__(self, items):
+              self._items = ___
+
+          # Implementasikan __len__ dan __eq__ (cek isinstance terlebih dulu)
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(k1 := KeranjangData(["Notebook", "Pulpen"])) or True, (k2 := KeranjangData(["Notebook", "Pulpen"])) or True, (k3 := KeranjangData(["Mouse"])) or True, len(k1) == 2, len(KeranjangData([])) == 0, k1 == k2, not (k1 == k3), (k1 == ["Notebook", "Pulpen"]) is False]), "Pastikan KeranjangData mengimplementasikan __len__ dan __eq__ dengan guard isinstance")
+    hints:
+      - |
+        Method `__len__(self)` mengembalikan bilangan bulat via `return len(self._items)`.
+      - |
+        Pada `__eq__`, tulis `if not isinstance(other, KeranjangData): return NotImplemented` supaya perbandingan dengan tipe lain (seperti `list`) menghasilkan `False`.
+      - |
+        Jika bertipe sama, kembalikan `self._items == other._items`.
+    solution: |
+      class KeranjangData:
+          def __init__(self, items):
+              self._items = list(items)
+
+          def __len__(self):
+              return len(self._items)
+
+          def __eq__(self, other):
+              if not isinstance(other, KeranjangData):
+                  return NotImplemented
+              return self._items == other._items
+  - id: py-oop-04-02
+    instruction: |
+      Buat class `KatalogBaris` yang mendukung perulangan `for` (`__iter__`) serta pengindeksan & slicing (`__getitem__`).
+
+      **Contoh serupa:**
+      ```python
+      class Rekaman:
+          def __init__(self, baris):
+              self._baris = list(baris)
+
+          def __iter__(self):
+              return iter(self._baris)
+
+          def __getitem__(self, idx):
+              return self._baris[idx]
+
+      r = Rekaman(["X", "Y", "Z"])
+      print(list(r), r[-1], r[:2])
+      ```
+      Output:
+      ```text
+      ['X', 'Y', 'Z'] Z ['X', 'Y']
+      ```
+
+      **Langkah:**
+      1. Di `__init__(self, daftar)`, simpan `self._daftar = list(daftar)`.
+      2. Buat `__iter__(self)` mengembalikan `iter(self._daftar)` agar objek dapat di-loop dengan `for` maupun dikonversi via `list(...)`.
+      3. Buat `__getitem__(self, indeks)` mengembalikan `self._daftar[indeks]` sehingga indeks negatif dan slicing `k[1:3]` ikut bekerja.
+    starter: |
+      class KatalogBaris:
+          def __init__(self, daftar):
+              # Simpan salinan daftar ke self._daftar
+              ___
+
+          # Implementasikan __iter__ dan __getitem__
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(k := KatalogBaris(["A", "B", "C", "D"])) or True, list(k) == ["A", "B", "C", "D"], [x.lower() for x in k] == ["a", "b", "c", "d"], k[0] == "A", k[-1] == "D", k[1:3] == ["B", "C"]]), "Pastikan KatalogBaris mendukung iterasi __iter__ serta indexing/slicing __getitem__")
+    hints:
+      - |
+        Fungsi bawaan `iter(self._daftar)` langsung menghasilkan iterator yang dibutuhkan oleh `__iter__`.
+      - |
+        Mendelegasikan `return self._daftar[indeks]` di dalam `__getitem__` otomatis mendukung bilangan bulat positif, negatif, maupun objek `slice`.
+      - |
+        Pastikan kedua dunder method memakai dua garis bawah di awal dan akhir nama (`__iter__`, `__getitem__`).
+    solution: |
+      class KatalogBaris:
+          def __init__(self, daftar):
+              self._daftar = list(daftar)
+
+          def __iter__(self):
+              return iter(self._daftar)
+
+          def __getitem__(self, indeks):
+              return self._daftar[indeks]
+  - id: py-oop-04-03
+    instruction: |
+      Buat class `VersiRilis(mayor, minor, patch)` yang mengimplementasikan `__eq__` dan `__lt__` agar dapat dibandingkan dan diurutkan oleh `sorted()`.
+
+      **Contoh serupa:**
+      ```python
+      class Prioritas:
+          def __init__(self, level, nomor):
+              self.level = level
+              self.nomor = nomor
+
+          def __eq__(self, other):
+              if not isinstance(other, Prioritas):
+                  return NotImplemented
+              return (self.level, self.nomor) == (other.level, other.nomor)
+
+          def __lt__(self, other):
+              if not isinstance(other, Prioritas):
+                  return NotImplemented
+              return (self.level, self.nomor) < (other.level, other.nomor)
+
+      print(sorted([Prioritas(2, 1), Prioritas(1, 5)])[0].level)
+      ```
+      Output:
+      ```text
+      1
+      ```
+
+      **Langkah:**
+      1. Simpan `self.mayor`, `self.minor`, dan `self.patch` di `__init__`.
+      2. Implementasikan `__eq__(self, other)` membandingkan tuple `(self.mayor, self.minor, self.patch)` (kembalikan `NotImplemented` jika bukan `VersiRilis`).
+      3. Implementasikan `__lt__(self, other)` membandingkan tuple yang sama memakai `<` (kembalikan `NotImplemented` jika bukan `VersiRilis`).
+    starter: |
+      class VersiRilis:
+          def __init__(self, mayor, minor, patch):
+              # Simpan mayor, minor, patch
+              ___
+
+          # Implementasikan __eq__ dan __lt__ berdasarkan tuple (mayor, minor, patch)
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(v1 := VersiRilis(1, 2, 0)) or True, (v2 := VersiRilis(1, 10, 0)) or True, (v3 := VersiRilis(2, 0, 1)) or True, v1 == VersiRilis(1, 2, 0), v1 < v2, v2 < v3, sorted([v3, v2, v1]) == [v1, v2, v3]]), "VersiRilis harus mendukung == dan < sehingga VersiRilis(1, 2, 0) < VersiRilis(1, 10, 0) dan sorted() berjalan")
+    hints:
+      - |
+        Membandingkan tuple `(self.mayor, self.minor, self.patch) < (other.mayor, other.minor, other.patch)` otomatis membandingkan elemen secara leksikografis.
+      - |
+        Sertakan guard `if not isinstance(other, VersiRilis): return NotImplemented` pada `__eq__` maupun `__lt__`.
+      - |
+        Dengan `__lt__` terdefinisi, fungsi bawaan `sorted(...)` dapat mengurutkan list berisi objek `VersiRilis` secara langsung.
+    solution: |
+      class VersiRilis:
+          def __init__(self, mayor, minor, patch):
+              self.mayor = mayor
+              self.minor = minor
+              self.patch = patch
+
+          def _kunci(self):
+              return (self.mayor, self.minor, self.patch)
+
+          def __eq__(self, other):
+              if not isinstance(other, VersiRilis):
+                  return NotImplemented
+              return self._kunci() == other._kunci()
+
+          def __lt__(self, other):
+              if not isinstance(other, VersiRilis):
+                  return NotImplemented
+              return self._kunci() < other._kunci()
+  - id: py-oop-04-04
+    instruction: |
+      Buat class pembungkus `DaftarBerlacak` yang mengimplementasikan `__len__` dan `__getitem__` sekaligus menghitung berapa kali elemennya dibaca lewat `self.jumlah_akses`.
+
+      **Contoh serupa:**
+      ```python
+      class KamusBerlacak:
+          def __init__(self, data):
+              self._data = dict(data)
+              self.baca = 0
+
+          def __getitem__(self, kunci):
+              self.baca += 1
+              return self._data[kunci]
+
+      kb = KamusBerlacak({"a": 10, "b": 20})
+      _ = kb["a"] + kb["b"]
+      print(kb.baca)
+      ```
+      Output:
+      ```text
+      2
+      ```
+
+      **Langkah:**
+      1. `__init__(self, data)`: simpan salinan list `self._data = list(data)` dan inisialisasi `self.jumlah_akses = 0`.
+      2. `__len__(self)`: kembalikan panjang `self._data` tanpa menambah `jumlah_akses`.
+      3. `__getitem__(self, indeks)`: naikkan `self.jumlah_akses += 1` lalu kembalikan `self._data[indeks]`.
+      4. `reset_hitungan(self)`: set ulang `self.jumlah_akses = 0`.
+    starter: |
+      class DaftarBerlacak:
+          def __init__(self, data):
+              # Simpan salinan data dan jumlah_akses = 0
+              ___
+
+          # Implementasikan __len__, __getitem__ (menaikkan jumlah_akses), dan reset_hitungan()
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(db := DaftarBerlacak([10, 20, 30, 40])) or True, len(db) == 4, db.jumlah_akses == 0, db[0] == 10, db[-1] == 40, db.jumlah_akses == 2, [x for x in [db[1], db[2]]] == [20, 30], db.jumlah_akses == 4, db.reset_hitungan() is None, db.jumlah_akses == 0]), "DaftarBerlacak harus menghitung jumlah akses __getitem__, tidak menambah saat len(), dan mendukung reset_hitungan()")
+    hints:
+      - |
+        Pastikan `self.jumlah_akses += 1` ditaruh hanya di `__getitem__`, bukan di `__len__`.
+      - |
+        Simpan `self._data = list(data)` supaya perubahan di list luar tidak memengaruhi objek `DaftarBerlacak`.
+      - |
+        Method `reset_hitungan(self)` cukup menulis `self.jumlah_akses = 0`.
+    solution: |
+      class DaftarBerlacak:
+          def __init__(self, data):
+              self._data = list(data)
+              self.jumlah_akses = 0
+
+          def __len__(self):
+              return len(self._data)
+
+          def __getitem__(self, indeks):
+              self.jumlah_akses += 1
+              return self._data[indeks]
+
+          def reset_hitungan(self):
+              self.jumlah_akses = 0
+---
+
+# Dunder Methods (`__len__`, `__eq__`, `__iter__`, `__getitem__`)
+
+Di Python Menengah Bab 10 kamu melihat sekilas method `__repr__`. Nama method yang diawali dan diakhiri dua garis bawah seperti itu disebut ***dunder methods*** (*magic methods*). Melalui *dunder methods*, Python menghubungkan class buatan kita dengan fungsi bawaan dan operator bahasa seperti `len()`, `==`, `<`, perulangan `for`, serta pengindeksan `obj[i]`.
+
+**`__len__`, `__eq__`, dan `__lt__`:** Menulis `def __len__(self):` membuat objek koleksi dapat diukur panjangnya oleh `len(obj)`. Sementara itu, `def __eq__(self, other):` menentukan arti kesetaraan `==` (kembalikan `NotImplemented` bila tipe `other` berbeda), dan `def __lt__(self, other):` (`<`) memampukan daftar objek diurutkan langsung memakai `sorted()`.
+
+**`__iter__` dan `__getitem__`:** Mengembalikan `iter(koleksi)` di `__iter__` menjadikan objek bisa diiterasi dengan `for x in obj:` maupun dikonversi memakai `list(obj)`, sedangkan `__getitem__(self, indeks)` menangani akses `obj[i]` maupun *slicing*. Di bab-bab struktur data nanti, pola `__getitem__` ini juga sangat berguna untuk menyisipkan penghitung langkah akses elemen secara deterministik.
+
+```python
+class KumpulanTransaksi:
+    def __init__(self, items):
+        self._items = list(items)
+
+    def __len__(self):
+        return len(self._items)
+
+    def __eq__(self, other):
+        if not isinstance(other, KumpulanTransaksi):
+            return NotImplemented
+        return self._items == other._items
+
+    def __iter__(self):
+        return iter(self._items)
+
+    def __getitem__(self, idx):
+        return self._items[idx]
+
+kt = KumpulanTransaksi([25000, 85000, 5000])
+print(len(kt), kt[1:], kt == KumpulanTransaksi([25000, 85000, 5000]))
+```
+
+**Output:**
+```text
+3 [85000, 5000] True
+```
+
+**Kesalahan umum:** Mengembalikan `False` langsung dari `__eq__` saat tipe `other` berbeda membuat Python gagal mendelegasikan perbandingan balik; gunakan `return NotImplemented` agar operator `==` tetap berjalan sesuai protokol resmi Python pada kedua sisi perbandingan.
