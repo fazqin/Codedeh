@@ -19,7 +19,7 @@ async function mdxFiles(root: string): Promise<string[]> {
 describe('frontmatter konten', () => {
   it('mem-parse dan memvalidasi semua file MDX dengan schema konten dan ID unik', async () => {
     const files = await mdxFiles(join(process.cwd(), 'src', 'content', 'courses'));
-    expect(files).toHaveLength(26);
+    expect(files).toHaveLength(30);
     const metaRoot = join(process.cwd(), 'src', 'content', 'courses-meta');
     const metaFiles = (await readdir(metaRoot)).filter((file) => file.endsWith('.json'));
     const metaSlugs = new Set<string>();

@@ -1,0 +1,183 @@
+---
+course: python-menengah
+chapter: 5
+slug: dictionary-lanjutan-bersarang
+title: Dictionary lanjutan dan data bersarang
+exercises:
+  - id: py-m-05-01
+    instruction: |
+      Perbarui dan hapus entri dictionary `stok` dengan aman, lalu tangani kunci yang tidak ada memakai `.get()` dan `is None`.
+
+      **Contoh serupa:**
+      ```python
+      gudang = {"Buku": 4, "Arsip": 2}
+      gudang["Buku"] = 7
+      gudang["Spidol"] = 5
+      buang = gudang.pop("Arsip")
+      rak = gudang.get("Map", 0)
+      kosong = gudang.get("Kertas")
+      print(gudang, buang, rak, kosong is None)
+      ```
+      Output:
+      ```text
+      {'Buku': 7, 'Spidol': 5} 2 0 True
+      ```
+
+      **Langkah:**
+      1. Ubah nilai `"Mouse"` menjadi `8` dan tambahkan kunci `"Keyboard"` bernilai `3` pada `stok`.
+      2. Hapus `"Lama"` memakai `.pop("Lama")` dan simpan nilainya ke variabel `dihapus`.
+      3. Ambil `"Monitor"` memakai `.get("Monitor", 0)` ke variabel `monitor`.
+      4. Ambil `"TidakAda"` memakai `.get("TidakAda")` ke `kosong`, lalu cek apakah `kosong is None` ke `is_kosong`.
+    starter: |
+      stok = {"Notebook": 10, "Mouse": 5, "Lama": 1}
+      # 1. Perbarui "Mouse" jadi 8 dan tambah "Keyboard" bernilai 3
+      stok[___] = 8
+      stok[___] = 3
+      # 2. Hapus "Lama" dengan .pop() ke variabel dihapus
+      dihapus = stok.___("Lama")
+      # 3. Ambil "Monitor" dengan default 0, lalu cek kunci tidak ada dengan is None
+      monitor = stok.___(___, ___)
+      kosong = stok.___(___)
+      is_kosong = ___
+    check:
+      type: custom
+      code: |
+        (stok == {"Notebook": 10, "Mouse": 8, "Keyboard": 3} and dihapus == 1 and monitor == 0 and kosong is None and is_kosong is True, "Pastikan stok diperbarui/dihapus dengan benar, monitor=0, kosong=None, dan is_kosong=True")
+    hints:
+      - |
+        Gunakan `stok["Mouse"] = 8` untuk memperbarui nilai kunci lama dan `stok["Keyboard"] = 3` untuk menambah kunci baru.
+      - |
+        Panggil `stok.pop("Lama")` untuk mencabut `"Lama"` sekaligus mengambil nilainya, dan `stok.get("Monitor", 0)` agar tidak memicu `KeyError`.
+      - |
+        Pada baris terakhir, tulis `is_kosong = kosong is None`.
+    solution: |
+      stok = {"Notebook": 10, "Mouse": 5, "Lama": 1}
+      stok["Mouse"] = 8
+      stok["Keyboard"] = 3
+      dihapus = stok.pop("Lama")
+      monitor = stok.get("Monitor", 0)
+      kosong = stok.get("TidakAda")
+      is_kosong = kosong is None
+  - id: py-m-05-02
+    instruction: |
+      Iterasi *dict of lists* `nilai_jurusan` secara terurut berdasarkan nama jurusan menggunakan `.items()`, lalu cetak jumlah mahasiswanya.
+
+      **Langkah:**
+      1. Urutkan pasangan kunci-nilai `nilai_jurusan.items()` memakai `sorted(...)`.
+      2. Lakukan *tuple unpacking* menjadi variabel `jurusan` dan `daftar`.
+      3. Cetak format `"<Jurusan>: <jumlah> mhs"` memakai `len(daftar)`.
+    starter: |
+      nilai_jurusan = {"Statistika": [72, 57], "Informatika": [88, 64, 91]}
+      # Iterasi sorted(nilai_jurusan.items()) dan cetak "<Jurusan>: <jumlah> mhs"
+    check:
+      type: stdout
+      expected: |
+        Informatika: 3 mhs
+        Statistika: 2 mhs
+    hints:
+      - |
+        Gunakan `for jurusan, daftar in sorted(nilai_jurusan.items()):` agar urutan kunci selalu alfabetis.
+      - |
+        Hitung banyak nilai tiap jurusan dengan `len(daftar)`.
+      - |
+        Di dalam loop, tulis `print(f"{jurusan}: {len(daftar)} mhs")`.
+    solution: |
+      nilai_jurusan = {"Statistika": [72, 57], "Informatika": [88, 64, 91]}
+      for jurusan, daftar in sorted(nilai_jurusan.items()):
+          print(f"{jurusan}: {len(daftar)} mhs")
+  - id: py-m-05-03
+    instruction: |
+      Buat fungsi `cari_email_aman(daftar_pelanggan, target_nama)` yang mencari pelanggan di dalam *list of dicts* dan mengembalikan email bersihnya dengan aman meski kunci `"email"` hilang, `None`, atau string kosong.
+
+      **Langkah:**
+      1. Telusuri setiap dictionary `pelanggan` dalam `daftar_pelanggan`.
+      2. Jika `pelanggan.get("nama") == target_nama`, ambil `email = pelanggan.get("email")`.
+      3. Periksa `if email is not None and email.strip():` (*truthiness* setelah `.strip()`), lalu kembalikan `email.strip()`.
+      4. Jika email kosong, `None`, atau `target_nama` tidak ditemukan, kembalikan `"Email belum tersedia"`.
+    starter: |
+      def cari_email_aman(daftar_pelanggan, target_nama):
+          # Telusuri daftar_pelanggan, cek nama & email aman (is not None + truthiness)
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(cari_email_aman), (data := [{"nama": "Alya", "email": " alya@kampus.id "}, {"nama": "Bima", "email": None}, {"nama": "Citra", "email": "  "}, {"nama": "Deni"}]) or True, cari_email_aman(data, "Alya") == "alya@kampus.id", cari_email_aman(data, "Bima") == "Email belum tersedia", cari_email_aman(data, "Citra") == "Email belum tersedia", cari_email_aman(data, "Deni") == "Email belum tersedia", cari_email_aman(data, "Eka") == "Email belum tersedia"]), "cari_email_aman harus menangani email valid, None, string kosong, kunci hilang, dan nama tidak ada")
+    hints:
+      - |
+        Gunakan `.get("email")` alih-alih `pelanggan["email"]` karena kunci `"email"` bisa tidak ada di dictionary.
+      - |
+        Kombinasikan `email is not None` sebelum memanggil `email.strip()`, karena `None.strip()` akan memicu `AttributeError`.
+      - |
+        Jika loop selesai tanpa hasil email valid, kembalikan `"Email belum tersedia"` di luar loop.
+    solution: |
+      def cari_email_aman(daftar_pelanggan, target_nama):
+          for pelanggan in daftar_pelanggan:
+              if pelanggan.get("nama") == target_nama:
+                  email = pelanggan.get("email")
+                  if email is not None and email.strip():
+                      return email.strip()
+                  return "Email belum tersedia"
+          return "Email belum tersedia"
+  - id: py-m-05-04
+    instruction: |
+      Buat fungsi `rekap_per_kategori(transaksi)` yang menerima *list of dicts* berisi kunci `"kategori"`, `"jumlah"`, dan `"harga"`, lalu mengembalikan dictionary total omzet per kategori.
+
+      **Langkah:**
+      1. Siapkan dictionary kosong `rekap = {}`.
+      2. Untuk setiap baris `item` di `transaksi`, hitung `omzet = item["jumlah"] * item["harga"]`.
+      3. Tambahkan ke `rekap` dengan memanfaatkan `rekap.get(kat, 0) + omzet`.
+      4. Kembalikan `rekap` (menghasilkan `{}` bila `transaksi` kosong).
+    starter: |
+      def rekap_per_kategori(transaksi):
+          # Hitung total omzet (jumlah * harga) per kategori memakai .get(kat, 0)
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(rekap_per_kategori), rekap_per_kategori([{"kategori": "Alat tulis", "jumlah": 3, "harga": 25000}, {"kategori": "Elektronik", "jumlah": 2, "harga": 85000}, {"kategori": "Alat tulis", "jumlah": 10, "harga": 5000}]) == {"Alat tulis": 125000, "Elektronik": 170000}, rekap_per_kategori([]) == {}]), "rekap_per_kategori harus mengembalikan total omzet per kategori dan {} untuk input kosong")
+    hints:
+      - |
+        Ambil kategori tiap baris ke `kat = item["kategori"]`, lalu perbarui `rekap[kat] = rekap.get(kat, 0) + item["jumlah"] * item["harga"]`.
+      - |
+        Memakai `.get(kat, 0)` menghindarkan `KeyError` saat kategori muncul untuk pertama kalinya.
+      - |
+        Jangan lupa `return rekap` setelah loop selesai agar list kosong tetap mengembalikan `{}`.
+    solution: |
+      def rekap_per_kategori(transaksi):
+          rekap = {}
+          for item in transaksi:
+              kat = item["kategori"]
+              rekap[kat] = rekap.get(kat, 0) + item["jumlah"] * item["harga"]
+          return rekap
+---
+
+# Dictionary lanjutan dan data bersarang
+
+Di Beginner Bab 9 kamu sudah mengenal literal dictionary dan cara membaca `d[k]`. Untuk mengubah isi secara langsung, gunakan `d[k] = v`, dan untuk menelusuri isinya secara utuh, pakai `.keys()`, `.values()`, atau `.items()`. Saat membaca kunci yang belum tentu tersedia, pilih `d.get(k, default)` agar program tidak berhenti karena `KeyError`, serta `.pop(k)` (atau `del d[k]`) untuk menghapus entri lama.
+
+**Nilai `None` dan *truthiness*:** Jika `.get(k)` dipanggil tanpa nilai bawaan dan kuncinya absen, hasilnya adalah `None`—penanda "nilai belum ada". Selalu periksa ketiadaan nilai menggunakan `x is None` atau `x is not None`, bukan `== None`. Selain itu, di Python koleksi kosong (`[]`, `{}`, `""`) dan `None` dianggap *falsy* dalam kondisi `if`, sehingga `if not teks:` ringkas untuk mendeteksi string kosong.
+
+**Data bersarang (*list of dicts* & *dict of lists*):** Data tabel hampir selalu direpresentasikan sebagai daftar baris dictionary (*list of dicts*) atau pengelompokan dictionary ke list (*dict of lists*).
+
+```python
+pesanan = [
+    {"kota": "Bandung", "total": 75000},
+    {"kota": "Jakarta", "total": 100000},
+    {"kota": "Bandung", "total": 50000},
+]
+omzet_kota = {}
+for baris in pesanan:
+    kota = baris["kota"]
+    omzet_kota[kota] = omzet_kota.get(kota, 0) + baris["total"]
+
+for kota, total in omzet_kota.items():
+    print(f"{kota}: Rp{total:,}")
+```
+
+**Output:**
+```text
+Bandung: Rp125,000
+Jakarta: Rp100,000
+```
+
+**Kesalahan umum:** Memanggil method string seperti `email.strip()` saat `email` ternyata `None` akan memicu `AttributeError`. Pastikan selalu mengecek `if email is not None and email.strip():` terlebih dahulu.

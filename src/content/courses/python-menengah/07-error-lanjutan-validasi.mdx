@@ -1,0 +1,165 @@
+---
+course: python-menengah
+chapter: 7
+slug: error-lanjutan-validasi
+title: Error lanjutan dan validasi data
+exercises:
+  - id: py-m-07-01
+    instruction: |
+      Buat fungsi `ambil_int_aman(kamus, kunci)` untuk membaca angka bulat dari dictionary secara aman dengan menangkap beberapa jenis *exception*.
+
+      **Contoh serupa:**
+      ```python
+      def bagi_aman(data, k_a, k_b):
+          try:
+              return float(data[k_a]) / float(data[k_b])
+          except (KeyError, ValueError, TypeError, ZeroDivisionError):
+              return None
+
+      print(bagi_aman({"a": "10", "b": "2"}, "a", "b"))
+      print(bagi_aman({"a": "10"}, "a", "b"))
+      ```
+      Output:
+      ```text
+      5.0
+      None
+      ```
+
+      **Langkah:**
+      1. Di dalam blok `try:`, ambil `kamus[kunci]` lalu ubah menjadi `int(...)` dan kembalikan nilainya.
+      2. Tangkap `KeyError`, `ValueError`, dan `TypeError` (sebagai tuple `except (KeyError, ValueError, TypeError):` atau terpisah) lalu kembalikan `None`.
+    starter: |
+      def ambil_int_aman(kamus, kunci):
+          # Baca kamus[kunci] dan ubah ke int di blok try, tangkap KeyError, ValueError, TypeError -> None
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(ambil_int_aman), ambil_int_aman({"nilai": "88"}, "nilai") == 88, ambil_int_aman({"nilai": 75}, "nilai") == 75, ambil_int_aman({}, "nilai") is None, ambil_int_aman({"nilai": "abc"}, "nilai") is None, ambil_int_aman({"nilai": None}, "nilai") is None]), "ambil_int_aman harus mengembalikan int jika valid, atau None saat KeyError, ValueError, atau TypeError")
+    hints:
+      - |
+        Ekspresi di blok `try` adalah `int(kamus[kunci])`.
+      - |
+        Isi tuple pada `except` dengan tiga error yang mungkin muncul: `(KeyError, ValueError, TypeError)`.
+      - |
+        Jika kunci tidak ada (`KeyError`), teks tak bisa diparse (`ValueError`), atau nilainya `None` (`TypeError`), fungsi langsung mengembalikan `None`.
+    solution: |
+      def ambil_int_aman(kamus, kunci):
+          try:
+              return int(kamus[kunci])
+          except (KeyError, ValueError, TypeError):
+              return None
+  - id: py-m-07-02
+    instruction: |
+      Buat fungsi `validasi_nilai(nilai)` yang memeriksa tipe angka memakai `isinstance()` serta rentang `0` sampai `100`, lalu melempar `ValueError` bila tidak sah.
+
+      **Langkah:**
+      1. Pastikan `nilai` bertipe `int` atau `float`, dan **bukan** `bool` (`isinstance(nilai, (int, float)) and not isinstance(nilai, bool)`).
+      2. Periksa rentang `0 <= nilai <= 100`.
+      3. Jika salah satu syarat gagal, jalankan `raise ValueError("Nilai harus angka 0 sampai 100")`.
+      4. Jika valid, kembalikan `float(nilai)`.
+    starter: |
+      def validasi_nilai(nilai):
+          # Periksa tipe dengan isinstance (tolak bool) dan rentang 0..100, lalu raise ValueError jika gagal
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda check_raises: __import__("builtins").all([callable(fn), fn(88) == 88.0, fn(75.5) == 75.5, fn(0) == 0.0, fn(100) == 100.0, check_raises(-1), check_raises(105), check_raises("80"), check_raises(True), check_raises(None)]))(lambda v: (lambda ns: (__import__("builtins").exec("try:\n  fn(val)\n  ok = False\nexcept ValueError:\n  ok = True\n", ns), ns["ok"])[1])({"fn": fn, "val": v})))(validasi_nilai), "validasi_nilai harus mengembalikan float(nilai) untuk 0..100 dan melempar ValueError untuk -1, 105, string, bool, atau None")
+    hints:
+      - |
+        Di Python, `isinstance(True, int)` bernilai `True`, sehingga kamu wajib mengecualikan `bool` dengan `not isinstance(nilai, bool)`.
+      - |
+        Gabungkan pengecekan dengan `if isinstance(nilai, bool) or not isinstance(nilai, (int, float)) or not (0 <= nilai <= 100):`.
+      - |
+        Di dalam cabang `if` tersebut tulis `raise ValueError("Nilai tidak valid")`, lalu kembalikan `float(nilai)` di baris berikutnya.
+    solution: |
+      def validasi_nilai(nilai):
+          if isinstance(nilai, bool) or not isinstance(nilai, (int, float)):
+              raise ValueError("Nilai harus berupa angka")
+          if not (0 <= nilai <= 100):
+              raise ValueError("Nilai harus antara 0 sampai 100")
+          return float(nilai)
+  - id: py-m-07-03
+    instruction: |
+      Buat fungsi `proses_baris_aman(baris_list)` yang memvalidasi tiap baris dictionary `{"nama": ..., "nilai": ...}` memakai lengkap blok `try / except ... as e / else / finally`.
+
+      **Langkah:**
+      1. Siapkan `valid = []`, `error = []`, dan `total_dicek = 0`.
+      2. Untuk setiap `baris` dalam `baris_list`:
+         - Di `try:`: ambil `nama = baris["nama"]`, pastikan `isinstance(nama, str)` dan `nama.strip()` tidak kosong (bila tidak, `raise ValueError(...)`), lalu konversi `nilai = int(baris["nilai"])` serta pastikan bukan `bool` dan berada di `0 <= nilai <= 100` (bila tidak, `raise ValueError(...)`).
+         - Di `except (KeyError, ValueError, TypeError) as e:`: tambahkan `str(e)` ke `error`.
+         - Di `else:`: tambahkan `{"nama": nama.strip(), "nilai": nilai}` ke `valid`.
+         - Di `finally:`: tambahkan `total_dicek += 1`.
+      3. Kembalikan `{"valid": valid, "error": error, "total_dicek": total_dicek}`.
+    starter: |
+      def proses_baris_aman(baris_list):
+          # Proses tiap baris memakai try / except ... as e / else / finally
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(proses_baris_aman), (res := proses_baris_aman([{"nama": " Alya ", "nilai": "88"}, {"nama": "Bima", "nilai": "N/A"}, {"nilai": 75}, {"nama": "Citra", "nilai": 120}])) or True, res.get("valid") == [{"nama": "Alya", "nilai": 88}], isinstance(res.get("error"), list) and len(res["error"]) == 3 and all(isinstance(msg, str) and len(msg) > 0 for msg in res["error"]), res.get("total_dicek") == 4, proses_baris_aman([]) == {"valid": [], "error": [], "total_dicek": 0}]), "proses_baris_aman harus mengembalikan dict {valid, error, total_dicek} memakai try/except/else/finally")
+    hints:
+      - |
+        Blok `else:` hanya berjalan jika tidak ada exception di `try:`, sedangkan `finally:` selalu berjalan di setiap iterasi untuk menambah `total_dicek += 1`.
+      - |
+        Gunakan `except (KeyError, ValueError, TypeError) as e:` lalu `error.append(str(e))` agar pesan error tercatat rapi.
+      - |
+        Jangan lupa mengecek `isinstance(baris["nilai"], bool)` dan `0 <= nilai <= 100` sebelum menyetujui baris.
+    solution: |
+      def proses_baris_aman(baris_list):
+          valid = []
+          error = []
+          total_dicek = 0
+          for baris in baris_list:
+              try:
+                  nama = baris["nama"]
+                  if not isinstance(nama, str) or not nama.strip():
+                      raise ValueError("Nama kosong atau bukan teks")
+                  mentah = baris["nilai"]
+                  if isinstance(mentah, bool):
+                      raise ValueError("Nilai tidak boleh boolean")
+                  nilai = int(mentah)
+                  if not (0 <= nilai <= 100):
+                      raise ValueError("Nilai di luar rentang 0-100")
+              except (KeyError, ValueError, TypeError) as e:
+                  error.append(str(e))
+              else:
+                  valid.append({"nama": nama.strip(), "nilai": nilai})
+              finally:
+                  total_dicek += 1
+          return {"valid": valid, "error": error, "total_dicek": total_dicek}
+---
+
+# Error lanjutan dan validasi data
+
+**Multi-`except` dan `as e`:** Di Beginner Bab 11 kamu sudah memakai `try/except` dasar. Pada data nyata, satu baris input bisa gagal karena beberapa sebab berbeda—misalnya kunci dictionary tidak ditemukan (`KeyError`), format teks angka salah (`ValueError`), tipe nilai berupa `None` (`TypeError`), atau berkas tidak ditemukan (`FileNotFoundError`). Kamu dapat menangkap beberapa jenis error sekaligus dengan `except (KeyError, ValueError, TypeError) as e:` lalu membaca detail pesannya lewat `str(e)`.
+
+**`else`, `finally`, `raise`, dan `isinstance()`:** Blok `else:` hanya dijalankan ketika blok `try:` selesai tanpa error, sedangkan blok `finally:` selalu dieksekusi di akhir—baik saat berhasil maupun gagal—sehingga cocok untuk mencatat total pemeriksaan atau menutup sumber daya. Untuk menolak data rusak sejak awal (*defensive validation*), periksa tipe data memakai `isinstance(x, (int, float))` (ingat `bool` di Python adalah turunan `int`, jadi tolak secara eksplisit dengan `not isinstance(x, bool)`) dan lempar error sendiri memakai `raise ValueError("...")`.
+
+```python
+baris_data = [{"nilai": "88"}, {"nilai": "N/A"}, {"nilai": 120}]
+valid, dicek = [], 0
+for baris in baris_data:
+    try:
+        angka = int(baris["nilai"])
+        if not (0 <= angka <= 100):
+            raise ValueError("di luar rentang 0-100")
+    except (KeyError, ValueError, TypeError) as e:
+        print("Dilewati:", e)
+    else:
+        valid.append(angka)
+    finally:
+        dicek += 1
+print(valid, dicek)
+```
+
+**Output:**
+```text
+Dilewati: invalid literal for int() with base 10: 'N/A'
+Dilewati: di luar rentang 0-100
+[88] 3
+```
+
+**Kesalahan umum:** Menulis `except Exception:` lalu diam (`pass`) menyembunyikan bug sintaks atau logika. Tangkap hanya tipe exception yang memang kamu antisipasi, lalu catat atau tangani dengan jelas.
