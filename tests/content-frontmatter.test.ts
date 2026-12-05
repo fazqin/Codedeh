@@ -19,7 +19,7 @@ async function mdxFiles(root: string): Promise<string[]> {
 describe('frontmatter konten', () => {
   it('mem-parse dan memvalidasi semua file MDX dengan schema konten dan ID unik', async () => {
     const files = await mdxFiles(join(process.cwd(), 'src', 'content', 'courses'));
-    expect(files).toHaveLength(22);
+    expect(files).toHaveLength(26);
     const metaRoot = join(process.cwd(), 'src', 'content', 'courses-meta');
     const metaFiles = (await readdir(metaRoot)).filter((file) => file.endsWith('.json'));
     const metaSlugs = new Set<string>();
@@ -43,7 +43,10 @@ describe('frontmatter konten', () => {
         expect(seenIds.has(exercise.id), exercise.id).toBe(false);
         seenIds.add(exercise.id);
       }
-      if (parsed.course === 'python' && [1, 2, 3, 4, 5, 6, 9, 12].includes(parsed.chapter)) {
+      if (
+        (parsed.course === 'python' && [1, 2, 3, 4, 5, 6, 9, 12].includes(parsed.chapter)) ||
+        parsed.course === 'python-menengah'
+      ) {
         for (const exercise of parsed.exercises) {
           expect(exercise.hints.length, exercise.id).toBeGreaterThanOrEqual(3);
         }

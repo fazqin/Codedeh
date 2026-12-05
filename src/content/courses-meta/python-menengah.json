@@ -4,7 +4,7 @@
   "description": "Pembersihan teks, list & kontrol loop, comprehension, dictionary bersarang, lambda, validasi error, CSV/JSON, stdlib data, dan dasar OOP.",
   "order": 2,
   "prerequisites": ["Python Fondasi"],
-  "status": "segera",
+  "status": "aktif",
   "runtime": "python",
   "level": "MENENGAH",
   "videoSrc": "/Python_inter.mp4",

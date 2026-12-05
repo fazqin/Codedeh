@@ -1,0 +1,184 @@
+---
+course: python-menengah
+chapter: 2
+slug: list-lanjutan
+title: List lanjutan
+exercises:
+  - id: py-m-02-01
+    instruction: |
+      Ambil irisan list harga saham, buat salinan terpisah, lalu tambahkan dan keluarkan elemen memakai method mutasi list.
+
+      **Contoh serupa:**
+      ```python
+      skor = [70, 80, 90, 85]
+      dua_akhir = skor[-2:]
+      salinan = skor.copy()
+      salinan.extend([95, 100])
+      keluar = salinan.pop(0)
+      print(dua_akhir, keluar, 90 in salinan)
+      ```
+      Output:
+      ```text
+      [90, 85] 70 True
+      ```
+
+      **Langkah:**
+      1. Ambil 3 harga terakhir dari `harga` memakai slicing negatif `[-3:]` ke `tiga_terakhir`.
+      2. Salin `harga` ke `cadangan` menggunakan `.copy()` agar list `harga` asli tidak berubah.
+      3. Tambahkan `[110.0, 112.5]` ke `cadangan` memakai `.extend(...)`, lalu ambil & hapus elemen indeks `0` ke `terhapus` memakai `.pop(0)`.
+      4. Cek apakah `105.0` ada di `cadangan` (`105.0 in cadangan`) ke variabel `ada_105`.
+    starter: |
+      harga = [102.5, 105.0, 103.5, 108.25, 109.75]
+      # 1. Ambil 3 elemen terakhir ke tiga_terakhir
+      tiga_terakhir = harga[___]
+      # 2. Salin harga ke cadangan lalu extend [110.0, 112.5] dan pop(0) ke terhapus
+      cadangan = harga.___()
+      cadangan.___([110.0, 112.5])
+      terhapus = cadangan.___(0)
+      # 3. Cek keanggotaan 105.0 ke ada_105
+      ada_105 = ___
+    check:
+      type: custom
+      code: |
+        (harga == [102.5, 105.0, 103.5, 108.25, 109.75] and tiga_terakhir == [103.5, 108.25, 109.75] and terhapus == 102.5 and cadangan == [105.0, 103.5, 108.25, 109.75, 110.0, 112.5] and ada_105 is True, "Pastikan list harga asli tetap utuh, tiga_terakhir benar, terhapus=102.5, cadangan ter-extend dan ter-pop, serta ada_105=True")
+    hints:
+      - |
+        Gunakan `harga[-3:]` untuk mengambil tiga item terakhir, serta `.copy()` sebelum mengubah isi `cadangan`.
+      - |
+        Method `.extend([...])` menggabungkan beberapa item ke akhir list, sedangkan `.pop(0)` menghapus sekaligus mengembalikan elemen pertama.
+      - |
+        Isi `ada_105` dengan ekspresi `105.0 in cadangan`.
+    solution: |
+      harga = [102.5, 105.0, 103.5, 108.25, 109.75]
+      tiga_terakhir = harga[-3:]
+      cadangan = harga.copy()
+      cadangan.extend([110.0, 112.5])
+      terhapus = cadangan.pop(0)
+      ada_105 = 105.0 in cadangan
+  - id: py-m-02-02
+    instruction: |
+      Buat fungsi `kelola_antrean(daftar, baru, batal)` untuk menyalin list, menyisipkan nilai baru, menghapus nilai batal dengan aman, lalu mengurutkan menurun di tempat.
+
+      **Contoh serupa:**
+      ```python
+      def perbarui_skor(data, masuk, keluar):
+          hasil = data.copy()
+          hasil.insert(0, masuk)
+          if keluar in hasil:
+              hasil.remove(keluar)
+          hasil.sort(reverse=True)
+          return hasil
+
+      print(perbarui_skor([72, 88], 91, 72))
+      ```
+      Output:
+      ```text
+      [91, 88]
+      ```
+
+      **Langkah:**
+      1. Salin `daftar` dengan `.copy()` agar list asli pengirim tidak ikut berubah.
+      2. Sisipkan `baru` di indeks `0` memakai `.insert(0, baru)`.
+      3. Jika `batal` ada di dalam salinan (`if batal in ...`), hapus memakai `.remove(batal)`.
+      4. Urutkan salinan dari terbesar ke terkecil memakai `.sort(reverse=True)` lalu kembalikan dengan `return`.
+    starter: |
+      def kelola_antrean(daftar, baru, batal):
+          # 1. Salin daftar agar tidak memutasi list asli
+          # 2. Sisipkan baru di indeks 0 (.insert)
+          # 3. Hapus batal jika ada di salinan (.remove)
+          # 4. Urutkan menurun (.sort(reverse=True)) dan return
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(kelola_antrean), (orig := [72, 88, 64]) or True, kelola_antrean(orig, 91, 72) == [91, 88, 64], orig == [72, 88, 64], kelola_antrean([50, 70], 60, 99) == [70, 60, 50]]), "kelola_antrean harus tidak mengubah list asli, menyisipkan baru, menghapus batal bila ada, dan mengurutkan menurun")
+    hints:
+      - |
+        Awali fungsi dengan `hasil = daftar.copy()` supaya perubahan selanjutnya hanya menyentuh `hasil`.
+      - |
+        Gunakan `if batal in hasil:` sebelum memanggil `hasil.remove(batal)` agar tidak error saat nilai `batal` tidak ditemukan.
+      - |
+        Panggil `hasil.sort(reverse=True)` di baris tersendiri, lalu tulis `return hasil`.
+    solution: |
+      def kelola_antrean(daftar, baru, batal):
+          hasil = daftar.copy()
+          hasil.insert(0, baru)
+          if batal in hasil:
+              hasil.remove(batal)
+          hasil.sort(reverse=True)
+          return hasil
+  - id: py-m-02-03
+    instruction: |
+      Buat fungsi `dua_tertinggi(daftar_nilai)` yang mengembalikan dua nilai tertinggi dalam list baru tanpa mengubah list asli.
+
+      **Contoh serupa:**
+      ```python
+      def dua_terendah(angka):
+          urut = sorted(angka)
+          return urut[:2]
+
+      asli = [91, 64, 88, 72]
+      print(dua_terendah(asli), asli)
+      ```
+      Output:
+      ```text
+      [64, 72] [91, 64, 88, 72]
+      ```
+
+      **Langkah:**
+      1. Buat fungsi `dua_tertinggi(daftar_nilai)` dan urutkan secara menurun memakai `sorted(daftar_nilai, reverse=True)`.
+      2. Kembalikan irisan 2 elemen pertama memakai slicing `[:2]`.
+      3. Pastikan list `daftar_nilai` asli tidak berubah setelah fungsi dipanggil.
+    starter: |
+      def dua_tertinggi(daftar_nilai):
+          # Urutkan menurun dengan sorted(..., reverse=True) lalu kembalikan 2 elemen pertama
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(dua_tertinggi), (a1 := [72, 91, 64, 88]) or True, dua_tertinggi(a1) == [91, 88], a1 == [72, 91, 64, 88], dua_tertinggi([50, 50, 75]) == [75, 50]]), "dua_tertinggi harus mengembalikan 2 nilai teratas terurut menurun tanpa memutasi list input")
+    hints:
+      - |
+        Fungsi `sorted(daftar_nilai, reverse=True)` otomatis membuat list baru tanpa mengubah `daftar_nilai`.
+      - |
+        Ambil dua elemen pertama dari list terurut memakai slicing `[:2]`.
+      - |
+        Hapus `pass` dan kembalikan `sorted(daftar_nilai, reverse=True)[:2]`.
+    solution: |
+      def dua_tertinggi(daftar_nilai):
+          urut = sorted(daftar_nilai, reverse=True)
+          return urut[:2]
+---
+
+# List lanjutan
+
+Di Beginner Bab 7 kamu sudah mengenal indeks `0`, `len()`, `.append()`, `in`, dan `not in`, serta di Menengah Bab 1 kamu memakai indeks negatif `[-1]` dan slicing `[awal:batas]`. Sintaks pemotongan tersebut berlaku sama persis pada `list`—misalnya `harga[-3:]` untuk tiga data terakhir. Di bab ini kita fokus pada mutasi list, menyalin dengan aman, dan cara mengurutkannya.
+
+**Method mutasi list:** Kamu bisa menyisipkan elemen di posisi tertentu dengan `.insert(indeks, nilai)`, menggabungkan banyak elemen sekaligus dengan `.extend(daftar_lain)`, menghapus nilai pertama yang cocok dengan `.remove(nilai)`, atau mencabut elemen berdasarkan indeks dengan `.pop(indeks)` yang juga mengembalikan nilainya. Selalu cek `if nilai in daftar:` sebelum memanggil `.remove(nilai)` agar terhindar dari `ValueError`.
+
+**Menyalin dan mengurutkan (`.sort()` vs `sorted()`):** Method `daftar.sort()` mengurutkan list *di tempat* (mengubah list asli dan mengembalikan `None`), sedangkan fungsi `sorted(daftar)` membuat list baru yang terurut tanpa menyentuh list asli. Keduanya mendukung parameter `reverse=True` untuk urutan menurun. Bila memang ingin memodifikasi salinan tanpa merusak data sumber, gunakan `.copy()` (atau slicing `daftar[:]`) terlebih dahulu.
+
+```python
+nilai = [72, 91, 64, 88]
+terurut = sorted(nilai, reverse=True)
+cadangan = nilai.copy()
+cadangan.insert(1, 79)
+if 64 in cadangan:
+    cadangan.remove(64)
+cadangan.extend([95])
+cadangan.sort()
+
+print(f"Asli: {nilai}")
+print(f"Sorted baru: {terurut[:2]}")
+print(f"Cadangan: {cadangan}")
+```
+
+**Output:**
+
+```text
+Asli: [72, 91, 64, 88]
+Sorted baru: [91, 88]
+Cadangan: [72, 79, 88, 91, 95]
+```
+
+**Kesalahan umum:** Menulis `hasil = data.sort()` membuat `hasil` bernilai `None` karena `.sort()` bekerja langsung di tempat; gunakan `hasil = sorted(data)` bila ingin menyimpan hasilnya ke variabel baru. Menyalin dengan `b = a` juga tidak membuat salinan terpisah, melainkan dua nama untuk list yang sama.

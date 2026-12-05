@@ -27,9 +27,18 @@ async function collectFiles(args: string[]): Promise<string[]> {
   if (args.length > 0) {
     return args.map((arg) => resolve(process.cwd(), arg));
   }
-  const pythonDir = join(process.cwd(), 'src', 'content', 'courses', 'python');
-  const files = (await readdir(pythonDir)).filter((file) => file.endsWith('.mdx')).sort();
-  return files.map((file) => join(pythonDir, file));
+  const coursesRoot = join(process.cwd(), 'src', 'content', 'courses');
+  const dirs = (await readdir(coursesRoot, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory() && entry.name !== 'sql')
+    .map((entry) => entry.name)
+    .sort();
+  const collected: string[] = [];
+  for (const dirName of dirs) {
+    const dirPath = join(coursesRoot, dirName);
+    const files = (await readdir(dirPath)).filter((file) => file.endsWith('.mdx')).sort();
+    collected.push(...files.map((file) => join(dirPath, file)));
+  }
+  return collected;
 }
 
 async function main(): Promise<void> {
