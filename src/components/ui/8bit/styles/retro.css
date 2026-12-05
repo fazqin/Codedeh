@@ -1,13 +1,12 @@
-@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
-
 .retro {
   font-family:
-    "Press Start 2P",
+    "Pixelify Sans",
+    "Geist Variable",
     system-ui,
     -apple-system,
     sans-serif;
-  line-height: 1.5;
-  letter-spacing: 0.5px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
 }
 
 .pixelated {

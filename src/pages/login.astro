@@ -1,10 +1,77 @@
 ---
 import Base from '../layouts/Base.astro';
 import AuthForm from '../components/AuthForm';
+import { getAppName } from '../lib/config';
+
+const appName = getAppName();
+
+const spores = [
+  { left: '6%', size: '3px', duration: '11s', delay: '-2s', drift: '14px' },
+  { left: '12%', size: '2px', duration: '9s', delay: '-6s', drift: '-10px' },
+  { left: '18%', size: '4px', duration: '13s', delay: '-4s', drift: '12px' },
+  { left: '24%', size: '3px', duration: '10s', delay: '-8s', drift: '-14px' },
+  { left: '31%', size: '2px', duration: '14s', delay: '-1s', drift: '8px' },
+  { left: '38%', size: '3px', duration: '8.5s', delay: '-5s', drift: '-8px' },
+  { left: '46%', size: '2px', duration: '12s', delay: '-9s', drift: '10px' },
+  { left: '54%', size: '3px', duration: '9.5s', delay: '-3s', drift: '-12px' },
+  { left: '62%', size: '4px', duration: '13.5s', delay: '-7s', drift: '14px' },
+  { left: '69%', size: '2px', duration: '10.5s', delay: '-2.5s', drift: '-10px' },
+  { left: '76%', size: '3px', duration: '11.5s', delay: '-6.5s', drift: '12px' },
+  { left: '83%', size: '3px', duration: '8.8s', delay: '-4.2s', drift: '-14px' },
+  { left: '90%', size: '4px', duration: '12.5s', delay: '-1.5s', drift: '10px' },
+  { left: '95%', size: '2px', duration: '9.2s', delay: '-7.8s', drift: '-8px' },
+  { left: '15%', size: '3px', duration: '15s', delay: '-10s', drift: '16px' },
+  { left: '86%', size: '3px', duration: '14.5s', delay: '-11s', drift: '-16px' },
+] as const;
 ---
 
-<Base title="Masuk — Codingdeh!" authRequired={false}>
-  <main class="mx-auto max-w-md px-4 py-12">
-    <AuthForm client:load />
+<Base title={`Masuk — ${appName}`} authRequired={false}>
+  <main class="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--pixel-terminal)] px-4 py-10">
+    {/* Looping cavern background video */}
+    <video
+      src="/Login_page.mp4"
+      autoplay
+      loop
+      muted
+      playsinline
+      disablepictureinpicture
+      disableRemotePlayback
+      preload="auto"
+      aria-hidden="true"
+      tabindex="-1"
+      data-loop-video
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover brightness-75 contrast-110 select-none"
+    ></video>
+
+    {/* Gloomy vignette overlay for moody cavern depth & crisp form contrast */}
+    <div aria-hidden="true" class="login-gloomy-scrim pointer-events-none absolute inset-0"></div>
+
+    {/* Subtle floating glowing green pixel spores / fireflies */}
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+      {
+        spores.map((spore) => (
+          <span
+            class="login-spore absolute -bottom-2"
+            style={`left: ${spore.left}; width: ${spore.size}; height: ${spore.size}; --spore-duration: ${spore.duration}; --spore-delay: ${spore.delay}; --spore-drift: ${spore.drift};`}
+          />
+        ))
+      }
+    </div>
+
+    <div class="relative z-10 w-full max-w-lg">
+      <AuthForm client:load />
+    </div>
   </main>
+
+  <script is:inline>
+    const pressedRock = new Image();
+    pressedRock.src = '/button_rock_pressed.png';
+    document.querySelectorAll('video[data-loop-video]').forEach((video) => {
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.disablePictureInPicture = true;
+      video.play().catch(() => {});
+    });
+  </script>
 </Base>

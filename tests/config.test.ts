@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getConfig } from '../src/lib/config';
+import { getAppName, getConfig } from '../src/lib/config';
 
 const ENV_KEYS = [
   'PUBLIC_SUPABASE_URL',
@@ -28,13 +28,13 @@ describe('getConfig', () => {
       PUBLIC_SUPABASE_URL: 'https://x.supabase.co',
       PUBLIC_SUPABASE_ANON_KEY: 'anon',
       PUBLIC_SITE_URL: 'http://localhost:8080',
-      PUBLIC_APP_NAME: 'Codingdeh!',
+      PUBLIC_APP_NAME: 'CodeHollow',
     });
     expect(getConfig()).toEqual({
       supabaseUrl: 'https://x.supabase.co',
       supabaseAnonKey: 'anon',
       siteUrl: 'http://localhost:8080',
-      appName: 'Codingdeh!',
+      appName: 'CodeHollow',
     });
   });
 
@@ -43,7 +43,7 @@ describe('getConfig', () => {
       __ENV__: {
         SUPABASE_URL: 'https://runtime.supabase.co',
         SUPABASE_ANON_KEY: 'runtime-anon',
-        SITE_URL: 'https://codingdeh.example',
+        SITE_URL: 'https://codehollow.example',
         APP_NAME: 'Runtime!',
       },
     });
@@ -57,13 +57,14 @@ describe('getConfig', () => {
     expect(() => getConfig()).toThrowError(/PUBLIC_SUPABASE_URL/);
   });
 
-  it('PUBLIC_APP_NAME opsional, default Codingdeh!', () => {
+  it('PUBLIC_APP_NAME opsional, default CodeHollow', () => {
     vi.stubGlobal('window', {});
     setBuildEnv({
       PUBLIC_SUPABASE_URL: 'https://x.supabase.co',
       PUBLIC_SUPABASE_ANON_KEY: 'anon',
       PUBLIC_SITE_URL: 'http://localhost:8080',
     });
-    expect(getConfig().appName).toBe('Codingdeh!');
+    expect(getConfig().appName).toBe('CodeHollow');
+    expect(getAppName()).toBe('CodeHollow');
   });
 });

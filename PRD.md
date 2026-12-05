@@ -1,4 +1,4 @@
-# PRD: Codingdeh!
+# PRD: CodeHollow
 
 | | |
 |---|---|
@@ -11,7 +11,7 @@
 
 ## 1. Ringkasan
 
-**Codingdeh!** adalah platform belajar coding interaktif berbasis web, terinspirasi dari alur belajar platform seperti Codedex. Pengguna membaca materi singkat, lalu langsung menulis dan menjalankan kode di browser, dan sistem memeriksa jawabannya. Platform ini dibuat untuk **belajar pribadi dan dipakai segelintir adik kelas**, bukan untuk dikomersialkan.
+**CodeHollow** adalah platform belajar coding interaktif berbasis web, terinspirasi dari alur belajar platform seperti Codedex. Pengguna membaca materi singkat, lalu langsung menulis dan menjalankan kode di browser, dan sistem memeriksa jawabannya. Platform ini dibuat untuk **belajar pribadi dan dipakai segelintir adik kelas**, bukan untuk dikomersialkan.
 
 Fokus kurikulum adalah **Python dan SQL (PostgreSQL)** dengan contoh bernuansa data, karena penggunanya mahasiswa Data Science. JavaScript menyusul sebagai kursus ringkas.
 

@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ChapterWorkspace from '../../components/ChapterWorkspace';
+import { getAppName } from '../../lib/config';
 import { sortChapters, type ChapterSummary } from '../../lib/chapter-navigation';
 
 export async function getStaticPaths() {
@@ -25,9 +26,10 @@ export async function getStaticPaths() {
 
 const { chapter, allChapters } = Astro.props;
 const { Content } = await render(chapter);
+const appName = getAppName();
 ---
 
-<Base title={`${chapter.data.title} — Codingdeh!`} fullViewport>
+<Base title={`${chapter.data.title} — ${appName}`} fullViewport>
   <main class="flex min-h-0 flex-1 flex-col">
     <ChapterWorkspace
       course={chapter.data.course}

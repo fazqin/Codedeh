@@ -53,17 +53,8 @@ function TabsList({
   return (
     <ShadcnTabsList
       {...props}
-      className={cn("relative bg-card rounded-none", className)}
+      className={cn("relative gap-2 bg-transparent p-0.5 rounded-none", className)}
     >
-      <div
-        className="absolute inset-0 border-y-6 -my-1.5 border-foreground dark:border-ring pointer-events-none"
-        aria-hidden="true"
-      />
-
-      <div
-        className="absolute inset-0 border-x-6 -mx-1.5 border-foreground dark:border-ring pointer-events-none"
-        aria-hidden="true"
-      />
       {children}
     </ShadcnTabsList>
   );
@@ -77,7 +68,7 @@ function TabsTrigger({
   return (
     <ShadcnTabsTrigger
       className={cn(
-        "border-none data-[state=active]:bg-accent data-[state=active]:text-foreground text-muted-foreground rounded-none",
+        "stone-btn stone-btn-plate stone-btn-compact rounded-none",
         className
       )}
       {...props}

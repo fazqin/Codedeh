@@ -5,42 +5,117 @@ slug: tipe-data-string
 title: Tipe data dan string
 exercises:
   - id: py-03-01
-    instruction: Simpan harga penutupan 105.0 sebagai `float` di variabel `harga`.
-    starter: harga = 0
+    instruction: |
+      Simpan data transaksi saham ke tiga tipe data berbeda dan cek tipe datanya.
+
+      **Contoh serupa:**
+      ```python
+      kode = "A01"
+      berat = 1.5
+      tersedia = True
+      print(type(berat))
+      ```
+      Output:
+      ```text
+      <class 'float'>
+      ```
+
+      **Tugas:**
+      1. Buat `ticker` bertipe `str` berisi `"DATA"`.
+      2. Buat `harga` bertipe `float` bernilai `105.0`.
+      3. Buat `is_aktif` bertipe `bool` bernilai `True`.
+      4. Cetak `type(harga)`.
+    starter: |
+      # 1. Isi ketiga variabel dengan tipe data yang sesuai (str, float, bool)
+      ticker = ___
+      harga = ___
+      is_aktif = ___
+      # 2. Cetak tipe data harga
+      print(type(___))
     check:
       type: custom
-      code: (isinstance(harga, float) and harga == 105.0, "harga harus bertipe float dan bernilai 105.0")
+      code: |
+        (isinstance(ticker, str) and ticker == "DATA" and isinstance(harga, float) and harga == 105.0 and isinstance(is_aktif, bool) and is_aktif is True, "Pastikan ticker='DATA' (str), harga=105.0 (float), dan is_aktif=True (bool)")
     hints:
-      - Tulis angka dengan titik desimal.
-    solution: harga = 105.0
-  - id: py-03-02
-    instruction: Cetak `DATA ditutup pada 105.0` dari variabel ticker dan harga.
-    starter: |
-      ticker = "DATA"
-      harga = 105.0
-    check:
-      type: stdout
-      expected: "DATA ditutup pada 105.0"
-    hints:
-      - Susun string memakai f-string.
+      - |
+        String ditulis dengan tanda kutip (`"DATA"`), sedangkan `float` wajib memakai titik desimal (`105.0`).
+      - |
+        Boolean `True` ditulis tanpa tanda kutip dengan huruf `T` kapital.
+      - |
+        Di baris terakhir, masukkan nama variabel `harga` ke dalam `type(...)` untuk memeriksa tipenya.
     solution: |
       ticker = "DATA"
       harga = 105.0
-      print(f"{ticker} ditutup pada {harga}")
-  - id: py-03-03
-    instruction: Buat `is_lulus` bernilai boolean True.
-    starter: is_lulus = False
+      is_aktif = True
+      print(type(harga))
+  - id: py-03-02
+    instruction: |
+      Ubah data mentah berupa teks menjadi tipe angka yang tepat, lalu susun laporan terformat.
+
+      1. Simpan `teks_volume = "1200"` dan `teks_harga = "108.5"` sebagai string.
+      2. Konversi `teks_volume` menjadi `int` di variabel `volume`, dan `teks_harga` menjadi `float` di variabel `harga`.
+      3. Buat variabel boolean `is_naik` bernilai `True`.
+      4. Simpan teks berformat `DATA: 108.5 | volume 1200 | naik=True` ke variabel `laporan` memakai `f-string`, lalu cetak `laporan`.
+    starter: |
+      # 1. Simpan teks_volume ("1200") dan teks_harga ("108.5") sebagai string
+      # 2. Konversi ke volume (int) dan harga (float) memakai fungsi konversi
+      # 3. Buat variabel boolean is_naik bernilai True
+      # 4. Bentuk variabel laporan ("DATA: 108.5 | volume 1200 | naik=True") lalu cetak
     check:
       type: custom
-      code: (isinstance(is_lulus, bool) and is_lulus is True, "is_lulus harus berupa boolean True")
+      code: |
+        (teks_volume == "1200" and teks_harga == "108.5" and type(volume) is int and volume == 1200 and isinstance(harga, float) and harga == 108.5 and isinstance(is_naik, bool) and is_naik is True and laporan == "DATA: 108.5 | volume 1200 | naik=True", "Pastikan teks_volume & teks_harga berupa str, volume=1200 (int), harga=108.5 (float), is_naik=True (bool), dan laporan sesuai format")
     hints:
-      - Boolean ditulis `True` atau `False`.
-    solution: is_lulus = True
+      - |
+        Gunakan `int(teks_volume)` untuk mengubah teks `"1200"` menjadi bilangan bulat, dan `float(teks_harga)` untuk bilangan desimal.
+      - |
+        Jangan membungkus `True` dengan tanda kutip karena akan menjadikannya `str`, bukan `bool`.
+      - |
+        Susun `laporan` memakai `f"DATA: {harga} | volume {volume} | naik={is_naik}"` dan cetak dengan `print(...)`.
+    solution: |
+      teks_volume = "1200"
+      teks_harga = "108.5"
+      volume = int(teks_volume)
+      harga = float(teks_harga)
+      is_naik = True
+      laporan = f"DATA: {harga} | volume {volume} | naik={is_naik}"
+      print(laporan)
+  - id: py-03-03
+    instruction: |
+      Bersihkan data formulir mentah yang sudah tersedia (`skor_teks` dan `bonus_teks`) ke tipe Python yang benar dan bentuk ringkasannya.
+
+      1. Ubah `skor_teks` menjadi `int` di variabel `skor`.
+      2. Ubah `bonus_teks` menjadi `float` di variabel `bonus`.
+      3. Buat variabel boolean `is_lulus` bernilai `True`.
+      4. Simpan teks berformat `Skor: 85 (+2.5), Lulus: True` ke variabel `ringkasan` memakai `f-string`, lalu cetak `ringkasan`.
+    starter: |
+      # Konversi skor_teks dan bonus_teks ke tipe numerik yang tepat, tambah is_lulus, lalu bentuk dan cetak ringkasan
+      skor_teks = "85"
+      bonus_teks = "2.5"
+    check:
+      type: custom
+      code: |
+        (type(skor) is int and skor == 85 and isinstance(bonus, float) and bonus == 2.5 and isinstance(is_lulus, bool) and is_lulus is True and ringkasan == "Skor: 85 (+2.5), Lulus: True", "skor harus int 85, bonus float 2.5, is_lulus bool True, dan ringkasan persis 'Skor: 85 (+2.5), Lulus: True'")
+    hints:
+      - |
+        Gunakan fungsi konversi bilangan bulat pada `skor_teks` dan fungsi konversi desimal pada `bonus_teks`.
+      - |
+        Isi `is_lulus` langsung dengan nilai boolean `True` tanpa tanda kutip.
+      - |
+        Format `ringkasan` dengan f-string agar tanda kurung, tanda `+`, koma, serta huruf kapital cocok dengan `Skor: 85 (+2.5), Lulus: True`.
+    solution: |
+      skor_teks = "85"
+      bonus_teks = "2.5"
+      skor = int(skor_teks)
+      bonus = float(bonus_teks)
+      is_lulus = True
+      ringkasan = f"Skor: {skor} (+{bonus}), Lulus: {is_lulus}"
+      print(ringkasan)
 ---
 
 # Tipe data dan string
 
-Di bab ini kamu akan belajar membedakan tipe data dasar Python dan menyusun teks berformat, karena analisis data memperlakukan angka, teks, dan status benar/salah secara berbeda.
+Di bab ini kamu akan belajar membedakan tipe data dasar Python, mengonversi data mentah ke tipe yang tepat, dan menyusun teks berformat, karena analisis data memperlakukan angka, teks, dan status benar/salah secara berbeda.
 
 Setiap nilai di Python punya **tipe data** (*data type*). Empat tipe paling dasar adalah:
 - **`int`** (*integer*): bilangan bulat tanpa titik desimal, misalnya `1200` atau `88`.
@@ -48,26 +123,24 @@ Setiap nilai di Python punya **tipe data** (*data type*). Empat tipe paling dasa
 - **`str`** (*string*): teks di antara tanda kutip, misalnya `"DATA"` atau `"Bandung"`.
 - **`bool`** (*boolean*): nilai kebenaran, hanya ada dua: `True` atau `False` (huruf pertama kapital, tanpa tanda kutip).
 
-Untuk mengecek tipe data sebuah variabel, gunakan fungsi `type()`. Untuk menggabungkan teks dan angka menjadi satu kalimat, cara paling rapi adalah memakai **f-string** karena `f"{ticker} ditutup pada {harga}"` otomatis mengubah angka menjadi teks di dalam string.
+Untuk mengecek tipe data sebuah variabel, gunakan fungsi `type()`. Jika data angka datang sebagai teks (misalnya `"1200"` atau `"108.5"`), ubah dulu memakai `int(...)` atau `float(...)`. Untuk menggabungkan teks, angka, dan boolean menjadi satu kalimat, pakai **f-string** karena `f"{ticker}: {harga}"` otomatis menyisipkan berbagai tipe data ke dalam string.
 
 ```python
-ticker = "DATA"
-harga_tutup = 105.0
-volume = 1200
+teks_angka = "40"
+jumlah = int(teks_angka)
+harga_tutup = float("105.0")
 is_naik = True
 
-print(type(ticker))
+print(type(jumlah))
 print(type(harga_tutup))
-print(type(volume))
 print(type(is_naik))
 ```
 
 **Output:**
 
 ```text
-<class 'str'>
-<class 'float'>
 <class 'int'>
+<class 'float'>
 <class 'bool'>
 ```
 
@@ -87,4 +160,4 @@ print(f"Saham {ticker} ditutup pada {harga} (volume {volume})")
 Saham DATA ditutup pada 108.25 (volume 1500)
 ```
 
-**Kesalahan umum:** Menulis `harga = 105` saat diminta `float` (Python akan menyimpannya sebagai `int`), atau menulis `is_lulus = "True"` dengan tanda kutip sehingga nilainya berubah menjadi `str`, bukan `bool`.
+**Kesalahan umum:** Menulis `harga = 105` saat diminta `float` (Python menyimpannya sebagai `int`), atau menulis `is_lulus = "True"` dengan tanda kutip sehingga nilainya menjadi `str`, bukan `bool`.

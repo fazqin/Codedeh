@@ -30,7 +30,7 @@ describe('frontmatter konten', () => {
         expect(seenIds.has(exercise.id), exercise.id).toBe(false);
         seenIds.add(exercise.id);
       }
-      if (parsed.course === 'python' && [5, 9, 12].includes(parsed.chapter)) {
+      if (parsed.course === 'python' && [1, 2, 3, 4, 5, 6, 9, 12].includes(parsed.chapter)) {
         for (const exercise of parsed.exercises) {
           expect(exercise.hints.length, exercise.id).toBeGreaterThanOrEqual(3);
         }

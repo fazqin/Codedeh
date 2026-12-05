@@ -22,11 +22,19 @@ export interface AppConfig {
   appName: string;
 }
 
+const DEFAULT_APP_NAME = 'CodeHollow';
+
 function required(value: string | undefined, name: string): string {
   if (!value) {
     throw new Error(`${name} belum diisi. Lengkapi di .env lalu jalankan ulang.`);
   }
   return value;
+}
+
+/** Mengembalikan nama platform dari window.__ENV__.APP_NAME, PUBLIC_APP_NAME, atau default. */
+export function getAppName(): string {
+  const runtime = typeof window !== 'undefined' ? window.__ENV__ : undefined;
+  return runtime?.APP_NAME || import.meta.env.PUBLIC_APP_NAME || DEFAULT_APP_NAME;
 }
 
 export function getConfig(): AppConfig {
@@ -44,7 +52,6 @@ export function getConfig(): AppConfig {
       runtime?.SITE_URL ?? import.meta.env.PUBLIC_SITE_URL,
       'PUBLIC_SITE_URL',
     ),
-    appName:
-      runtime?.APP_NAME ?? import.meta.env.PUBLIC_APP_NAME ?? 'Codingdeh!',
+    appName: getAppName(),
   };
 }

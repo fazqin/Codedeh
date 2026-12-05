@@ -2,6 +2,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import CodeEditor from './CodeEditor';
 import TerminalPanel from './TerminalPanel';
 import MarkdownText from './MarkdownText';
+import PixelIcon from './PixelIcon';
+import SwordScrollPane from './SwordScrollPane';
+import { Badge } from '@/components/ui/8bit/badge';
+import { Button } from '@/components/ui/8bit/button';
+import { Card, CardContent } from '@/components/ui/8bit/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/8bit/tabs';
+import KintonProgressBar from './KintonProgressBar';
 import type { ExerciseDefinition } from '../lib/content-types';
 import {
   buildChapterSteps,
@@ -11,7 +18,12 @@ import {
   stepStatusLabel,
   type ChapterSummary,
 } from '../lib/chapter-navigation';
-import { validate, type ValidationResult } from '../lib/validator';
+import {
+  exercisePreviewStdin,
+  stdoutCheckCases,
+  type ValidationResult,
+} from '../lib/validator';
+import { evaluateExercise } from '../lib/exercise-runner';
 import { PythonRunner, SqlRunner } from '../lib/runners';
 import type { Runner } from '../lib/runners/types';
 import type { SqlRows } from '../lib/sql-results';
@@ -211,7 +223,7 @@ export default function ChapterWorkspace({
     try {
       const result = await getRunner().run({
         code: activeState.code,
-        stdin: activeExercise.stdin,
+        stdin: exercisePreviewStdin(activeExercise),
         setupSql: activeExercise.setupSql,
         timeoutMs: 10_000,
       });
@@ -240,7 +252,6 @@ export default function ChapterWorkspace({
   async function checkAnswer(): Promise<void> {
     if (!activeExercise || !activeState) return;
     const exerciseId = activeExercise.id;
-    const check = activeExercise.check;
     flushSave(exerciseId, activeState.code);
     setRunning(true);
     updateExerciseState(exerciseId, (prev) => ({
@@ -249,15 +260,11 @@ export default function ChapterWorkspace({
       hasRun: true,
     }));
     try {
-      const result = await getRunner().run({
-        code: activeState.code,
-        stdin: activeExercise.stdin,
-        setupSql: activeExercise.setupSql,
-        timeoutMs: 10_000,
-        inspectVars: check.type === 'variable' ? [check.name] : undefined,
-        customCheck: check.type === 'custom' ? check.code : undefined,
-      });
-      const validation = validate(check, result);
+      const { displayResult: result, validation } = await evaluateExercise(
+        (request) => getRunner().run(request),
+        activeExercise,
+        activeState.code,
+      );
       updateExerciseState(exerciseId, (prev) => ({
         ...prev,
         rows: sql ? (result.rows ?? null) : null,
@@ -342,155 +349,215 @@ export default function ChapterWorkspace({
     setChapterMenuOpen(false);
   }
 
+  const activePreviewStdin = activeExercise ? exercisePreviewStdin(activeExercise) : undefined;
+  const activeCases = activeExercise ? stdoutCheckCases(activeExercise) : null;
   const nextAction = nextButtonAction(step, steps.length, nextChapter);
   const canShowSolution = Boolean(activeState && activeState.failures >= FAILURES_BEFORE_SOLUTION);
   const hasNextHint = Boolean(activeExercise && activeState && activeState.hintIndex < activeExercise.hints.length);
+  const stepPercent = steps.length > 1 ? Math.round((step / (steps.length - 1)) * 100) : 100;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-white">
+    <div className="flex min-h-0 flex-1 flex-col bg-[var(--pixel-bg)] text-[var(--pixel-text)]">
       {/* Mobile tabs (< 1024px) */}
-      <div className="flex shrink-0 border-b border-slate-200 bg-slate-50 px-3 pt-2 lg:hidden" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === 'content'}
-          onClick={() => setMobileTab('content')}
-          className={`rounded-t border-b-2 px-4 py-2 text-sm font-semibold ${
-            mobileTab === 'content'
-              ? 'border-blue-700 bg-white text-blue-700'
-              : 'border-transparent text-slate-600'
-          }`}
+      <div className="shrink-0 border-b-2 border-[var(--pixel-border)] bg-[var(--pixel-panel)] px-3 py-2.5 lg:hidden">
+        <Tabs
+          value={mobileTab}
+          onValueChange={(value) => setMobileTab(value as 'content' | 'code')}
+          className="w-full"
         >
-          Materi/Tugas
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === 'code'}
-          onClick={() => setMobileTab('code')}
-          className={`rounded-t border-b-2 px-4 py-2 text-sm font-semibold ${
-            mobileTab === 'code'
-              ? 'border-blue-700 bg-white text-blue-700'
-              : 'border-transparent text-slate-600'
-          }`}
-        >
-          Kode
-        </button>
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="content" className="gap-1.5 text-sm">
+              <PixelIcon name="book" className="size-4" />
+              <span>Materi/Tugas</span>
+            </TabsTrigger>
+            <TabsTrigger value="code" className="gap-1.5 text-sm">
+              <PixelIcon name="code" className="size-4" />
+              <span>Kode</span>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
 
       {/* Main two-column workspace */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-x-clip lg:grid-cols-2">
         {/* LEFT PANEL */}
-        <section
-          aria-label="Materi dan Tugas"
-          className={`min-h-0 overflow-y-auto border-slate-200 p-5 lg:block lg:border-r lg:p-6 ${
-            mobileTab === 'content' ? 'block' : 'hidden'
-          }`}
+        <SwordScrollPane
+          ariaLabel="Materi dan Tugas"
+          visibleOnMobile={mobileTab === 'content'}
+          resetKey={`${chapterSlug}-${step}-${activeState?.hintIndex ?? 0}`}
         >
           <div className="mx-auto max-w-2xl space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-              <div>
-                <p className="text-xs font-semibold tracking-wide text-blue-700 uppercase">
-                  {course.toUpperCase()} · Bab {chapterNumber}
-                </p>
-                <h1 className="text-xl font-bold text-slate-900">{chapterTitle}</h1>
+            <div className="space-y-3 border-b-2 border-[var(--pixel-border)] pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-2">
+                  <div className="px-1.5">
+                    <Badge
+                      variant="secondary"
+                      className="border-[var(--pixel-border)] bg-[var(--pixel-surface)] text-[var(--pixel-info)] uppercase"
+                    >
+                      {course.toUpperCase()} · Bab {chapterNumber}
+                    </Badge>
+                  </div>
+                  <h1 className="font-pixel-display text-xl leading-relaxed font-normal text-[var(--pixel-text)] sm:text-2xl">
+                    {chapterTitle}
+                  </h1>
+                </div>
+                {activeExercise && completedIds.has(activeExercise.id) && (
+                  <div className="px-1.5">
+                    <Badge className="gap-1 border-[var(--pixel-success)] bg-[var(--pixel-success-surface)] text-[var(--pixel-success-text)]">
+                      <PixelIcon name="check" className="size-3.5" />
+                      <span>Selesai</span>
+                    </Badge>
+                  </div>
+                )}
               </div>
-              {activeExercise && completedIds.has(activeExercise.id) && (
-                <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                  ✓ Selesai
-                </span>
+
+              {steps.length > 1 && (
+                <div className="space-y-1.5 px-1">
+                  <div className="font-pixel-ui flex items-center justify-between text-xs text-[var(--pixel-muted)]">
+                    <span>{stepStatusLabel(step, exercises.length)}</span>
+                    <span>{completedIds.size}/{exercises.length} latihan selesai</span>
+                  </div>
+                  <KintonProgressBar
+                    value={stepPercent}
+                    ariaLabel="Posisi langkah di bab ini"
+                  />
+                </div>
               )}
             </div>
 
             {progressError && (
-              <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-                {progressError}
-              </p>
+              <div
+                role="alert"
+                className="flex items-start gap-2 border-2 border-[var(--pixel-error)] bg-[var(--pixel-error-surface)] p-3 text-sm text-[var(--pixel-error-text)]"
+              >
+                <PixelIcon name="alert" className="mt-0.5 size-4 text-[var(--pixel-error)]" />
+                <span>{progressError}</span>
+              </div>
             )}
 
             {step === 0 ? (
               <div className="space-y-5">
                 <article className="mdx-content">{children}</article>
                 {exercises.length > 0 && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-                    <p className="font-semibold text-slate-900">Siap mencoba latihan?</p>
-                    <p className="mt-1">
-                      Bab ini memiliki {exercises.length} latihan interaktif. Klik <strong>Lanjut</strong> untuk masuk ke Latihan 1.
-                    </p>
+                  <div className="px-1.5">
+                    <Card font="normal" className="bg-[var(--pixel-surface)]">
+                      <CardContent className="space-y-1.5 p-4 text-sm text-[var(--pixel-text-secondary)]">
+                        <p className="font-pixel-ui text-base font-semibold text-[var(--pixel-accent-soft)]">
+                          Siap mencoba latihan?
+                        </p>
+                        <p>
+                          Bab ini memiliki {exercises.length} latihan interaktif. Klik{' '}
+                          <strong className="text-[var(--pixel-text)]">Lanjut</strong> untuk masuk ke Latihan 1.
+                        </p>
+                      </CardContent>
+                    </Card>
                   </div>
                 )}
               </div>
             ) : (
               activeExercise &&
               activeState && (
-                <div className="space-y-4">
-                  <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-4">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="rounded bg-blue-700 px-2 py-0.5 text-xs font-semibold text-white uppercase">
-                        Tugas
-                      </span>
-                      <span className="font-mono text-xs text-slate-600">{activeExercise.id}</span>
-                    </div>
-                    <div className="text-base text-slate-900">
-                      <MarkdownText text={activeExercise.instruction} />
-                    </div>
+                <div className="space-y-5">
+                  <div className="px-1.5">
+                    <Card font="normal" className="bg-[var(--pixel-surface)]">
+                      <CardContent className="space-y-3 p-4">
+                        <div className="flex items-center justify-between gap-2 px-1.5">
+                          <Badge className="border-[var(--pixel-accent)] bg-[var(--pixel-accent)] text-[var(--pixel-accent-fg)] uppercase">
+                            Tugas
+                          </Badge>
+                          <span className="font-mono text-xs text-[var(--pixel-muted)]">
+                            {activeExercise.id}
+                          </span>
+                        </div>
+                        <div className="text-base text-[var(--pixel-text)]">
+                          <MarkdownText text={activeExercise.instruction} />
+                        </div>
+                      </CardContent>
+                    </Card>
                   </div>
 
-                  {activeExercise.stdin !== undefined && (
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                      <p id={`${activeExercise.id}-input-label`} className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
-                        Masukan simulasi latihan
-                      </p>
-                      <pre
-                        aria-labelledby={`${activeExercise.id}-input-label`}
-                        className="mt-1.5 overflow-x-auto whitespace-pre-wrap rounded border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900"
-                      >
-                        {activeExercise.stdin}
-                      </pre>
+                  {activePreviewStdin !== undefined && (
+                    <div className="px-1.5">
+                      <Card font="normal" className="bg-[var(--pixel-surface)]">
+                        <CardContent className="space-y-2 p-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p
+                              id={`${activeExercise.id}-input-label`}
+                              className="font-pixel-ui text-xs font-semibold tracking-wider text-[var(--pixel-info)] uppercase"
+                            >
+                              Masukan simulasi latihan
+                            </p>
+                            {activeCases && activeCases.length > 1 && (
+                              <span className="font-pixel-ui text-xs text-[var(--pixel-muted)]">
+                                Kasus 1 dari {activeCases.length} (Cek Jawaban menguji semua kasus)
+                              </span>
+                            )}
+                          </div>
+                          <pre
+                            aria-labelledby={`${activeExercise.id}-input-label`}
+                            className="overflow-x-auto whitespace-pre-wrap border-2 border-[var(--pixel-border)] bg-[var(--pixel-terminal)] px-3 py-2 font-mono text-sm text-[var(--pixel-text)]"
+                          >
+                            {activePreviewStdin}
+                          </pre>
+                        </CardContent>
+                      </Card>
                     </div>
                   )}
 
                   {activeExercise.hints.length > 0 && (
-                    <div className="space-y-2 rounded-lg border border-slate-200 p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-sm font-semibold text-slate-800">
-                          Petunjuk ({activeState.hintIndex}/{activeExercise.hints.length})
-                        </h2>
-                        {hasNextHint && (
-                          <button
-                            type="button"
-                            onClick={showNextHint}
-                            className="rounded border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                          >
-                            Buka petunjuk
-                          </button>
-                        )}
-                      </div>
-                      {activeState.hintIndex === 0 ? (
-                        <p className="text-sm text-slate-500">
-                          Klik tombol <strong>Petunjuk</strong> bila butuh arahan bertahap.
-                        </p>
-                      ) : (
-                        <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700">
-                          {activeExercise.hints.slice(0, activeState.hintIndex).map((hint) => (
-                            <li key={hint}>
-                              <MarkdownText text={hint} compact />
-                            </li>
-                          ))}
-                        </ol>
-                      )}
+                    <div className="px-1.5">
+                      <Card font="normal" className="bg-[var(--pixel-panel)]">
+                        <CardContent className="space-y-3 p-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h2 className="font-pixel-ui flex items-center gap-1.5 text-sm font-semibold text-[var(--pixel-text)]">
+                              <PixelIcon name="hint" className="size-4 text-[var(--pixel-accent-soft)]" />
+                              <span>
+                                Petunjuk ({activeState.hintIndex}/{activeExercise.hints.length})
+                              </span>
+                            </h2>
+                            {hasNextHint && (
+                              <div className="px-1.5">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={showNextHint}
+                                  className="text-xs"
+                                >
+                                  <PixelIcon name="hint" className="size-3.5" />
+                                  <span>Buka petunjuk</span>
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                          {activeState.hintIndex === 0 ? (
+                            <p className="text-sm text-[var(--pixel-muted)]">
+                              Klik tombol <strong className="text-[var(--pixel-text)]">Petunjuk</strong> bila butuh arahan bertahap.
+                            </p>
+                          ) : (
+                            <ol className="list-decimal space-y-2 pl-5 text-sm text-[var(--pixel-text-secondary)]">
+                              {activeExercise.hints.slice(0, activeState.hintIndex).map((hint) => (
+                                <li key={hint}>
+                                  <MarkdownText text={hint} compact />
+                                </li>
+                              ))}
+                            </ol>
+                          )}
+                        </CardContent>
+                      </Card>
                     </div>
                   )}
                 </div>
               )
             )}
           </div>
-        </section>
+        </SwordScrollPane>
 
         {/* RIGHT PANEL */}
         <section
           aria-label="Editor dan Terminal"
-          className={`min-h-0 flex-col gap-3 bg-slate-50 p-4 lg:flex ${
+          className={`min-h-0 flex-col gap-3 bg-[var(--pixel-bg)] p-4 lg:flex lg:pl-8 ${
             mobileTab === 'code' ? 'flex' : 'hidden'
           }`}
         >
@@ -510,16 +577,15 @@ export default function ChapterWorkspace({
                   readOnly
                 />
               </div>
-              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
-                <span>Langkah aktif: Materi pengantar</span>
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-2 border-[var(--pixel-border)] bg-[var(--pixel-panel)] px-3.5 py-2.5 text-sm text-[var(--pixel-text-secondary)]">
+                <span className="font-pixel-ui text-sm">Langkah aktif: Materi pengantar</span>
                 {exercises.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => goToStep(1)}
-                    className="rounded bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800"
-                  >
-                    Mulai Latihan 1
-                  </button>
+                  <div className="px-1.5">
+                    <Button type="button" size="sm" onClick={() => goToStep(1)}>
+                      <span>Mulai Latihan 1</span>
+                      <PixelIcon name="next" className="size-4" />
+                    </Button>
+                  </div>
                 )}
               </div>
               <div className="flex h-52 shrink-0 flex-col lg:h-60">
@@ -541,62 +607,74 @@ export default function ChapterWorkspace({
                 </div>
 
                 {/* Toolbar */}
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  <button
+                <div className="flex shrink-0 flex-wrap items-center gap-3.5 px-1.5 py-1">
+                  <Button
                     type="button"
+                    variant="rune"
+                    size="sm"
                     onClick={runCode}
                     disabled={running}
-                    className="rounded border border-blue-700 bg-white px-3.5 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                   >
-                    Run
-                  </button>
-                  <button
+                    <PixelIcon name="run" className="size-4" />
+                    <span>Run</span>
+                  </Button>
+                  <Button
                     type="button"
+                    variant="default"
+                    size="sm"
                     onClick={checkAnswer}
                     disabled={running}
-                    className="rounded bg-blue-700 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
                   >
-                    Cek Jawaban
-                  </button>
+                    <PixelIcon name="check" className="size-4" />
+                    <span>Cek Jawaban</span>
+                  </Button>
                   {running && (
-                    <button
+                    <Button
                       type="button"
+                      variant="destructive"
+                      size="sm"
                       onClick={stopExecution}
-                      className="rounded border border-red-700 bg-white px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50"
                     >
-                      Stop
-                    </button>
+                      <PixelIcon name="stop" className="size-4" />
+                      <span>Stop</span>
+                    </Button>
                   )}
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={resetExercise}
                     disabled={running}
-                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                   >
-                    Reset
-                  </button>
+                    <PixelIcon name="reset" className="size-4" />
+                    <span>Reset</span>
+                  </Button>
                   {hasNextHint && (
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={showNextHint}
                       disabled={running}
-                      className="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                     >
-                      Petunjuk
-                    </button>
+                      <PixelIcon name="hint" className="size-4 text-[var(--pixel-accent-soft)]" />
+                      <span>Petunjuk</span>
+                    </Button>
                   )}
                   {canShowSolution && (
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={revealSolution}
                       disabled={running}
-                      className="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                     >
-                      Lihat Solusi
-                    </button>
+                      <PixelIcon name="code" className="size-4" />
+                      <span>Lihat Solusi</span>
+                    </Button>
                   )}
                   {activeState.failures > 0 && activeState.failures < FAILURES_BEFORE_SOLUTION && (
-                    <span className="ml-auto text-xs text-slate-600">
+                    <span className="font-pixel-ui ml-auto text-xs text-[var(--pixel-muted)]">
                       Gagal {activeState.failures}/{FAILURES_BEFORE_SOLUTION} untuk buka solusi
                     </span>
                   )}
@@ -620,23 +698,24 @@ export default function ChapterWorkspace({
       </div>
 
       {/* Fixed Bottom Bar */}
-      <footer className="relative shrink-0 border-t border-slate-200 bg-white px-4 py-2.5">
+      <footer className="relative shrink-0 border-t-2 border-[var(--pixel-border)] bg-[var(--pixel-panel)] px-4 py-3">
         {chapterMenuOpen && (
           <div
             role="dialog"
             aria-label="Daftar bab"
-            className="absolute bottom-full left-4 z-20 mb-2 max-h-80 w-80 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3 shadow-lg"
+            className="absolute bottom-full left-4 z-20 mb-2 max-h-80 w-80 overflow-y-auto border-2 border-[var(--pixel-border)] bg-[var(--pixel-panel)] p-3 shadow-xl"
           >
-            <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-2">
-              <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            <div className="mb-2 flex items-center justify-between border-b border-[var(--pixel-border)] pb-2">
+              <span className="font-pixel-ui text-xs font-semibold tracking-wide text-[var(--pixel-muted)] uppercase">
                 Daftar Bab {course.toUpperCase()}
               </span>
               <button
                 type="button"
                 onClick={() => setChapterMenuOpen(false)}
-                className="text-xs text-slate-500 hover:text-slate-800"
+                className="stone-btn stone-btn-plate stone-btn-compact font-pixel-ui inline-flex items-center gap-1 px-2 py-1 text-xs"
               >
-                Tutup
+                <PixelIcon name="close" className="size-3.5" />
+                <span>Tutup</span>
               </button>
             </div>
             <ul className="space-y-1 text-sm">
@@ -647,16 +726,22 @@ export default function ChapterWorkspace({
                   <li key={item.slug}>
                     <a
                       href={`/${item.course}/${item.slug}`}
-                      className={`flex items-center justify-between rounded px-2.5 py-1.5 ${
+                      className={`flex items-center justify-between px-2.5 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pixel-info)] ${
                         isCurrent
-                          ? 'bg-blue-50 font-semibold text-blue-800'
-                          : 'text-slate-700 hover:bg-slate-50'
+                          ? 'border border-[var(--pixel-accent)] bg-[var(--pixel-surface)] font-semibold text-[var(--pixel-accent-soft)]'
+                          : 'text-[var(--pixel-text-secondary)] hover:bg-[var(--pixel-surface)] hover:text-[var(--pixel-text)]'
                       }`}
                     >
                       <span className="truncate">
                         {item.chapter}. {item.title}
                       </span>
-                      {isDone && <span aria-label="Selesai" className="ml-2 text-emerald-700">✓</span>}
+                      {isDone && (
+                        <PixelIcon
+                          name="check"
+                          label="Selesai"
+                          className="ml-2 size-4 text-[var(--pixel-success)]"
+                        />
+                      )}
                     </a>
                   </li>
                 );
@@ -667,22 +752,25 @@ export default function ChapterWorkspace({
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Left: Chapter drawer toggle + chapter name */}
-          <div className="flex min-w-0 items-center gap-2.5">
-            <button
+          <div className="flex min-w-0 items-center gap-3 px-1.5">
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => setChapterMenuOpen((open) => !open)}
               aria-expanded={chapterMenuOpen}
-              className="shrink-0 rounded border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="shrink-0 text-xs"
             >
-              Daftar bab
-            </button>
-            <span className="hidden truncate text-sm font-medium text-slate-800 sm:inline">
+              <PixelIcon name="list" className="size-3.5" />
+              <span>Daftar bab</span>
+            </Button>
+            <span className="font-pixel-ui hidden truncate text-sm font-medium text-[var(--pixel-text-secondary)] sm:inline">
               {chapterTitle}
             </span>
           </div>
 
           {/* Center: Step indicators with checkmarks */}
-          <nav aria-label="Langkah bab" className="flex items-center gap-1.5">
+          <nav aria-label="Langkah bab" className="flex flex-wrap items-center gap-1.5">
             {steps.map((item) => {
               const isActive = item.index === step;
               const isDone = item.exerciseId ? completedIds.has(item.exerciseId) : false;
@@ -693,58 +781,57 @@ export default function ChapterWorkspace({
                   onClick={() => goToStep(item.index)}
                   aria-current={isActive ? 'step' : undefined}
                   aria-label={item.label}
-                  className={`flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold transition ${
+                  className={`stone-btn stone-btn-compact font-pixel-ui flex h-7 items-center gap-1 px-2.5 text-xs font-semibold ${
                     isActive
-                      ? 'border-blue-700 bg-blue-700 text-white'
+                      ? 'stone-btn-accent'
                       : isDone
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'stone-btn-success'
+                        : 'stone-btn-plate'
                   }`}
                 >
                   <span>{item.index === 0 ? 'Materi' : item.index}</span>
-                  {isDone && <span aria-hidden="true">✓</span>}
+                  {isDone && <PixelIcon name="check" className="size-3.5" />}
                 </button>
               );
             })}
           </nav>
 
           {/* Right: Status + Prev / Next */}
-          <div className="flex items-center gap-2">
-            <span className="hidden text-xs font-medium text-slate-600 md:inline">
+          <div className="flex items-center gap-3.5 px-1.5">
+            <span className="font-pixel-ui hidden text-xs font-medium text-[var(--pixel-muted)] md:inline">
               {stepStatusLabel(step, exercises.length)}
             </span>
             {step === 0 && prevChapter ? (
-              <a
-                href={`/${prevChapter.course}/${prevChapter.slug}`}
-                className="rounded border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                Kembali
-              </a>
+              <Button asChild variant="outline" size="sm">
+                <a href={`/${prevChapter.course}/${prevChapter.slug}`}>
+                  <PixelIcon name="prev" className="size-4" />
+                  <span>Kembali</span>
+                </a>
+              </Button>
             ) : (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => goToStep(step - 1)}
                 disabled={step === 0}
-                className="rounded border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
               >
-                Kembali
-              </button>
+                <PixelIcon name="prev" className="size-4" />
+                <span>Kembali</span>
+              </Button>
             )}
             {nextAction.kind === 'step' ? (
-              <button
-                type="button"
-                onClick={() => goToStep(nextAction.targetStep)}
-                className="rounded bg-blue-700 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-blue-800"
-              >
-                {nextAction.label}
-              </button>
+              <Button type="button" size="sm" onClick={() => goToStep(nextAction.targetStep)}>
+                <span>{nextAction.label}</span>
+                <PixelIcon name="next" className="size-4" />
+              </Button>
             ) : (
-              <a
-                href={nextAction.href}
-                className="rounded bg-blue-700 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-blue-800"
-              >
-                {nextAction.label}
-              </a>
+              <Button asChild size="sm">
+                <a href={nextAction.href}>
+                  <span>{nextAction.label}</span>
+                  <PixelIcon name="next" className="size-4" />
+                </a>
+              </Button>
             )}
           </div>
         </div>

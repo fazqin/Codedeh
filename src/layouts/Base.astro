@@ -7,19 +7,41 @@ interface Props {
   title: string;
   authRequired?: boolean;
   fullViewport?: boolean;
+  hideScrollbar?: boolean;
 }
-const { title, authRequired = true, fullViewport = false } = Astro.props;
+const {
+  title,
+  authRequired = true,
+  fullViewport = false,
+  hideScrollbar = false,
+} = Astro.props;
+const htmlClasses = ['dark', hideScrollbar ? 'hide-scrollbar' : '']
+  .filter(Boolean)
+  .join(' ');
 ---
 
 <!doctype html>
-<html lang="id">
+<html lang="id" class={htmlClasses}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
+    <link rel="icon" type="image/png" href="/Logo.png" />
+    <link rel="shortcut icon" type="image/png" href="/Logo.png" />
+    <link rel="apple-touch-icon" href="/Logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" />
     <script is:inline src="/env.js"></script>
   </head>
-  <body class={fullViewport ? 'flex min-h-screen flex-col bg-white text-slate-900 antialiased lg:h-screen lg:overflow-hidden' : 'min-h-screen bg-white text-slate-900 antialiased'}>
+  <body
+    data-pixel-shell={fullViewport ? 'true' : undefined}
+    class={
+      fullViewport
+        ? 'flex min-h-screen flex-col bg-[var(--pixel-bg)] text-[var(--pixel-text)] antialiased lg:h-screen lg:overflow-hidden'
+        : 'min-h-screen bg-[var(--pixel-bg)] text-[var(--pixel-text)] antialiased'
+    }
+  >
     {authRequired && <AuthGuard client:load />}
     {authRequired && <AuthBar client:load />}
     <slot />
