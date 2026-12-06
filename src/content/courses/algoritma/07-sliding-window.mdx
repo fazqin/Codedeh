@@ -1,0 +1,203 @@
+---
+course: algoritma
+chapter: 7
+slug: sliding-window
+title: "Teknik Sliding Window"
+exercises:
+  - id: py-algo-07-01
+    instruction: |
+      Buat fungsi `maks_jumlah_jendela(data, k)` menggunakan *fixed sliding window* untuk mencari jumlah maksimum subderet berurutan sepanjang tepat `k` dalam satu lintasan `O(n)` (`<= 2 * len(data)` akses elemen), atau `None` bila `k <= 0` atau `k > len(data)`.
+
+      **Contoh serupa:**
+      ```python
+      def rata_jendela_tetap(arr, k):
+          if k <= 0 or k > len(arr):
+              return []
+          total = sum(arr[i] for i in range(k))
+          hasil = [round(total / k, 1)]
+          for i in range(k, len(arr)):
+              total += arr[i] - arr[i - k]
+              hasil.append(round(total / k, 1))
+          return hasil
+
+      print(rata_jendela_tetap([10, 20, 30, 50], 2))
+      ```
+      Output:
+      ```text
+      [15.0, 25.0, 40.0]
+      ```
+
+      **Langkah:**
+      1. Jika `k <= 0` atau `k > len(data)`, langsung kembalikan `None`.
+      2. Hitung jumlah jendela awal `total = 0` untuk `k` elemen pertama (`for i in range(k): total += data[i]`) dan set `maks = total`.
+      3. Geser jendela untuk `i` dari `k` sampai `len(data) - 1`: perbarui `total += data[i] - data[i - k]` (tambah elemen masuk, kurangi elemen keluar).
+      4. Jika `total > maks`, perbarui `maks = total`. Setelah loop selesai, kembalikan `maks`.
+    starter: |
+      def maks_jumlah_jendela(data, k):
+          # Hitung jendela pertama k elemen lalu geser dengan + data[i] - data[i - k]
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda _P: __import__("builtins").all([callable(fn), fn([10, 20, 30, 40, 50], 2) == 90, fn([-5, -2, -8, -1], 2) == -7, fn([1, 2], 5) is None, fn([1, 2], 0) is None, fn([], 1) is None, (p60 := _P(list(range(60)))) or True, fn(p60, 20) == sum(range(40, 60)) and p60.akses <= 120, (p500 := _P([(i * 17) % 100 for i in range(500)])) or True, fn(p500, 100) == max(sum([(j * 17) % 100 for j in range(s, s + 100)]) for s in range(401)) and p500.akses <= 1000]))(type("_Pelacak", (), {"__init__": lambda s, d: setattr(s, "_d", list(d)) or setattr(s, "akses", 0), "__len__": lambda s: len(s._d), "__getitem__": lambda s, i: (setattr(s, "akses", s.akses + (len(range(*i.indices(len(s._d)))) if isinstance(i, slice) else 1)), s._d[i])[1], "__iter__": lambda s: (s.__getitem__(idx) for idx in range(len(s._d)))})))(maks_jumlah_jendela), "maks_jumlah_jendela harus memakai fixed sliding window O(n) (<= 1.000 akses pada N=500, k=100; menolak hitung ulang sum(data[i:i+k]))")
+    hints:
+      - |
+        Memanggil `sum(data[i:i+k])` di setiap pergeseran pada `N = 500, k = 100` memicu `40.100` akses elemen sehingga ditolak oleh batas `<= 1.000`.
+      - |
+        Setiap kali jendela bergeser ke indeks `i`, cukup tambahkan `data[i]` dan kurangkan `data[i - k]` dalam `O(1)` langkah.
+      - |
+        Jangan lupa mengembalikan `None` di baris awal apabila `k <= 0` atau `k > len(data)`.
+    solution: |
+      def maks_jumlah_jendela(data, k):
+          if k <= 0 or k > len(data):
+              return None
+          total = 0
+          for i in range(k):
+              total += data[i]
+          maks = total
+          for i in range(k, len(data)):
+              total += data[i] - data[i - k]
+              if total > maks:
+                  maks = total
+          return maks
+  - id: py-algo-07-02
+    instruction: |
+      Buat fungsi `subarray_terpendek_min(angka, target)` menggunakan *dynamic sliding window* pada list bilangan positif `angka` untuk mencari panjang minimum subderet berurutan yang jumlahnya `>= target` (kembalikan `0` jika tidak ada) dalam `<= 2 * len(angka)` akses elemen.
+
+      **Contoh serupa:**
+      ```python
+      def rentang_min_positif(arr, batas):
+          kiri, jumlah, terbaik = 0, 0, len(arr) + 1
+          for kanan in range(len(arr)):
+              jumlah += arr[kanan]
+              while jumlah >= batas:
+                  terbaik = min(terbaik, kanan - kiri + 1)
+                  jumlah -= arr[kiri]
+                  kiri += 1
+          return 0 if terbaik > len(arr) else terbaik
+
+      print(rentang_min_positif([1, 4, 2, 5, 1], 6))
+      ```
+      Output:
+      ```text
+      2
+      ```
+
+      **Langkah:**
+      1. Siapkan `left = 0`, `jumlah = 0`, dan `min_len = len(angka) + 1`.
+      2. Ekspansi sisi kanan `for right in range(len(angka)):` dan tambahkan `jumlah += angka[right]`.
+      3. Selama `jumlah >= target`: catat panjang `right - left + 1` bila lebih kecil dari `min_len`, lalu susutkan jendela dari kiri (`jumlah -= angka[left]`, `left += 1`).
+      4. Kembalikan `0` jika `min_len > len(angka)`, selain itu kembalikan `min_len`.
+    starter: |
+      def subarray_terpendek_min(angka, target):
+          # Ekspansi right untuk menambah jumlah, lalu susutkan left selama jumlah >= target
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda _P: __import__("builtins").all([callable(fn), fn([2, 3, 1, 2, 4, 3], 7) == 2, fn([1, 4, 4], 4) == 1, fn([1, 1, 1], 10) == 0, fn([], 5) == 0, (p50 := _P([1] * 50)) or True, fn(p50, 60) == 0 and p50.akses <= 100, (p400 := _P(([2] * 398) + [50, 50])) or True, fn(p400, 100) == 2 and p400.akses <= 800]))(type("_Pelacak", (), {"__init__": lambda s, d: setattr(s, "_d", list(d)) or setattr(s, "akses", 0), "__len__": lambda s: len(s._d), "__getitem__": lambda s, i: (setattr(s, "akses", s.akses + (len(range(*i.indices(len(s._d)))) if isinstance(i, slice) else 1)), s._d[i])[1], "__iter__": lambda s: (s.__getitem__(idx) for idx in range(len(s._d)))})))(subarray_terpendek_min), "subarray_terpendek_min harus memakai dynamic sliding window O(n) (<= 2*N akses pada N=400, menolak nested loop)")
+    hints:
+      - |
+        Loop bersarang `for i ... for j ...` pada `400` elemen membutuhkan hingga `80.200` akses dan gagal batas `<= 800`.
+      - |
+        Simpan nilai `angka[left]` hanya saat menyusutkan jendela di dalam `while jumlah >= target:`, atau catat agar masing-masing elemen cukup dibaca sekali di kanan dan paling banyak sekali di kiri.
+      - |
+        Jika tidak pernah menyentuh `jumlah >= target`, nilai awal `min_len = len(angka) + 1` tidak berubah sehingga kamu bisa mengembalikan `0`.
+    solution: |
+      def subarray_terpendek_min(angka, target):
+          left = 0
+          jumlah = 0
+          n = len(angka)
+          min_len = n + 1
+          for right in range(n):
+              jumlah += angka[right]
+              while jumlah >= target:
+                  panjang = right - left + 1
+                  if panjang < min_len:
+                      min_len = panjang
+                  jumlah -= angka[left]
+                  left += 1
+          return 0 if min_len > n else min_len
+  - id: py-algo-07-03
+    instruction: |
+      Buat fungsi `karakter_unik_terpanjang(teks)` menggunakan *dynamic sliding window* dan kamus posisi karakter terakhir agar menemukan panjang subteks berurutan terpanjang tanpa karakter berulang dalam satu lintasan `O(n)` (`<= 2 * len(teks)` akses).
+
+      **Contoh serupa:**
+      ```python
+      def subteks_unik_maks(s):
+          posisi, kiri, maks = {}, 0, 0
+          for kanan, ch in enumerate(s):
+              if ch in posisi and posisi[ch] >= kiri:
+                  kiri = posisi[ch] + 1
+              posisi[ch] = kanan
+              maks = max(maks, kanan - kiri + 1)
+          return maks
+
+      print(subteks_unik_maks("dvdf"), subteks_unik_maks("bbbb"))
+      ```
+      Output:
+      ```text
+      3 1
+      ```
+
+      **Langkah:**
+      1. Siapkan `terakhir = {}` (menyimpan indeks kemunculan terakhir tiap karakter), `left = 0`, dan `maks = 0`.
+      2. Telusuri `for right in range(len(teks)):` dan ambil `ch = teks[right]`.
+      3. Jika `ch in terakhir` dan `terakhir[ch] >= left`, lompatkan `left = terakhir[ch] + 1` agar karakter berulang keluar dari jendela.
+      4. Perbarui `terakhir[ch] = right` dan perbarui `maks = max(maks, right - left + 1)`. Kembalikan `maks`.
+    starter: |
+      def karakter_unik_terpanjang(teks):
+          # Gunakan dynamic window + dict indeks terakhir karakter untuk O(n) langkah
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda _P: __import__("builtins").all([callable(fn), fn("abcabcbb") == 3, fn("bbbbb") == 1, fn("pwwkew") == 3, fn("") == 0, fn("abcdef") == 6, (p50 := _P("abcde" * 10)) or True, fn(p50) == 5 and p50.akses <= 100, (p400 := _P("".join(chr(97 + (i % 26)) for i in range(400)))) or True, fn(p400) == 26 and p400.akses <= 800]))(type("_Pelacak", (), {"__init__": lambda s, d: setattr(s, "_d", d) or setattr(s, "akses", 0), "__len__": lambda s: len(s._d), "__getitem__": lambda s, i: (setattr(s, "akses", s.akses + (len(range(*i.indices(len(s._d)))) if isinstance(i, slice) else 1)), s._d[i])[1], "__iter__": lambda s: (s.__getitem__(idx) for idx in range(len(s._d)))})))(karakter_unik_terpanjang), "karakter_unik_terpanjang harus mencari subteks unik terpanjang dalam O(n) (<= 2*N akses pada N=400)")
+    hints:
+      - |
+        Memeriksa setiap potongan `teks[i:j]` memakai nested loop menyebabkan ratusan hingga ribuan akses berlebih dan melampaui batas `<= 2 * len(teks)`.
+      - |
+        Pastikan kamu mengecek `terakhir[ch] >= left`, supaya kemunculan lama di luar jendela aktif (di sebelah kiri `left`) tidak membuat `left` mundur ke belakang!
+      - |
+        Setiap karakter cukup dibaca satu kali melalui `for right, ch in enumerate(teks):` atau `ch = teks[right]`.
+    solution: |
+      def karakter_unik_terpanjang(teks):
+          terakhir = {}
+          left = 0
+          maks = 0
+          for right in range(len(teks)):
+              ch = teks[right]
+              if ch in terakhir and terakhir[ch] >= left:
+                  left = terakhir[ch] + 1
+              terakhir[ch] = right
+              panjang = right - left + 1
+              if panjang > maks:
+                  maks = panjang
+          return maks
+---
+
+# Teknik Sliding Window
+
+Bayangkan kamu menganalisis harga saham selama 500 hari dan ingin mencari rata-rata tertinggi dalam rentang 100 hari berturut-turut. Jika kamu memanggil `sum(harga[i:i+100])` setiap kali bergeser satu hari, Python menghitung ulang ribuan angka yang sebenarnya sama—biayanya menjadi $O(n \cdot k)$. Dengan **sliding window**, jendela bergerak satu per satu dalam satu lintasan $O(n)$!
+
+**1. *Fixed sliding window*:** Saat ukuran jendela `k` tetap, cukup hitung jumlah `k` elemen pertama satu kali. Pada setiap geseran ke indeks `i`, jumlah baru langsung didapat lewat operasi $O(1)$: tambahkan elemen baru `data[i]` yang masuk dari kanan dan kurangi elemen lama `data[i - k]` yang keluar dari kiri.
+
+**2. *Dynamic sliding window*:** Ketika panjang rentang tidak tetap (misalnya subderet terpendek dengan jumlah minimal `target`, atau subteks unik terpanjang), lebarkan sisi `right` untuk memasukkan data, lalu susutkan sisi `left` selama syarat jendela terpenuhi atau saat kendala dilanggar.
+
+```python
+volume = [120, 180, 150, 240, 210, 190]
+k = 3
+total = sum(volume[:k])
+maks = total
+for i in range(k, len(volume)):
+    total += volume[i] - volume[i - k]
+    maks = max(maks, total)
+print("Total maksimum 3 hari:", maks)
+```
+
+**Output:**
+```text
+Total maksimum 3 hari: 640
+```
+
+**Kesalahan umum:** Tetap memanggil `sum(data[i:i+k])` di dalam loop sehingga diam-diam menjadi $O(n \cdot k)$, atau lupa syarat `terakhir[ch] >= left` pada kamus posisi karakter sehingga pointer `left` malah melompat mundur.

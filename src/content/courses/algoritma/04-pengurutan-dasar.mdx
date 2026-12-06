@@ -1,0 +1,210 @@
+---
+course: algoritma
+chapter: 4
+slug: pengurutan-dasar
+title: "Pengurutan Dasar: Bubble, Selection, dan Insertion Sort"
+exercises:
+  - id: py-algo-04-01
+    instruction: |
+      Buat fungsi `bubble_sort_terhitung(data)` yang mengurutkan salinan `data` secara menaik menggunakan *Bubble Sort* dengan penghentian dini (*early exit*) saat tidak ada *swap*, lalu mengembalikan `(hasil_urut, perbandingan, swap)`.
+
+      **Contoh serupa:**
+      ```python
+      def satu_sapuan_bubble(arr):
+          res = list(arr)
+          swaps = 0
+          for j in range(len(res) - 1):
+              if res[j] > res[j + 1]:
+                  res[j], res[j + 1] = res[j + 1], res[j]
+                  swaps += 1
+          return res, swaps
+
+      print(satu_sapuan_bubble([30, 10, 20]))
+      ```
+      Output:
+      ```text
+      ([10, 20, 30], 2)
+      ```
+
+      **Langkah:**
+      1. Salin `arr = list(data)` agar list asli pengirim tidak berubah, serta siapkan `perbandingan = 0` dan `swap = 0`.
+      2. Lakukan loop luar `for i in range(len(arr)):` dengan penanda `ada_tukar = False`.
+      3. Di loop dalam `for j in range(len(arr) - 1 - i):`, naikkan `perbandingan += 1`; bila `arr[j] > arr[j + 1]`, tukar keduanya, naikkan `swap += 1`, dan set `ada_tukar = True`.
+      4. Jika `not ada_tukar`, keluar lebih awal dengan `break`. Kembalikan `(arr, perbandingan, swap)`.
+    starter: |
+      def bubble_sort_terhitung(data):
+          # Salin data, urutkan dengan Bubble Sort + early exit, return (arr, perbandingan, swap)
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(bubble_sort_terhitung), (asal := [30, 10, 40, 20]) or True, bubble_sort_terhitung(asal) == ([10, 20, 30, 40], 6, 3), asal == [30, 10, 40, 20], bubble_sort_terhitung([1, 2, 3, 4, 5]) == ([1, 2, 3, 4, 5], 4, 0), bubble_sort_terhitung([]) == ([], 0, 0)]), "bubble_sort_terhitung harus mendukung early exit (4 perbandingan, 0 swap pada 5 elemen terurut) dan tidak memutasi input")
+    hints:
+      - |
+        Loop dalam cukup berjalan sampai `len(arr) - 1 - i` karena `i` elemen paling kanan sudah berada di posisi akhirnya.
+      - |
+        Dengan flag `if not ada_tukar: break`, list `[1, 2, 3, 4, 5]` langsung berhenti setelah 1 sapuan (`4` perbandingan, `0` swap).
+      - |
+        Gunakan tuple unpacking `arr[j], arr[j + 1] = arr[j + 1], arr[j]` untuk menukar dua elemen bertetangga.
+    solution: |
+      def bubble_sort_terhitung(data):
+          arr = list(data)
+          perbandingan = 0
+          swap = 0
+          n = len(arr)
+          for i in range(n):
+              ada_tukar = False
+              for j in range(n - 1 - i):
+                  perbandingan += 1
+                  if arr[j] > arr[j + 1]:
+                      arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                      swap += 1
+                      ada_tukar = True
+              if not ada_tukar:
+                  break
+          return arr, perbandingan, swap
+  - id: py-algo-04-02
+    instruction: |
+      Buat fungsi `selection_sort_terhitung(data)` yang memilih indeks nilai terkecil di tiap lintasan untuk ditempatkan ke depan (maksimal 1 *swap* per iterasi luar), lalu mengembalikan `(hasil_urut, perbandingan, swap)`.
+
+      **Contoh serupa:**
+      ```python
+      def indeks_terkecil(arr, mulai):
+          idx_min = mulai
+          for j in range(mulai + 1, len(arr)):
+              if arr[j] < arr[idx_min]:
+                  idx_min = j
+          return idx_min
+
+      print(indeks_terkecil([40, 10, 30, 20], 0))
+      ```
+      Output:
+      ```text
+      1
+      ```
+
+      **Langkah:**
+      1. Salin `arr = list(data)`, siapkan `perbandingan = 0` dan `swap = 0`.
+      2. Untuk setiap `i` dari `0` hingga `n - 1`: pasang `idx_min = i`.
+      3. Telusuri `j` dari `i + 1` hingga `n - 1`, naikkan `perbandingan += 1`; jika `arr[j] < arr[idx_min]`, perbarui `idx_min = j`.
+      4. Jika `idx_min != i`, tukar `arr[i]` dengan `arr[idx_min]` dan naikkan `swap += 1`. Kembalikan `(arr, perbandingan, swap)`.
+    starter: |
+      def selection_sort_terhitung(data):
+          # Cari idx_min di sisa list, tukar hanya jika idx_min != i, return (arr, perbandingan, swap)
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(selection_sort_terhitung), (r1 := selection_sort_terhitung([40, 10, 30, 20])) == ([10, 20, 30, 40], 6, 2), r1[2] <= 3, selection_sort_terhitung([1, 2, 3, 4]) == ([1, 2, 3, 4], 6, 0), selection_sort_terhitung([4, 3, 2, 1])[0] == [1, 2, 3, 4], selection_sort_terhitung([4, 3, 2, 1])[2] <= 3]), "selection_sort_terhitung harus mengurutkan benar, melacak perbandingan/swap, dan melakukan <= n-1 swap")
+    hints:
+      - |
+        Lakukan penukaran (`swap += 1`) **hanya** apabila `idx_min != i` setelah loop dalam selesai.
+      - |
+        Keunggulan *Selection Sort* dibanding *Bubble Sort* adalah jumlah `swap` tidak pernah melebihi `len(arr) - 1`.
+      - |
+        Untuk `4` elemen, total `perbandingan` selalu `3 + 2 + 1 = 6`.
+    solution: |
+      def selection_sort_terhitung(data):
+          arr = list(data)
+          n = len(arr)
+          perbandingan = 0
+          swap = 0
+          for i in range(n):
+              idx_min = i
+              for j in range(i + 1, n):
+                  perbandingan += 1
+                  if arr[j] < arr[idx_min]:
+                      idx_min = j
+              if idx_min != i:
+                  arr[i], arr[idx_min] = arr[idx_min], arr[i]
+                  swap += 1
+          return arr, perbandingan, swap
+  - id: py-algo-04-03
+    instruction: |
+      Buat fungsi `insertion_sort_terhitung(data)` untuk menyisipkan tiap elemen ke bagian kiri yang sudah terurut, lalu mengembalikan `(hasil_urut, perbandingan, pergeseran)` sehingga tampak sifat adaptifnya ($O(n)$ pada data terurut).
+
+      **Contoh serupa:**
+      ```python
+      def sisip_elemen(arr, pos):
+          kunci = arr[pos]
+          j = pos - 1
+          while j >= 0 and arr[j] > kunci:
+              arr[j + 1] = arr[j]
+              j -= 1
+          arr[j + 1] = kunci
+          return arr
+
+      print(sisip_elemen([10, 30, 40, 20], 3))
+      ```
+      Output:
+      ```text
+      [10, 20, 30, 40]
+      ```
+
+      **Langkah:**
+      1. Salin `arr = list(data)`, siapkan `perbandingan = 0` dan `pergeseran = 0`.
+      2. Untuk setiap `i` dari `1` hingga `n - 1`: simpan `kunci = arr[i]` dan pasang `j = i - 1`.
+      3. Selama `j >= 0`: naikkan `perbandingan += 1`; jika `arr[j] > kunci`, geser `arr[j + 1] = arr[j]`, naikkan `pergeseran += 1`, lalu `j -= 1`; jika tidak lebih besar, langsung `break`.
+      4. Tempatkan `arr[j + 1] = kunci`. Kembalikan `(arr, perbandingan, pergeseran)`.
+    starter: |
+      def insertion_sort_terhitung(data):
+          # Urutkan dengan Insertion Sort dan kembalikan (arr, perbandingan, pergeseran)
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(insertion_sort_terhitung), insertion_sort_terhitung([40, 10, 30, 20])[0] == [10, 20, 30, 40], insertion_sort_terhitung([1, 2, 3, 4, 5]) == ([1, 2, 3, 4, 5], 4, 0), insertion_sort_terhitung([5, 4, 3, 2, 1]) == ([1, 2, 3, 4, 5], 10, 10), insertion_sort_terhitung([]) == ([], 0, 0)]), "insertion_sort_terhitung harus mengurutkan list dan menghasilkan 4 perbandingan / 0 pergeseran pada 5 elemen terurut")
+    hints:
+      - |
+        Naikkan `perbandingan += 1` **di dalam** kondisi `while j >= 0:` sebelum memeriksa `arr[j] > kunci`, sehingga ketika `arr[j] <= kunci` tetap terhitung 1 kali perbandingan sebelum `break`.
+      - |
+        Setiap penggeseran `arr[j + 1] = arr[j]` menambah `pergeseran += 1`.
+      - |
+        Untuk data sudah terurut `[1, 2, 3, 4, 5]`, setiap elemen `i = 1..4` langsung berhenti setelah 1 perbandingan (`4` perbandingan total, `0` pergeseran).
+    solution: |
+      def insertion_sort_terhitung(data):
+          arr = list(data)
+          perbandingan = 0
+          pergeseran = 0
+          for i in range(1, len(arr)):
+              kunci = arr[i]
+              j = i - 1
+              while j >= 0:
+                  perbandingan += 1
+                  if arr[j] > kunci:
+                      arr[j + 1] = arr[j]
+                      pergeseran += 1
+                      j -= 1
+                  else:
+                      break
+              arr[j + 1] = kunci
+          return arr, perbandingan, pergeseran
+---
+
+# Pengurutan Dasar: Bubble, Selection, dan Insertion Sort
+
+Meskipun sama-sama berbiaya rata-rata $O(n^2)$, tiga algoritma pengurutan dasar memiliki karakter langkah *perbandingan* dan *swap* (pertukaran nilai) yang sangat berbeda saat diterapkan pada berbagai kondisi data di dunia nyata.
+
+**1. *Bubble Sort* (+ *early exit*):** Membandingkan sepasang elemen bertetangga dan menukarnya bila terbalik, sehingga nilai terbesar "mengapung" ke kanan. Dengan penanda `ada_tukar`, algoritma langsung berhenti di $O(n)$ jika list ternyata sudah terurut.
+
+**2. *Selection Sort*:** Mencari indeks nilai terkecil pada sisa list lalu menukarnya **maksimal satu kali** ke posisi depan (`idx_min != i`). Cocok ketika operasi penulisan/penukaran (*swap*) jauh lebih mahal daripada pembacaan.
+
+**3. *Insertion Sort*:** Mengambil satu per satu elemen baru lalu menggesernya mundur ke posisi tepat di bagian kiri yang sudah rapi—sangat efisien ($O(n)$) apabila sebagian besar data sudah hampir terurut!
+
+```python
+data = [30, 10, 40, 20]
+arr, swap = list(data), 0
+for i in range(len(arr)):
+    for j in range(len(arr) - 1 - i):
+        if arr[j] > arr[j + 1]:
+            arr[j], arr[j + 1] = arr[j + 1], arr[j]
+            swap += 1
+print(arr, "swap:", swap)
+```
+
+**Output:**
+```text
+[10, 20, 30, 40] swap: 3
+```
+
+**Kesalahan umum:** Lupa menyalin list asal (`arr = list(data)`) sebelum mengurutkan membuat data milik pemanggil ikut termutasi, atau menukar tanpa menyimpan indeks `idx_min` di *Selection Sort* sehingga menambah *swap* yang tidak perlu.

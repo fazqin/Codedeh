@@ -1,0 +1,279 @@
+---
+course: algoritma
+chapter: 3
+slug: pencarian-linear-binary
+title: "Pencarian: Linear Search vs Binary Search"
+exercises:
+  - id: py-algo-03-01
+    instruction: |
+      Implementasikan `binary_search_terhitung(data, target)` menggunakan batas indeks `low`, `high`, dan `mid` untuk mengembalikan `(indeks_atau_minus_1, jumlah_akses)` dalam $O(\log n)$ langkah (`<= 12` akses pada `N = 1.024`).
+
+      **Contoh serupa:**
+      ```python
+      def tebak_terurut(angka, cari):
+          lo, hi, langkah = 0, len(angka) - 1, 0
+          while lo <= hi:
+              langkah += 1
+              mid = (lo + hi) // 2
+              val = angka[mid]
+              if val == cari:
+                  return mid, langkah
+              if val < cari:
+                  lo = mid + 1
+              else:
+                  hi = mid - 1
+          return -1, langkah
+
+      print(tebak_terurut([10, 20, 30, 40, 50], 40))
+      ```
+      Output:
+      ```text
+      (3, 2)
+      ```
+
+      **Langkah:**
+      1. Siapkan `low = 0`, `high = len(data) - 1`, dan `langkah = 0`.
+      2. Selama `low <= high`: hitung `mid = (low + high) // 2`, naikkan `langkah += 1`, dan baca `nilai = data[mid]` **satu kali** ke variabel lokal agar pelacak akses hanya terhitung 1 kali per langkah.
+      3. Jika `nilai == target`, kembalikan `(mid, langkah)`. Jika `nilai < target`, geser `low = mid + 1`; selain itu geser `high = mid - 1`.
+      4. Bila loop selesai tanpa ketemu, kembalikan `(-1, langkah)`.
+    starter: |
+      def binary_search_terhitung(data, target):
+          low, high = 0, len(data) - 1
+          # Cari target dengan membagi dua rentang, return (indeks_atau_-1, langkah)
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda _P: __import__("builtins").all([callable(fn), (p1 := _P([10, 20, 30, 40, 50])) or True, (r1 := fn(p1, 40)) == (3, p1.akses) and r1[1] <= 3, (p2 := _P(range(0, 2048, 2))) or True, (r2 := fn(p2, 2046)) == (1023, p2.akses) and p2.akses <= 12, (p3 := _P(range(0, 2048, 2))) or True, (r3 := fn(p3, 999)) == (-1, p3.akses) and p3.akses <= 12, fn([], 5) == (-1, 0)]))(type("_Pelacak", (), {"__init__": lambda s, d: setattr(s, "_d", list(d)) or setattr(s, "akses", 0), "__len__": lambda s: len(s._d), "__getitem__": lambda s, i: (setattr(s, "akses", s.akses + 1), s._d[i])[1]})))(binary_search_terhitung), "binary_search_terhitung harus mengembalikan (indeks, langkah) sesuai akses nyata dengan <= 12 langkah pada N=1024")
+    hints:
+      - |
+        Simpan `nilai = data[mid]` dalam satu variabel sebelum membandingkan `if nilai == target:` dan `elif nilai < target:`, sehingga `data[mid]` tidak dibaca dua kali pada pembungkus pelacak.
+      - |
+        Kondisi loop harus `while low <= high:` (memakai `<=`, bukan `<`) agar elemen tunggal terakhir tetap diperiksa.
+      - |
+        Pada `1.024` elemen ($2^{10}$), *Binary Search* paling banyak butuh `11` kali pemeriksaan.
+    solution: |
+      def binary_search_terhitung(data, target):
+          low, high = 0, len(data) - 1
+          langkah = 0
+          while low <= high:
+              mid = (low + high) // 2
+              langkah += 1
+              nilai = data[mid]
+              if nilai == target:
+                  return mid, langkah
+              if nilai < target:
+                  low = mid + 1
+              else:
+                  high = mid - 1
+          return -1, langkah
+  - id: py-algo-03-02
+    instruction: |
+      Buat fungsi `cari_batas_kiri(data, target)` memakai *Binary Search* untuk menemukan **indeks kemunculan paling pertama** `target` dalam list terurut yang boleh memiliki duplikat, atau `-1` jika absen (`<= 12` akses pada `N = 1.000`).
+
+      **Contoh serupa:**
+      ```python
+      def indeks_pertama_biner(arr, x):
+          lo, hi, hasil = 0, len(arr) - 1, -1
+          while lo <= hi:
+              mid = (lo + hi) // 2
+              if arr[mid] == x:
+                  hasil = mid
+                  hi = mid - 1
+              elif arr[mid] < x:
+                  lo = mid + 1
+              else:
+                  hi = mid - 1
+          return hasil
+
+      print(indeks_pertama_biner([5, 10, 10, 10, 20], 10))
+      ```
+      Output:
+      ```text
+      1
+      ```
+
+      **Langkah:**
+      1. Siapkan `low = 0`, `high = len(data) - 1`, dan `hasil = -1`.
+      2. Di dalam loop `while low <= high:`, baca `nilai = data[mid]`.
+      3. Saat `nilai == target`, catat `hasil = mid`, lalu teruskan ke kiri (`high = mid - 1`) untuk mencari kemungkinan kemunculan yang lebih awal.
+      4. Kembalikan `hasil`.
+    starter: |
+      def cari_batas_kiri(data, target):
+          # Cari indeks paling kiri tempat target muncul memakai binary search
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda _P: __import__("builtins").all([callable(fn), fn([10, 20, 20, 20, 30], 20) == 1, fn([10, 20, 20, 20, 30], 10) == 0, fn([10, 20, 20, 20, 30], 25) == -1, fn([], 1) == -1, (p := _P([i // 5 for i in range(1000)])) or True, fn(p, 100) == 500, p.akses <= 12]))(type("_Pelacak", (), {"__init__": lambda s, d: setattr(s, "_d", list(d)) or setattr(s, "akses", 0), "__len__": lambda s: len(s._d), "__getitem__": lambda s, i: (setattr(s, "akses", s.akses + 1), s._d[i])[1]})))(cari_batas_kiri), "cari_batas_kiri harus mengembalikan indeks kemunculan pertama dalam <= 12 akses pada N=1000")
+    hints:
+      - |
+        Jangan langsung `return mid` saat `nilai == target`; simpan ke `hasil = mid` lalu geser `high = mid - 1` agar terus menyempit ke sebelah kiri.
+      - |
+        Bila tidak pernah ketemu, nilai awal `hasil = -1` otomatis dikembalikan.
+      - |
+        Simpan `nilai = data[mid]` sekali per iterasi agar pelacak tetap `<= 12` akses untuk 1.000 elemen.
+    solution: |
+      def cari_batas_kiri(data, target):
+          low, high = 0, len(data) - 1
+          hasil = -1
+          while low <= high:
+              mid = (low + high) // 2
+              nilai = data[mid]
+              if nilai == target:
+                  hasil = mid
+                  high = mid - 1
+              elif nilai < target:
+                  low = mid + 1
+              else:
+                  high = mid - 1
+          return hasil
+  - id: py-algo-03-03
+    instruction: |
+      Buat fungsi `hitung_kemunculan_terurut(data, target)` untuk menghitung berapa kali `target` muncul pada list terurut dengan mencari batas kiri dan batas kanan secara $O(\log n)$ (`<= 25` akses pada `N = 1.000`).
+
+      **Contoh serupa:**
+      ```python
+      def rentang_indeks(kiri, kanan):
+          return 0 if kiri == -1 else (kanan - kiri + 1)
+
+      print(rentang_indeks(2, 5), rentang_indeks(-1, -1))
+      ```
+      Output:
+      ```text
+      4 0
+      ```
+
+      **Langkah:**
+      1. Buat helper untuk mencari indeks kemunculan pertama (`batas_kiri`: saat cocok, geser `high = mid - 1`).
+      2. Jika `batas_kiri == -1`, langsung kembalikan `0`.
+      3. Buat helper untuk mencari indeks kemunculan terakhir (`batas_kanan`: saat cocok, geser `low = mid + 1`).
+      4. Kembalikan `batas_kanan - batas_kiri + 1`.
+    starter: |
+      def hitung_kemunculan_terurut(data, target):
+          # Cari batas kiri dan batas kanan dengan binary search dalam <= 25 akses untuk N=1000
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda _P: __import__("builtins").all([callable(fn), fn([10, 20, 20, 20, 30], 20) == 3, fn([10, 20, 30], 99) == 0, fn([], 5) == 0, (p := _P([i // 5 for i in range(1000)])) or True, fn(p, 100) == 5, p.akses <= 25]))(type("_Pelacak", (), {"__init__": lambda s, d: setattr(s, "_d", list(d)) or setattr(s, "akses", 0), "__len__": lambda s: len(s._d), "__getitem__": lambda s, i: (setattr(s, "akses", s.akses + 1), s._d[i])[1]})))(hitung_kemunculan_terurut), "hitung_kemunculan_terurut harus menghitung frekuensi via dua kali binary search (<= 25 akses untuk N=1000)")
+    hints:
+      - |
+        Menghitung dengan `data.count(target)` atau loop `for` berjalan $O(n)$ (`1.000` akses), sehingga akan melebihi batas `<= 25` akses.
+      - |
+        Jika `cari_batas(True)` mencari paling kiri (`high = mid - 1`) dan `cari_batas(False)` mencari paling kanan (`low = mid + 1`), jumlah kemunculannya tepat `kanan - kiri + 1`.
+      - |
+        Bila `kiri == -1`, kembalikan `0` segera tanpa perlu menjalankan pencarian kanan.
+    solution: |
+      def hitung_kemunculan_terurut(data, target):
+          def cari_batas(paling_kiri):
+              low, high, hasil = 0, len(data) - 1, -1
+              while low <= high:
+                  mid = (low + high) // 2
+                  nilai = data[mid]
+                  if nilai == target:
+                      hasil = mid
+                      if paling_kiri:
+                          high = mid - 1
+                      else:
+                          low = mid + 1
+                  elif nilai < target:
+                      low = mid + 1
+                  else:
+                      high = mid - 1
+              return hasil
+
+          kiri = cari_batas(True)
+          if kiri == -1:
+              return 0
+          kanan = cari_batas(False)
+          return kanan - kiri + 1
+  - id: py-algo-03-04
+    instruction: |
+      Buat fungsi `binary_search_rekursif(data, target)` versi rekursif yang meneruskan indeks `(low, high)` tanpa slicing list agar akses elemen tetap `<= 12` pada `N = 1.024`.
+
+      **Contoh serupa:**
+      ```python
+      def cari_rec(arr, x):
+          def jalan(lo, hi):
+              if lo > hi:
+                  return -1
+              mid = (lo + hi) // 2
+              val = arr[mid]
+              if val == x:
+                  return mid
+              return jalan(mid + 1, hi) if val < x else jalan(lo, mid - 1)
+          return jalan(0, len(arr) - 1)
+
+      print(cari_rec([2, 4, 6, 8], 6))
+      ```
+      Output:
+      ```text
+      2
+      ```
+
+      **Langkah:**
+      1. Buat helper rekursif `jalan(low, high)` di dalam `binary_search_rekursif(data, target)`.
+      2. *Base case*: jika `low > high`, kembalikan `-1`.
+      3. Hitung `mid = (low + high) // 2` dan baca `nilai = data[mid]`. Jika sama kembalikan `mid`; jika `nilai < target` panggil `jalan(mid + 1, high)`, selain itu `jalan(low, mid - 1)`.
+      4. Kembalikan `jalan(0, len(data) - 1)`.
+    starter: |
+      def binary_search_rekursif(data, target):
+          # Gunakan helper rekursif berparameter indeks (low, high) tanpa memotong slice data[...]
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda _P: __import__("builtins").all([callable(fn), fn([5, 15, 25, 35], 25) == 2, fn([5, 15, 25, 35], 10) == -1, fn([], 5) == -1, (p := _P(range(1024))) or True, fn(p, 1023) == 1023, p.akses <= 12, (p2 := _P(range(1024))) or True, fn(p2, -5) == -1, p2.akses <= 12]))(type("_Pelacak", (), {"__init__": lambda s, d: setattr(s, "_d", list(d)) or setattr(s, "akses", 0), "__len__": lambda s: len(s._d), "__getitem__": lambda s, i: (setattr(s, "akses", s.akses + (len(range(*i.indices(len(s._d)))) if isinstance(i, slice) else 1)), s._d[i])[1]})))(binary_search_rekursif), "binary_search_rekursif harus meneruskan indeks (low, high) tanpa slicing agar akses <= 12 pada N=1024")
+    hints:
+      - |
+        Slicing seperti `data[mid + 1:]` akan menyalin ratusan elemen ke list baru dan mengacaukan indeks asli maupun batas $O(\log n)$.
+      - |
+        Teruskan selalu batas indeks `low` dan `high` ke fungsi dalam `jalan(low, high)`.
+      - |
+        Awali `jalan` dengan `if low > high: return -1`.
+    solution: |
+      def binary_search_rekursif(data, target):
+          def jalan(low, high):
+              if low > high:
+                  return -1
+              mid = (low + high) // 2
+              nilai = data[mid]
+              if nilai == target:
+                  return mid
+              if nilai < target:
+                  return jalan(mid + 1, high)
+              return jalan(low, mid - 1)
+
+          return jalan(0, len(data) - 1)
+---
+
+# Pencarian: Linear Search vs Binary Search
+
+Mencari satu ID di antara **1.024** transaksi memakai *Linear Search* memakan hingga **1.024 langkah** ($O(n)$). Bila daftar sudah dalam kondisi **terurut**, ***Binary Search*** dapat memangkas separuh ruang pencarian di setiap perbandingan—membuat 1.024 data cukup ditembus dalam paling banyak **sekitar 10–11 langkah** ($O(\log n)$)!
+
+**Mekanisme `low`, `high`, dan `mid`:** Simpan batas pencarian di dua indeks `low = 0` dan `high = len(data) - 1`. Selama `low <= high`, periksa elemen tengah `mid = (low + high) // 2`:
+- Jika `data[mid] == target`, pencarian selesai.
+- Jika `data[mid] < target`, target hanya mungkin berada di separuh kanan -> geser `low = mid + 1`.
+- Jika `data[mid] > target`, geser `high = mid - 1`.
+
+**Pencarian batas duplikat (*lower/upper bound*):** Saat suatu nilai muncul berkali-kali pada daftar terurut, *Binary Search* tetap bisa dilanjutkan dengan menyempitkan `high = mid - 1` atau `low = mid + 1` meskipun nilai sudah cocok, guna menemukan posisi paling awal dan paling akhir hanya dalam $O(\log n)$ langkah.
+
+```python
+data = [10, 20, 30, 40, 50, 60, 70, 80]
+lo, hi, langkah = 0, len(data) - 1, 0
+while lo <= hi:
+    langkah += 1
+    mid = (lo + hi) // 2
+    if data[mid] == 60:
+        print("Indeks:", mid, "| Langkah:", langkah)
+        break
+    lo, hi = (mid + 1, hi) if data[mid] < 60 else (lo, mid - 1)
+```
+
+**Output:**
+```text
+Indeks: 5 | Langkah: 2
+```
+
+**Kesalahan umum:** Menulis `while low < high:` (tanpa `=`) melewatkan elemen tunggal ketika `low == high`, atau menggeser `high = mid` alih-alih `high = mid - 1` sehingga ruang pencarian tidak menyusut dan memicu *infinite loop*.

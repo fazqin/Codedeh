@@ -1,0 +1,231 @@
+---
+course: algoritma
+chapter: 5
+slug: pengurutan-efisien
+title: "Pengurutan Efisien: Merge Sort dan Quick Sort"
+exercises:
+  - id: py-algo-05-01
+    instruction: |
+      Buat fungsi `gabung_terurut(kiri, kanan)` yang menggabungkan dua list yang sudah terurut menaik menjadi satu list terurut baru tanpa memanggil `sorted()`, lalu mengembalikan `(hasil_urut, langkah_perbandingan)`.
+
+      **Contoh serupa:**
+      ```python
+      def gabung_dua_ujung(a, b):
+          i, j, out = 0, 0, []
+          while i < len(a) and j < len(b):
+              if a[i] <= b[j]:
+                  out.append(a[i])
+                  i += 1
+              else:
+                  out.append(b[j])
+                  j += 1
+          out.extend(a[i:])
+          out.extend(b[j:])
+          return out
+
+      print(gabung_dua_ujung([10, 30], [20, 40]))
+      ```
+      Output:
+      ```text
+      [10, 20, 30, 40]
+      ```
+
+      **Langkah:**
+      1. Siapkan indeks `i = 0`, `j = 0`, list `hasil = []`, dan penghitung `perbandingan = 0`.
+      2. Selama `i < len(kiri)` dan `j < len(kanan)`: naikkan `perbandingan += 1`; jika `kiri[i] <= kanan[j]`, tambahkan `kiri[i]` dan geser `i += 1`, selain itu tambahkan `kanan[j]` dan geser `j += 1`.
+      3. Tambahkan sisa elemen `kiri[i:]` dan `kanan[j:]` ke `hasil` tanpa perbandingan tambahan.
+      4. Kembalikan `(hasil, perbandingan)` dan pastikan `kiri` serta `kanan` tidak berubah.
+    starter: |
+      def gabung_terurut(kiri, kanan):
+          # Gabungkan dua list terurut dengan dua indeks i dan j, return (hasil, perbandingan)
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda a, b: __import__("builtins").all([callable(fn), (r1 := fn(a, b))[0] == [1, 2, 3, 4, 5, 6, 7, 8], 4 <= r1[1] <= 8, a == [1, 3, 5, 7], b == [2, 4, 6, 8], (r2 := fn([10, 20], [30, 40])) == ([10, 20, 30, 40], 2), fn([], [5, 9]) == ([5, 9], 0), fn([4, 8], []) == ([4, 8], 0)]))([1, 3, 5, 7], [2, 4, 6, 8]))(gabung_terurut), "gabung_terurut harus menggabungkan dua list terurut secara linear (<= len(kiri) + len(kanan) perbandingan) dan mengembalikan (hasil, perbandingan)")
+    hints:
+      - |
+        Karena `kiri` dan `kanan` sudah terurut, elemen terkecil berikutnya pasti berada di `kiri[i]` atau `kanan[j]`.
+      - |
+        Saat salah satu list habis, sisa elemen di list pasangannya sudah terurut sehingga cukup disambung memakai `.extend(...)`.
+      - |
+        Gunakan perbandingan `kiri[i] <= kanan[j]` agar elemen yang bernilai sama dari `kiri` didahulukan (menjaga sifat *stable*).
+    solution: |
+      def gabung_terurut(kiri, kanan):
+          i, j = 0, 0
+          hasil = []
+          perbandingan = 0
+          while i < len(kiri) and j < len(kanan):
+              perbandingan += 1
+              if kiri[i] <= kanan[j]:
+                  hasil.append(kiri[i])
+                  i += 1
+              else:
+                  hasil.append(kanan[j])
+                  j += 1
+          hasil.extend(kiri[i:])
+          hasil.extend(kanan[j:])
+          return hasil, perbandingan
+  - id: py-algo-05-02
+    instruction: |
+      Buat fungsi `merge_sort_terhitung(data)` yang mengimplementasikan *Merge Sort* rekursif (*Divide & Conquer*) untuk mengurutkan salinan `data` secara stabil dan mengembalikan `(hasil_urut, total_perbandingan)` dengan `< 2.000` perbandingan pada `N = 200`.
+
+      **Contoh serupa:**
+      ```python
+      def sort_belah(arr):
+          if len(arr) <= 1:
+              return list(arr)
+          tengah = len(arr) // 2
+          kiri = sort_belah(arr[:tengah])
+          kanan = sort_belah(arr[tengah:])
+          i = j = 0
+          out = []
+          while i < len(kiri) and j < len(kanan):
+              if kiri[i] <= kanan[j]:
+                  out.append(kiri[i])
+                  i += 1
+              else:
+                  out.append(kanan[j])
+                  j += 1
+          return out + kiri[i:] + kanan[j:]
+
+      print(sort_belah([50, 20, 40, 10]))
+      ```
+      Output:
+      ```text
+      [10, 20, 40, 50]
+      ```
+
+      **Langkah:**
+      1. *Base case*: jika `len(data) <= 1`, kembalikan `(list(data), 0)`.
+      2. Belah di `mid = len(data) // 2`: panggil `merge_sort_terhitung(data[:mid])` -> `(kiri, cmp_kiri)` dan `merge_sort_terhitung(data[mid:])` -> `(kanan, cmp_kanan)`.
+      3. Gabungkan `kiri` dan `kanan` memakai pola dua indeks sembari menghitung `cmp_gabung`.
+      4. Kembalikan `(hasil_gabung, cmp_kiri + cmp_kanan + cmp_gabung)`.
+    starter: |
+      def merge_sort_terhitung(data):
+          # Implementasikan Merge Sort rekursif (<= 1 langsung return) dan akumulasi perbandingan
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda asal, d40, d200: __import__("builtins").all([callable(fn), fn([]) == ([], 0), fn([7]) == ([7], 0), (r1 := fn(asal))[0] == [10, 20, 30, 40] and r1[1] >= 4, asal == [30, 10, 40, 20], (r40 := fn(d40))[0] == list(range(1, 41)) and 80 <= r40[1] < 350, (r200 := fn(d200))[0] == sorted(d200) and 800 <= r200[1] < 2000]))([30, 10, 40, 20], list(range(40, 0, -1)), [(i * 73) % 200 for i in range(200)]))(merge_sort_terhitung), "merge_sort_terhitung harus memakai Merge Sort O(n log n) (< 2.000 perbandingan pada N=200) dan tidak memutasi input")
+    hints:
+      - |
+        Pengurutan $O(n^2)$ pada `40` data terbalik butuh `780` perbandingan dan pada `200` data butuh `19.900`, sehingga langsung ditolak batas `< 350` / `< 2.000`.
+      - |
+        Total perbandingan *Merge Sort* adalah penjumlahan perbandingan dari cabang kiri, cabang kanan, dan fase penggabungan `kiri` + `kanan`.
+      - |
+        Pastikan *base case* mengembalikan salinan `list(data)` dan jumlah perbandingan `0` ketika `len(data) <= 1`.
+    solution: |
+      def merge_sort_terhitung(data):
+          if len(data) <= 1:
+              return list(data), 0
+          mid = len(data) // 2
+          kiri, cmp_kiri = merge_sort_terhitung(data[:mid])
+          kanan, cmp_kanan = merge_sort_terhitung(data[mid:])
+          i, j = 0, 0
+          hasil = []
+          cmp_gabung = 0
+          while i < len(kiri) and j < len(kanan):
+              cmp_gabung += 1
+              if kiri[i] <= kanan[j]:
+                  hasil.append(kiri[i])
+                  i += 1
+              else:
+                  hasil.append(kanan[j])
+                  j += 1
+          hasil.extend(kiri[i:])
+          hasil.extend(kanan[j:])
+          return hasil, cmp_kiri + cmp_kanan + cmp_gabung
+  - id: py-algo-05-03
+    instruction: |
+      Buat fungsi `quick_sort_terhitung(data)` yang memilih elemen tengah (`data[len(data) // 2]`) sebagai *pivot* untuk mempartisi data, mengurutkan rekursif, lalu mengembalikan `(hasil_urut, total_perbandingan)` dengan `< 2.500` perbandingan pada input acak maupun sudah terurut `N = 200`.
+
+      **Contoh serupa:**
+      ```python
+      def partisi_tengah(arr):
+          if len(arr) <= 1:
+              return list(arr)
+          pivot = arr[len(arr) // 2]
+          kiri = [x for x in arr if x < pivot]
+          sama = [x for x in arr if x == pivot]
+          kanan = [x for x in arr if x > pivot]
+          return partisi_tengah(kiri) + sama + partisi_tengah(kanan)
+
+      print(partisi_tengah([35, 15, 25, 15, 45]))
+      ```
+      Output:
+      ```text
+      [15, 15, 25, 35, 45]
+      ```
+
+      **Langkah:**
+      1. Jika `len(data) <= 1`, kembalikan `(list(data), 0)`.
+      2. Ambil `idx_pivot = len(data) // 2` dan `pivot = data[idx_pivot]`.
+      3. Siapkan `kiri = []`, `sama = [pivot]`, `kanan = []`, dan `cmp_lokal = 0`. Untuk tiap indeks `i` selain `idx_pivot`: naikkan `cmp_lokal += 1`; masukkan ke `kiri` jika `< pivot`, ke `sama` jika `== pivot`, atau ke `kanan` jika `> pivot`.
+      4. Urutkan `kiri` dan `kanan` secara rekursif, lalu kembalikan `(urut_kiri + sama + urut_kanan, cmp_lokal + cmp_kiri + cmp_kanan)`.
+    starter: |
+      def quick_sort_terhitung(data):
+          # Pilih pivot di tengah data[len(data)//2], partisi, urutkan kiri & kanan, return (hasil, total_perbandingan)
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda asal, t40, t200, a200: __import__("builtins").all([callable(fn), fn([]) == ([], 0), fn([9]) == ([9], 0), fn(asal)[0] == [10, 20, 20, 30, 40], asal == [40, 10, 20, 30, 20], (r40 := fn(t40))[0] == t40 and 100 <= r40[1] < 400, (rt := fn(t200))[0] == t200 and 300 <= rt[1] < 2500, (ra := fn(a200))[0] == sorted(a200) and 300 <= ra[1] < 2500]))([40, 10, 20, 30, 20], list(range(40)), list(range(200)), [(i * 73) % 200 for i in range(200)]))(quick_sort_terhitung), "quick_sort_terhitung harus memilih pivot tengah agar N=200 terurut maupun acak selesai dalam < 2.500 perbandingan")
+    hints:
+      - |
+        Memilih `data[0]` atau `data[-1]` sebagai pivot pada list yang sudah terurut memicu partisi timpang `0` vs `n-1` berbiaya `O(n^2)` (`19.900` perbandingan).
+      - |
+        Dengan `idx_pivot = len(data) // 2`, daftar terurut terbelah rata di tengah sehingga kedalaman rekursi tetap `O(log n)`.
+      - |
+        Pisahkan indeks `idx_pivot` ke `sama = [pivot]` dan partisi elemen lainnya ke `kiri`, `sama`, `kanan` sambil menghitung perbandingan.
+    solution: |
+      def quick_sort_terhitung(data):
+          if len(data) <= 1:
+              return list(data), 0
+          idx_pivot = len(data) // 2
+          pivot = data[idx_pivot]
+          kiri, sama, kanan = [], [pivot], []
+          cmp_lokal = 0
+          for i, x in enumerate(data):
+              if i == idx_pivot:
+                  continue
+              cmp_lokal += 1
+              if x < pivot:
+                  kiri.append(x)
+              elif x > pivot:
+                  kanan.append(x)
+              else:
+                  sama.append(x)
+          urut_kiri, cmp_kiri = quick_sort_terhitung(kiri)
+          urut_kanan, cmp_kanan = quick_sort_terhitung(kanan)
+          return urut_kiri + sama + urut_kanan, cmp_lokal + cmp_kiri + cmp_kanan
+---
+
+# Pengurutan Efisien: Merge Sort dan Quick Sort
+
+Algoritma $O(n^2)$ seperti *Bubble Sort* cepat melambat ketika data membengkak: pada 200 angka, ia bisa memicu hampir `20.000` perbandingan, sedangkan pendekatan *Divide & Conquer* mampu menuntaskannya di kisaran `1.200` langkah ($O(n \log n)$)!
+
+**1. Penggabungan (*merge*) dan *Merge Sort*:** *Merge Sort* membelah list di titik tengah `mid = len(data) // 2` secara rekursif hingga tersisa 1 elemen, lalu memanggil langkah **merge** untuk menyatukan dua potongan terurut dengan dua indeks `i` dan `j`. Karena tiap level selalu membelah dua secara seimbang, kompleksitas *Merge Sort* dijamin $O(n \log n)$ pada kondisi terbaik maupun terburuk, sekaligus menjaga urutan asli elemen bernilai sama (*stable*).
+
+**2. *Partitioning* dan strategi *pivot* *Quick Sort*:** *Quick Sort* memilih satu elemen patokan (**pivot**), mempartisi elemen yang lebih kecil ke kiri dan lebih besar ke kanan, lalu mengurutkan kedua sisi secara rekursif. Pemilihan *pivot* sangat menentukan: mengambil elemen pertama pada data terurut justru memicu kasus terburuk $O(n^2)$, sementara memilih elemen tengah `data[len(data) // 2]` membagi data jauh lebih seimbang.
+
+```python
+def gabung(kiri, kanan):
+    i, j, hasil = 0, 0, []
+    while i < len(kiri) and j < len(kanan):
+        if kiri[i] <= kanan[j]:
+            hasil.append(kiri[i]); i += 1
+        else:
+            hasil.append(kanan[j]); j += 1
+    return hasil + kiri[i:] + kanan[j:]
+
+print(gabung([120, 450], [200, 310, 500]))
+```
+
+**Output:**
+```text
+[120, 200, 310, 450, 500]
+```
+
+**Kesalahan umum:** Memilih elemen ujung `data[0]` sebagai *pivot* saat mengurutkan data yang sudah terurut membuat *Quick Sort* merosot menjadi $O(n^2)$, atau lupa menambahkan sisa `kiri[i:]` dan `kanan[j:]` setelah loop *merge* berhenti sehingga sebagian data hilang.

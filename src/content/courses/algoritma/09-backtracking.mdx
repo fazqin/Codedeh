@@ -1,0 +1,253 @@
+---
+course: algoritma
+chapter: 9
+slug: backtracking
+title: "Backtracking Dasar"
+exercises:
+  - id: py-algo-09-01
+    instruction: |
+      Buat fungsi `buat_kombinasi_paket(items, ukuran)` menggunakan teknik *backtracking* (`append` -> eksplorasi rekursif -> `pop`) untuk menghasilkan seluruh kombinasi sepanjang tepat `ukuran` dalam bentuk list of lists sesuai urutan indeks asal (tanpa memakai `itertools`).
+
+      **Contoh serupa:**
+      ```python
+      def pilih_pasang(menu):
+          hasil, jalur = [], []
+          def dfs(mulai):
+              if len(jalur) == 2:
+                  hasil.append(list(jalur))
+                  return
+              for i in range(mulai, len(menu)):
+                  jalur.append(menu[i])
+                  dfs(i + 1)
+                  jalur.pop()
+          dfs(0)
+          return hasil
+
+      print(pilih_pasang(["A", "B", "C"]))
+      ```
+      Output:
+      ```text
+      [['A', 'B'], ['A', 'C'], ['B', 'C']]
+      ```
+
+      **Langkah:**
+      1. Jika `ukuran < 0` atau `ukuran > len(items)`, kembalikan `[]`; jika `ukuran == 0`, kembalikan `[[]]`.
+      2. Siapkan `hasil = []` dan `jalur = []`, lalu buat fungsi rekursif `eksplor(mulai)`.
+      3. *Base case* + *pruning*: bila `len(jalur) == ukuran`, simpan **salinan** `list(jalur)` ke `hasil` dan `return`. Selain itu, jika sisa elemen `len(items) - i < ukuran - len(jalur)`, hentikan cabang lebih awal.
+      4. Di loop `for i in range(mulai, len(items)):`: lakukan `jalur.append(items[i])` (*choose*), `eksplor(i + 1)` (*explore*), dan `jalur.pop()` (*unchoose*). Kembalikan `hasil`.
+    starter: |
+      def buat_kombinasi_paket(items, ukuran):
+          # Terapkan pola choose (append) -> explore (i + 1) -> unchoose (pop) tanpa itertools
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda asal: (lambda r1: __import__("builtins").all([callable(fn), r1 == [["A", "B"], ["A", "C"], ["A", "D"], ["B", "C"], ["B", "D"], ["C", "D"]], asal == ["A", "B", "C", "D"], len(r1) == 6, all(r1[i] is not r1[j] for i in range(len(r1)) for j in range(i + 1, len(r1))), (r1[0].append("TEST") or True) and len(r1[1]) == 2, fn(["X", "Y"], 0) == [[]], fn(["X", "Y"], 3) == [], fn(["X"], -1) == [], fn(["P", "Q", "R"], 3) == [["P", "Q", "R"]]]))(fn(asal, 2)))(["A", "B", "C", "D"]))(buat_kombinasi_paket), "buat_kombinasi_paket harus memakai backtracking dan menyalin jalur (list(jalur)) agar tiap kombinasi independen")
+    hints:
+      - |
+        Selalu salin `jalur` dengan `hasil.append(list(jalur))` atau `jalur[:]` saat mencapai panjang `ukuran`; jika memakai `hasil.append(jalur)`, semua elemen `hasil` berubah menjadi `[]` setelah `.pop()`!
+      - |
+        Penerusan parameter `mulai = i + 1` memastikan kombinasi `["A", "B"]` tidak terduplikasi menjadi `["B", "A"]`.
+      - |
+        Lakukan `jalur.pop()` tepat setelah panggilan rekursif `eksplor(i + 1)` agar elemen berikutnya bisa dicoba pada posisi yang sama.
+    solution: |
+      def buat_kombinasi_paket(items, ukuran):
+          if ukuran < 0 or ukuran > len(items):
+              return []
+          if ukuran == 0:
+              return [[]]
+          hasil = []
+          jalur = []
+
+          def eksplor(mulai):
+              if len(jalur) == ukuran:
+                  hasil.append(list(jalur))
+                  return
+              butuh = ukuran - len(jalur)
+              for i in range(mulai, len(items) - butuh + 1):
+                  jalur.append(items[i])
+                  eksplor(i + 1)
+                  jalur.pop()
+
+          eksplor(0)
+          return hasil
+  - id: py-algo-09-02
+    instruction: |
+      Buat fungsi `subset_jumlah_target(kandidat, target)` yang menemukan seluruh kombinasi **unik** dari `kandidat` bilangan positif (tiap indeks maksimal dipakai 1 kali) yang jumlahnya tepat `target`, disertai pemangkasan (*pruning*) saat sisa target terlampaui. Kembalikan list of lists terurut menaik.
+
+      **Contoh serupa:**
+      ```python
+      def cari_paket_tepat(harga, anggaran):
+          urut = sorted(harga)
+          hasil, pilih = [], []
+          def bt(mulai, sisa):
+              if sisa == 0:
+                  hasil.append(list(pilih))
+                  return
+              for i in range(mulai, len(urut)):
+                  if urut[i] > sisa:
+                      break
+                  if i > mulai and urut[i] == urut[i - 1]:
+                      continue
+                  pilih.append(urut[i])
+                  bt(i + 1, sisa - urut[i])
+                  pilih.pop()
+          bt(0, anggaran)
+          return hasil
+
+      print(cari_paket_tepat([5, 2, 2, 3], 7))
+      ```
+      Output:
+      ```text
+      [[2, 2, 3], [2, 5]]
+      ```
+
+      **Langkah:**
+      1. Urutkan salinan `urut = sorted(kandidat)`, siapkan `hasil = []` dan `jalur = []`.
+      2. Buat helper `backtrack(mulai, sisa)`: jika `sisa == 0`, tambahkan `list(jalur)` ke `hasil` dan `return`.
+      3. Di loop `for i in range(mulai, len(urut)):`: lakukan *pruning* `if urut[i] > sisa: break` karena elemen berikutnya pasti lebih besar atau sama.
+      4. Lewati duplikat pada kedalaman yang sama dengan `if i > mulai and urut[i] == urut[i - 1]: continue`, lalu jalankan pola `append` -> `backtrack(i + 1, sisa - urut[i])` -> `pop`.
+    starter: |
+      def subset_jumlah_target(kandidat, target):
+          # Urutkan kandidat, skip duplikat di kedalaman sama, dan pangkas cabang saat urut[i] > sisa
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: __import__("builtins").all([callable(fn), fn([10, 1, 2, 7, 6, 1, 5], 8) == [[1, 1, 6], [1, 2, 5], [1, 7], [2, 6]], fn([2, 5, 2, 1, 2], 5) == [[1, 2, 2], [5]], fn([4, 6, 8], 3) == [], fn([], 5) == [], fn([2, 4, 6], 0) == [[]], fn(list(range(1, 17)), 3) == [[1, 2], [3]]]))(subset_jumlah_target), "subset_jumlah_target harus mengembalikan kombinasi unik terurut yang jumlahnya tepat target dengan pruning cabang")
+    hints:
+      - |
+        Mengurutkan `urut = sorted(kandidat)` di awal memberi dua keuntungan sekaligus: hasil otomatis terurut, dan loop bisa langsung `break` saat `urut[i] > sisa`.
+      - |
+        Agar tidak muncul kombinasi kembar seperti `[1, 7]` dua kali dari input `[1, 1, 7]`, lewati `urut[i]` jika `i > mulai and urut[i] == urut[i - 1]`.
+      - |
+        Gunakan `backtrack(i + 1, sisa - urut[i])` supaya elemen pada indeks `i` hanya dipakai satu kali per subset.
+    solution: |
+      def subset_jumlah_target(kandidat, target):
+          urut = sorted(kandidat)
+          hasil = []
+          jalur = []
+
+          def backtrack(mulai, sisa):
+              if sisa == 0:
+                  hasil.append(list(jalur))
+                  return
+              for i in range(mulai, len(urut)):
+                  if urut[i] > sisa:
+                      break
+                  if i > mulai and urut[i] == urut[i - 1]:
+                      continue
+                  jalur.append(urut[i])
+                  backtrack(i + 1, sisa - urut[i])
+                  jalur.pop()
+
+          backtrack(0, target)
+          return hasil
+  - id: py-algo-09-03
+    instruction: |
+      Buat fungsi `cari_jalur_labirin(grid)` pada matriks 2D berisi `0` (jalan terbuka) dan `1` (tembok) untuk menemukan satu jalur sah dari `(0, 0)` ke `(baris - 1, kolom - 1)` bergerak 4 arah (bawah, kanan, atas, kiri) menggunakan *backtracking* dan `visited`, lalu kembalikan daftar koordinat `[(r, c), ...]` atau `None`.
+
+      **Contoh serupa:**
+      ```python
+      def rute_terbuka(peta):
+          b, k = len(peta), len(peta[0])
+          dikunjungi, jalur = set(), []
+          def dfs(r, c):
+              if not (0 <= r < b and 0 <= c < k) or peta[r][c] == 1 or (r, c) in dikunjungi:
+                  return False
+              dikunjungi.add((r, c))
+              jalur.append((r, c))
+              if (r, c) == (b - 1, k - 1):
+                  return True
+              for dr, dc in [(1, 0), (0, 1), (-1, 0), (0, -1)]:
+                  if dfs(r + dr, c + dc):
+                      return True
+              jalur.pop()
+              return False
+          return jalur if dfs(0, 0) else None
+
+      print(rute_terbuka([[0, 1], [0, 0]]))
+      ```
+      Output:
+      ```text
+      [(0, 0), (1, 0), (1, 1)]
+      ```
+
+      **Langkah:**
+      1. Jika `grid` kosong atau `grid[0][0] == 1` atau `grid[-1][-1] == 1`, kembalikan `None`.
+      2. Siapkan set `visited = set()` dan `jalur = []`.
+      3. Dalam fungsi `jalan(r, c)`: periksa batas grid, tembok (`1`), dan `(r, c) in visited`; tandai `(r, c)` di `visited` dan `jalur.append((r, c))`.
+      4. Bila `(r, c)` adalah tujuan akhir, kembalikan `True`. Coba 4 arah bertetangga; jika semua buntu, lakukan `jalur.pop()` lalu kembalikan `False`. Kembalikan `jalur` jika `jalan(0, 0)` berhasil, atau `None`.
+    starter: |
+      def cari_jalur_labirin(grid):
+          # Eksplor 4 arah dari (0, 0) ke (baris-1, kolom-1) dengan visited dan jalur.pop() saat buntu
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda sah, g1, g2, g3, g4: __import__("builtins").all([callable(fn), sah(g1, fn(g1)), fn(g2) is None, fn([]) is None, fn([[1, 0], [0, 0]]) is None, sah([[0]], fn([[0]])), sah(g3, fn(g3)), sah(g4, fn(g4))]))(lambda g, p: isinstance(p, list) and len(p) >= 1 and p[0] == (0, 0) and p[-1] == (len(g) - 1, len(g[0]) - 1) and len(set(p)) == len(p) and all(0 <= r < len(g) and 0 <= c < len(g[0]) and g[r][c] == 0 for r, c in p) and all(abs(p[i][0] - p[i - 1][0]) + abs(p[i][1] - p[i - 1][1]) == 1 for i in range(1, len(p))), [[0, 0, 1, 0], [1, 0, 1, 0], [0, 0, 0, 0], [0, 1, 1, 0]], [[0, 1], [1, 0]], [[0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 0, 0, 1, 0], [1, 1, 0, 0, 0]], [[0, 0, 0, 0], [0, 1, 0, 1], [0, 1, 0, 0], [1, 1, 1, 0]]))(cari_jalur_labirin), "cari_jalur_labirin harus mengembalikan daftar koordinat bertetangga sah tanpa buntu/duplikat atau None jika buntu")
+    hints:
+      - |
+        Jika semua 4 arah dari sel `(r, c)` mengembalikan `False`, pastikan memanggil `jalur.pop()` agar sel jalan buntu tidak terbawa di hasil akhir.
+      - |
+        Menjaga `(r, c)` tetap berada di `visited` setelah sel terbukti buntu berfungsi sebagai *pruning* supaya tidak mengeksplor ulang jalan buntu yang sama dari rute lain.
+      - |
+        Tangani pula kasus sudut seperti `grid` kosong `[]`, sel awal `grid[0][0] == 1`, atau sel akhir bernilai `1` dengan segera mengembalikan `None`.
+    solution: |
+      def cari_jalur_labirin(grid):
+          if not grid or not grid[0]:
+              return None
+          baris, kolom = len(grid), len(grid[0])
+          if grid[0][0] == 1 or grid[baris - 1][kolom - 1] == 1:
+              return None
+          visited = set()
+          jalur = []
+
+          def jalan(r, c):
+              if not (0 <= r < baris and 0 <= c < kolom):
+                  return False
+              if grid[r][c] == 1 or (r, c) in visited:
+                  return False
+              visited.add((r, c))
+              jalur.append((r, c))
+              if r == baris - 1 and c == kolom - 1:
+                  return True
+              for dr, dc in [(1, 0), (0, 1), (-1, 0), (0, -1)]:
+                  if jalan(r + dr, c + dc):
+                      return True
+              jalur.pop()
+              return False
+
+          return jalur if jalan(0, 0) else None
+---
+
+# Backtracking Dasar
+
+Berbeda dengan *greedy* yang langsung memutuskan satu pilihan tanpa menoleh ke belakang, **backtracking** mencoba kemungkinan keputusan secara sistematis dan **mundur** (*backtrack*) segera setelah menemui jalan buntu atau melanggar batas.
+
+**1. Pola *Choose -> Explore -> Unchoose*:** Inti dari *backtracking* terdiri dari tiga langkah berulang di dalam fungsi rekursif: **pilih** satu kandidat ke `jalur.append(item)`, **jelajahi** seluruh cabang lanjutan secara rekursif hingga menyentuh kondisi akhir, lalu **batalkan pilihan** memakai `jalur.pop()` agar struktur `jalur` bersih kembali sebelum loop mencoba kandidat selanjutnya pada indeks yang sama.
+
+**2. *Pruning* dan penjelajahan grid:** Mencoba seluruh kombinasi secara buta bisa meledak secara eksponensial. Dengan **pruning** (pemangkasan cabang), kita langsung berhenti saat sisa elemen tidak mencukupi atau nilai saat ini sudah melebihi target. Pada labirin 2D, kombinasi `visited` dan `.pop()` mencegah loop berputar-putar serta membersihkan koordinat jalan buntu.
+
+```python
+item, hasil, jalur = ["API", "DB", "Cache"], [], []
+
+def pilih(mulai):
+    if len(jalur) == 2:
+        hasil.append(list(jalur))
+        return
+    for i in range(mulai, len(item)):
+        jalur.append(item[i])
+        pilih(i + 1)
+        jalur.pop()
+
+pilih(0)
+print(hasil)
+```
+
+**Output:**
+```text
+[['API', 'DB'], ['API', 'Cache'], ['DB', 'Cache']]
+```
+
+**Kesalahan umum:** Menulis `hasil.append(jalur)` tanpa menyalin (`list(jalur)`) sehingga isi `hasil` ikut kosong sesudah `.pop()`, atau lupa memanggil `jalur.pop()` ketika jalur di grid menemui jalan buntu.
