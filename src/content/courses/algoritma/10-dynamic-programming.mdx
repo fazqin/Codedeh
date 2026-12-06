@@ -1,0 +1,195 @@
+---
+course: algoritma
+chapter: 10
+slug: dynamic-programming
+title: "Pengenalan Dynamic Programming (Tabulasi 1D)"
+exercises:
+  - id: py-algo-10-01
+    instruction: |
+      Buat fungsi `koin_minimum_dp(koin_list, target)` menggunakan tabel DP 1D (`dp` berukuran `target + 1`) secara *bottom-up* iteratif untuk mencari jumlah keping koin paling sedikit guna membentuk `target` (kembalikan `-1` jika mustahil atau `target < 0`).
+
+      **Contoh serupa:**
+      ```python
+      def langkah_min_dp(lompatan, batas):
+          dp = [batas + 1] * (batas + 1)
+          dp[0] = 0
+          for x in range(1, batas + 1):
+              for lompat in lompatan:
+                  if x >= lompat and dp[x - lompat] + 1 < dp[x]:
+                      dp[x] = dp[x - lompat] + 1
+          return -1 if dp[batas] > batas else dp[batas]
+
+      print(langkah_min_dp([1, 3, 4], 6))
+      ```
+      Output:
+      ```text
+      2
+      ```
+
+      **Langkah:**
+      1. Jika `target < 0`, kembalikan `-1`; jika `target == 0`, kembalikan `0`.
+      2. Siapkan nilai tak hingga `inf = target + 1` dan buat tabel `dp = [inf] * (target + 1)` dengan kondisi awal `dp[0] = 0`.
+      3. Untuk tiap nilai `x` dari `1` hingga `target`: telusuri setiap `koin` di `koin_list`; jika `koin > 0` dan `x >= koin`, perbarui `dp[x] = min(dp[x], dp[x - koin] + 1)`.
+      4. Jika `dp[target] > target`, kembalikan `-1`, selain itu kembalikan `dp[target]`.
+    starter: |
+      def koin_minimum_dp(koin_list, target):
+          # Bangun tabel dp[0..target] secara bottom-up iteratif untuk keping minimum
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: __import__("builtins").all([callable(fn), fn([1, 3, 4], 6) == 2, fn([1, 2, 5], 11) == 3, fn([2], 3) == -1, fn([1, 2, 5], 0) == 0, fn([1, 5, 10, 25], 63) == 6, fn([1, 4, 5], 13) == 3]))(koin_minimum_dp), "koin_minimum_dp harus menyelesaikan kasus non-kanonik [1,3,4] -> 6 (hasil 2, bukan 3 dari greedy) menggunakan tabulasi DP 1D")
+    hints:
+      - |
+        Pendekatan *greedy* gagal pada `koin_list = [1, 3, 4]`, `target = 6` karena memilih `4 + 1 + 1` (`3` keping), padahal `3 + 3` cukup `2` keping!
+      - |
+        Nilai `dp[x]` menyimpan jumlah keping paling sedikit untuk membentuk tepat nominal `x`, dibangun berurutan dari `x = 1` hingga `target`.
+      - |
+        Pakai sentinel `target + 1` sebagai nilai awal mustahil, sehingga akhirannya cukup mengecek `if dp[target] > target: return -1`.
+    solution: |
+      def koin_minimum_dp(koin_list, target):
+          if target < 0:
+              return -1
+          inf = target + 1
+          dp = [inf] * (target + 1)
+          dp[0] = 0
+          for x in range(1, target + 1):
+              for koin in koin_list:
+                  if koin > 0 and x >= koin:
+                      kandidat = dp[x - koin] + 1
+                      if kandidat < dp[x]:
+                          dp[x] = kandidat
+          return -1 if dp[target] > target else dp[target]
+  - id: py-algo-10-02
+    instruction: |
+      Buat fungsi `laba_maks_jeda_hari(keuntungan)` memakai tabulasi DP 1D iteratif (`dp[i] = max(dp[i - 1], dp[i - 2] + keuntungan[i])`) untuk menghitung total laba maksimum tanpa mengambil promosi pada dua hari berturut-turut.
+
+      **Contoh serupa:**
+      ```python
+      def bonus_tanpa_berurutan(nilai):
+          prev2, prev1 = 0, 0
+          for v in nilai:
+              baru = max(prev1, prev2 + v)
+              prev2, prev1 = prev1, baru
+          return prev1
+
+      print(bonus_tanpa_berurutan([4, 1, 1, 6]))
+      ```
+      Output:
+      ```text
+      10
+      ```
+
+      **Langkah:**
+      1. Jika `not keuntungan`, kembalikan `0`; jika `len(keuntungan) == 1`, kembalikan `max(0, keuntungan[0])` atau `keuntungan[0]`.
+      2. Siapkan tabel `dp = [0] * len(keuntungan)` dengan basis `dp[0] = max(0, keuntungan[0])` dan `dp[1] = max(dp[0], keuntungan[1])`.
+      3. Untuk `i` dari `2` hingga `len(keuntungan) - 1`: hitung `dp[i] = max(dp[i - 1], dp[i - 2] + keuntungan[i])`.
+      4. Kembalikan `dp[-1]`.
+    starter: |
+      def laba_maks_jeda_hari(keuntungan):
+          # Hitung dp[i] = max(dp[i - 1], dp[i - 2] + keuntungan[i]) secara iteratif
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: __import__("builtins").all([callable(fn), fn([]) == 0, fn([7]) == 7, fn([2, 7, 9, 3, 1]) == 12, fn([5, 1, 1, 5]) == 10, fn([10, 20, 15, 25, 30]) == 55, fn([10] * 50) == 250]))(laba_maks_jeda_hari), "laba_maks_jeda_hari harus memilih maksimum tanpa hari berturutan (contoh [5,1,1,5] -> 10) memakai DP iteratif")
+    hints:
+      - |
+        Pada `[5, 1, 1, 5]`, memilih indeks genap (`5 + 1 = 6`) atau ganjil (`1 + 5 = 6`) kalah dari jeda dua hari (`5 + 5 = 10`).
+      - |
+        Di tiap hari `i`, kamu memilih opsi terbaik antara melewatkan hari ke-`i` (`dp[i - 1]`) atau mengambil hari ke-`i` ditambah laba optimal dua hari sebelumnya (`dp[i - 2] + keuntungan[i]`).
+      - |
+        Kamu juga bisa menyederhanakan dua variabel `prev2, prev1 = 0, 0` agar lebih hemat memori tanpa tabel penuh.
+    solution: |
+      def laba_maks_jeda_hari(keuntungan):
+          if not keuntungan:
+              return 0
+          if len(keuntungan) == 1:
+              return keuntungan[0]
+          dp = [0] * len(keuntungan)
+          dp[0] = keuntungan[0]
+          dp[1] = max(keuntungan[0], keuntungan[1])
+          for i in range(2, len(keuntungan)):
+              dp[i] = max(dp[i - 1], dp[i - 2] + keuntungan[i])
+          return dp[-1]
+  - id: py-algo-10-03
+    instruction: |
+      Buat fungsi `knapsack_kapasitas(daftar_item, kapasitas)` yang menerima list tuple `(berat, nilai)` dan `kapasitas` maksimum, lalu menghitung total nilai maksimum (setiap item maksimal dipilih 1 kali) memakai tabel DP 1D dengan iterasi **mundur** `range(kapasitas, berat - 1, -1)`.
+
+      **Contoh serupa:**
+      ```python
+      def muatan_nilai_maks(barang, batas):
+          dp = [0] * (batas + 1)
+          for w, v in barang:
+              for cap in range(batas, w - 1, -1):
+                  dp[cap] = max(dp[cap], dp[cap - w] + v)
+          return dp[batas]
+
+      print(muatan_nilai_maks([(2, 15), (3, 25), (4, 30)], 5))
+      ```
+      Output:
+      ```text
+      40
+      ```
+
+      **Langkah:**
+      1. Jika `kapasitas <= 0` atau `not daftar_item`, kembalikan `0`.
+      2. Buat tabel 1D `dp = [0] * (kapasitas + 1)`.
+      3. Untuk tiap `(berat, nilai)` di `daftar_item` (jika `berat > 0`): jalankan loop `for w in range(kapasitas, berat - 1, -1):`.
+      4. Perbarui `dp[w] = max(dp[w], dp[w - berat] + nilai)` dan kembalikan `dp[kapasitas]`.
+    starter: |
+      def knapsack_kapasitas(daftar_item, kapasitas):
+          # Gunakan DP 1D dp[0..kapasitas] dengan loop w mundur dari kapasitas ke berat
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: __import__("builtins").all([callable(fn), fn([(1, 10), (3, 40), (4, 50), (5, 70)], 8) == 110, fn([(3, 40), (4, 50)], 6) == 50, fn([(2, 22), (3, 30), (4, 38)], 6) == 60, fn([], 10) == 0, fn([(5, 20)], 3) == 0]))(knapsack_kapasitas), "knapsack_kapasitas harus mengembalikan nilai maksimum 0/1 Knapsack ([(3,40),(4,50)],6 -> 50 dan [(2,22),(3,30),(4,38)],6 -> 60)")
+    hints:
+      - |
+        Jika loop `w` berjalan **maju** (`range(berat, kapasitas + 1)`), satu item `(3, 40)` bisa terpakai dua kali menjadi `80` pada `kapasitas = 6`—padahal ini *0/1 Knapsack* (maksimal `1` kali per item).
+      - |
+        Melakukan iterasi mundur `for w in range(kapasitas, berat - 1, -1):` memastikan `dp[w - berat]` yang dibaca masih berasal dari baris item sebelumnya.
+      - |
+        Strategi *greedy* rasio nilai/berat juga gagal pada `[(2, 22), (3, 30), (4, 38)]` kapasitas `6` (`52` vs optimal `60`).
+    solution: |
+      def knapsack_kapasitas(daftar_item, kapasitas):
+          if kapasitas <= 0 or not daftar_item:
+              return 0
+          dp = [0] * (kapasitas + 1)
+          for berat, nilai in daftar_item:
+              if berat <= 0:
+                  continue
+              for w in range(kapasitas, berat - 1, -1):
+                  kandidat = dp[w - berat] + nilai
+                  if kandidat > dp[w]:
+                      dp[w] = kandidat
+          return dp[kapasitas]
+---
+
+# Pengenalan Dynamic Programming (Tabulasi 1D)
+
+Saat strategi *greedy* terjebak pilihan lokal (seperti pecahan koin `[1, 3, 4]` untuk target `6`) dan rekursi naif terlalu dalam untuk input besar, **Dynamic Programming (DP)** versi *bottom-up* (**tabulasi**) menyelesaikannya lewat array 1D secara iteratif dalam $O(n)$ atau $O(n \cdot W)$ langkah tanpa risiko `RecursionError`.
+
+**1. Definisi state `dp[i]` dan kondisi awal:** Langkah pertama DP adalah menetapkan arti tiap sel `dp[i]`—misalnya `dp[x]` sebagai jumlah keping minimum untuk nilai `x`, atau `dp[w]` sebagai nilai maksimum pada kapasitas `w`—lalu mengisi nilai dasar seperti `dp[0] = 0`.
+
+**2. Relasi transisi *bottom-up*:** Alih-alih turun dari `n` ke `0`, kita membangun tabel dari submasalah terkecil ke terbesar memakai loop `for`. Pada kasus *0/1 Knapsack* 1D, arah loop kapasitas `w` wajib berjalan **mundur** (`range(kapasitas, berat - 1, -1)`) agar tiap item hanya dipakai paling banyak satu kali.
+
+```python
+koin = [1, 3, 4]
+target = 6
+dp = [target + 1] * (target + 1)
+dp[0] = 0
+for x in range(1, target + 1):
+    for k in koin:
+        if x >= k:
+            dp[x] = min(dp[x], dp[x - k] + 1)
+print("Koin minimum untuk 6:", dp[target])
+```
+
+**Output:**
+```text
+Koin minimum untuk 6: 2
+```
+
+**Kesalahan umum:** Menggunakan loop kapasitas **maju** (`range(berat, kapasitas + 1)`) pada *0/1 Knapsack* 1D sehingga satu barang bisa dipilih berkali-kali, atau memakai rumus *greedy* pada masalah optimasi dengan keputusan berantai.

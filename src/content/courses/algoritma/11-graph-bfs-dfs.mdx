@@ -1,0 +1,263 @@
+---
+course: algoritma
+chapter: 11
+slug: graph-bfs-dfs
+title: "Representasi Graph dan Traversal BFS / DFS"
+exercises:
+  - id: py-algo-11-01
+    instruction: |
+      Buat dua fungsi: `bangun_graf(daftar_sisi, simpul_terisolasi=None)` yang membangun *adjacency list* tak berarah (`dict` dengan daftar tetangga terurut unik) dan `hitung_komponen(graf)` yang menghitung banyaknya komponen terhubung memakai DFS dan set `visited`.
+
+      **Contoh serupa:**
+      ```python
+      def buat_peta_tak_berarah(sisi):
+          g = {}
+          for u, v in sisi:
+              g.setdefault(u, [])
+              g.setdefault(v, [])
+              if v not in g[u]:
+                  g[u].append(v)
+              if u not in g[v]:
+                  g[v].append(u)
+          return {k: sorted(tet) for k, tet in g.items()}
+
+      print(buat_peta_tak_berarah([("A", "B"), ("B", "C")]))
+      ```
+      Output:
+      ```text
+      {'A': ['B'], 'B': ['A', 'C'], 'C': ['B']}
+      ```
+
+      **Langkah:**
+      1. Di `bangun_graf(daftar_sisi, simpul_terisolasi=None)`: untuk tiap `(u, v)`, daftarkan kedua arah `u <-> v` ke kamus set sementara agar tetangga tidak ganda; jika `simpul_terisolasi` bukan `None`, pastikan tiap simpulnya memiliki daftar `[]`.
+      2. Ubah setiap himpunan tetangga menjadi list terurut (`sorted(...)`) lalu kembalikan kamusnya.
+      3. Di `hitung_komponen(graf)`: siapkan `visited = set()` dan `komponen = 0`.
+      4. Untuk setiap `simpul` di `graf`: jika `simpul not in visited`, naikkan `komponen += 1` lalu telusuri seluruh simpul yang terhubung menggunakan DFS (`stack` atau rekursi) sambil menandai `visited`. Kembalikan `komponen`.
+    starter: |
+      def bangun_graf(daftar_sisi, simpul_terisolasi=None):
+          # Bangun adjacency list tak berarah dengan daftar tetangga terurut unik
+          pass
+
+      def hitung_komponen(graf):
+          # Hitung komponen terhubung memakai DFS dan set visited
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn_g, fn_k: (lambda g1: __import__("builtins").all([callable(fn_g), callable(fn_k), g1 == {"Bandung": ["Jakarta", "Surabaya"], "Jakarta": ["Bandung"], "Medan": ["Padang"], "Padang": ["Medan"], "Surabaya": ["Bandung"], "Bali": []}, fn_k(g1) == 3, fn_k({"A": ["B", "C"], "B": ["A", "C"], "C": ["A", "B"]}) == 1, fn_k({}) == 0]))(fn_g([("Jakarta", "Bandung"), ("Bandung", "Surabaya"), ("Jakarta", "Bandung"), ("Medan", "Padang")], ["Bali"])))(bangun_graf, hitung_komponen), "bangun_graf harus membentuk adjacency list tak berarah unik terurut dan hitung_komponen harus menghitung pulau terhubung via DFS")
+    hints:
+      - |
+        Gunakan kamus berisi `set()` saat membangun graf agar sisi ganda seperti `("Jakarta", "Bandung")` dua kali otomatis tersaring sebelum diubah menjadi `sorted(...)`.
+      - |
+        Jangan lupa menambahkan setiap simpul di `simpul_terisolasi` dengan `g.setdefault(s, set())` walaupun tidak memiliki sisi.
+      - |
+        Pada `hitung_komponen(graf)`, setiap kali loop utama menemukan simpul yang belum ada di `visited`, jalankan DFS penuh untuk menandai seluruh simpul satu pulaunya sebelum menambah `komponen += 1`.
+    solution: |
+      def bangun_graf(daftar_sisi, simpul_terisolasi=None):
+          sementara = {}
+          for u, v in daftar_sisi:
+              sementara.setdefault(u, set()).add(v)
+              sementara.setdefault(v, set()).add(u)
+          if simpul_terisolasi:
+              for s in simpul_terisolasi:
+                  sementara.setdefault(s, set())
+          return {simpul: sorted(tetangga) for simpul, tetangga in sementara.items()}
+
+      def hitung_komponen(graf):
+          visited = set()
+          komponen = 0
+          for awal in graf:
+              if awal in visited:
+                  continue
+              komponen += 1
+              stack = [awal]
+              visited.add(awal)
+              while stack:
+                  kini = stack.pop()
+                  for tetangga in graf.get(kini, []):
+                      if tetangga not in visited:
+                          visited.add(tetangga)
+                          stack.append(tetangga)
+          return komponen
+  - id: py-algo-11-02
+    instruction: |
+      Buat fungsi `bfs_jalur_terpendek(graf, asal, tujuan)` menggunakan `collections.deque`, set `visited`, dan kamus `parent` untuk menemukan jalur dengan jumlah *hop* tersedikit dari `asal` ke `tujuan`. Kembalikan `(jarak_hop, jalur_list)`, atau `(-1, [])` jika tidak ada jalur.
+
+      **Contoh serupa:**
+      ```python
+      from collections import deque
+
+      def jarak_bfs(g, start, goal):
+          if start not in g or goal not in g:
+              return -1
+          q, vis = deque([(start, 0)]), {start}
+          while q:
+              u, d = q.popleft()
+              if u == goal:
+                  return d
+              for v in g[u]:
+                  if v not in vis:
+                      vis.add(v)
+                      q.append((v, d + 1))
+          return -1
+
+      print(jarak_bfs({"A": ["B", "C"], "B": ["A", "D"], "C": ["A"], "D": ["B"]}, "A", "D"))
+      ```
+      Output:
+      ```text
+      2
+      ```
+
+      **Langkah:**
+      1. Jika `asal not in graf` atau `tujuan not in graf`, kembalikan `(-1, [])`; jika `asal == tujuan`, kembalikan `(0, [asal])`.
+      2. Siapkan `antrean = deque([asal])`, `visited = {asal}`, dan `parent = {asal: None}`.
+      3. Selama `antrean` tidak kosong: ambil `kini = antrean.popleft()`. Untuk tiap `tetangga` di `graf[kini]` yang belum ada di `visited`: tandai `visited.add(tetangga)`, simpan `parent[tetangga] = kini`, masukkan ke `antrean`, dan hentikan bila `tetangga == tujuan`.
+      4. Bila `tujuan not in parent`, kembalikan `(-1, [])`; selain itu telusuri mundur dari `tujuan` lewat `parent` hingga `None`, balik urutannya, lalu kembalikan `(len(jalur) - 1, jalur)`.
+    starter: |
+      from collections import deque
+
+      def bfs_jalur_terpendek(graf, asal, tujuan):
+          # Gunakan deque, visited, dan kamus parent untuk mengembalikan (jarak_hop, jalur_list)
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda g: (lambda r1, r2, r3: __import__("builtins").all([callable(fn), r1[0] == 2 and r1[1] == ["Jakarta", "Bandung", "Medan"], r2[0] == 1 and r2[1] == ["Bandung", "Medan"], r3 == (0, ["Jakarta"]), fn(g, "Jakarta", "Bali") == (-1, []), fn(g, "Aceh", "Medan") == (-1, [])]))(fn(g, "Jakarta", "Medan"), fn(g, "Bandung", "Medan"), fn(g, "Jakarta", "Jakarta")))({"Jakarta": ["Bandung", "Semarang"], "Bandung": ["Jakarta", "Medan"], "Semarang": ["Jakarta", "Surabaya"], "Surabaya": ["Semarang", "Solo"], "Solo": ["Surabaya", "Medan"], "Medan": ["Bandung", "Solo"], "Bali": []}))(bfs_jalur_terpendek), "bfs_jalur_terpendek harus memakai BFS agar selalu menemukan jalur hop tersedikit dan (-1, []) jika terputus")
+    hints:
+      - |
+        Gunakan `collections.deque` dan `.popleft()` (bukan `list.pop()` yang berprilaku DFS), karena DFS bisa memilih jalur memutar `Jakarta -> Bandung -> Surabaya -> Medan` (`3` hop) padahal ada jalur langsung `1` hop!
+      - |
+        Tandai `visited.add(tetangga)` dan `parent[tetangga] = kini` **saat memasukkan** `tetangga` ke `deque`, agar tidak tertimpa jalur lebih panjang nanti.
+      - |
+        Untuk menyusun `jalur`, mulai dari `node = tujuan`, kumpulkan ke list sambil melangkah `node = parent[node]` selama `node is not None`, lalu balik hasilnya dengan `.reverse()`.
+    solution: |
+      from collections import deque
+
+      def bfs_jalur_terpendek(graf, asal, tujuan):
+          if asal not in graf or tujuan not in graf:
+              return -1, []
+          if asal == tujuan:
+              return 0, [asal]
+          antrean = deque([asal])
+          visited = {asal}
+          parent = {asal: None}
+          ketemu = False
+          while antrean and not ketemu:
+              kini = antrean.popleft()
+              for tetangga in graf.get(kini, []):
+                  if tetangga not in visited:
+                      visited.add(tetangga)
+                      parent[tetangga] = kini
+                      antrean.append(tetangga)
+                      if tetangga == tujuan:
+                          ketemu = True
+                          break
+          if tujuan not in parent:
+              return -1, []
+          jalur = []
+          node = tujuan
+          while node is not None:
+              jalur.append(node)
+              node = parent[node]
+          jalur.reverse()
+          return len(jalur) - 1, jalur
+  - id: py-algo-11-03
+    instruction: |
+      Buat fungsi `bfs_terhitung(graf, asal, tujuan)` memakai `collections.deque` dan `visited` yang mengembalikan `(jarak_hop_atau_minus_1, jumlah_kunjungan)` untuk membuktikan setiap simpul pada graf bersiklus hanya dikunjungi maksimal `1` kali (`jumlah_kunjungan <= len(graf)`).
+
+      **Contoh serupa:**
+      ```python
+      from collections import deque
+
+      def hitung_jelajah(g, mulai):
+          vis, q, kunjung = {mulai}, deque([mulai]), 0
+          while q:
+              u = q.popleft()
+              kunjung += 1
+              for v in g[u]:
+                  if v not in vis:
+                      vis.add(v)
+                      q.append(v)
+          return kunjung
+
+      print(hitung_jelajah({"A": ["B", "C"], "B": ["A", "C"], "C": ["A", "B"]}, "A"))
+      ```
+      Output:
+      ```text
+      3
+      ```
+
+      **Langkah:**
+      1. Jika `asal not in graf`, kembalikan `(-1, 0)`.
+      2. Siapkan `antrean = deque([(asal, 0)])`, `visited = {asal}`, dan `kunjungan = 0`.
+      3. Selama `antrean` berisi: keluarkan `(simpul, jarak) = antrean.popleft()` lalu naikkan `kunjungan += 1`.
+      4. Bila `simpul == tujuan`, kembalikan `(jarak, kunjungan)`. Jika belum, masukkan semua `tetangga not in visited` ke `visited` dan `antrean` berjarak `jarak + 1`. Bila habis tak ketemu, kembalikan `(-1, kunjungan)`.
+    starter: |
+      from collections import deque
+
+      def bfs_terhitung(graf, asal, tujuan):
+          # Tandai visited saat enqueue agar tiap simpul maksimal 1x dikunjungi, return (jarak, kunjungan)
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda g, r_miss, r_hit: __import__("builtins").all([callable(fn), r_miss == (-1, 6), r_miss[1] <= len(g), r_hit[0] == 2 and 1 <= r_hit[1] <= len(g), fn(g, "A", "A") == (0, 1), fn(g, "X", "A") == (-1, 0)]))(g := {"A": ["B", "C"], "B": ["A", "C", "D"], "C": ["A", "B", "E"], "D": ["B", "E", "F"], "E": ["C", "D", "F"], "F": ["D", "E"]}, fn(g, "A", "Z"), fn(g, "A", "E")))(bfs_terhitung), "bfs_terhitung harus menggunakan BFS dengan visited agar setiap simpul graf bersiklus hanya dikunjungi maksimal 1 kali (<= len(graf))")
+    hints:
+      - |
+        Jika sebuah simpul ditandai `visited` **setelah** keluar dari `antrean`, simpul yang terhubung lewat dua sisi berbeda bisa masuk ke `antrean` dua kali!
+      - |
+        Selalu tambahkan `visited.add(tetangga)` tepat sebelum `antrean.append((tetangga, jarak + 1))`.
+      - |
+        Pada graf bersiklus 6 simpul dengan target tak ada (`"Z"`), BFS harus berhenti bersih dengan `(-1, 6)` alih-alih berputar selamanya.
+    solution: |
+      from collections import deque
+
+      def bfs_terhitung(graf, asal, tujuan):
+          if asal not in graf:
+              return -1, 0
+          antrean = deque([(asal, 0)])
+          visited = {asal}
+          kunjungan = 0
+          while antrean:
+              simpul, jarak = antrean.popleft()
+              kunjungan += 1
+              if simpul == tujuan:
+                  return jarak, kunjungan
+              for tetangga in graf.get(simpul, []):
+                  if tetangga not in visited:
+                      visited.add(tetangga)
+                      antrean.append((tetangga, jarak + 1))
+          return -1, kunjungan
+---
+
+# Representasi Graph dan Traversal BFS / DFS
+
+Untuk memodelkan rute distribusi antarkota atau jaringan pertemanan, kita menggunakan struktur **graph** yang terdiri dari simpul (*vertex*) dan sisi penghubung (*edge*).
+
+**1. *Adjacency List* dan pencegahan siklus (`visited`):** Cara paling ringkas merepresentasikan *graph* di Python adalah **adjacency list** berupa `dict` berisi daftar tetangga untuk setiap simpul. Karena *graph* sering memiliki rute melingkar (*cycle*), setiap traversal wajib menyimpan set `visited` agar simpul yang sudah ditelusuri tidak dikunjungi berulang-ulang tanpa henti.
+
+**2. DFS untuk komponen terhubung & BFS untuk jarak terpendek:**
+- **DFS (*Depth-First Search*):** Menelusuri satu cabang sedalam mungkin memakai `stack` atau rekursi—cocok untuk menghitung jumlah pulau/komponen terhubung.
+- **BFS (*Breadth-First Search*):** Menjelajahi graf lapis demi lapis memakai `collections.deque` (FIFO)—menjamin rute pertama yang menyentuh tujuan pada graf tanpa bobot (*unweighted*) pasti berjumlah *hop* paling sedikit!
+
+```python
+from collections import deque
+
+graf = {"Bandung": ["Jakarta", "Surabaya"], "Jakarta": ["Bandung", "Medan"], "Surabaya": ["Bandung"], "Medan": ["Jakarta"]}
+q, visited = deque([("Bandung", 0)]), {"Bandung"}
+while q:
+    kota, hop = q.popleft()
+    if kota == "Medan":
+        print("Hop minimum Bandung -> Medan:", hop)
+        break
+    for tetangga in graf[kota]:
+        if tetangga not in visited:
+            visited.add(tetangga); q.append((tetangga, hop + 1))
+```
+
+**Output:**
+```text
+Hop minimum Bandung -> Medan: 2
+```
+
+**Kesalahan umum:** Lupa memasukkan simpul ke set `visited` saat menambahkannya ke `deque` sehingga graf bersiklus memicu loop tak berhingga atau kunjungan ganda, serta memakai `list.pop()` (LIFO/DFS) padahal ingin mencari jarak hop terpendek.

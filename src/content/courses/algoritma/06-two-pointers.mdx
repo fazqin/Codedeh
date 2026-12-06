@@ -1,0 +1,204 @@
+---
+course: algoritma
+chapter: 6
+slug: two-pointers
+title: "Teknik Two Pointers"
+exercises:
+  - id: py-algo-06-01
+    instruction: |
+      Buat fungsi `cek_palindrom_bersih(teks)` menggunakan teknik *two pointers* berlawanan ujung (`left` dan `right`) untuk memeriksa apakah karakter alfanumerik di `teks` membentuk palindrom (mengabaikan spasi, tanda baca, dan huruf kapital), lalu mengembalikan `(bool_palindrom, langkah_gerak)` dengan `langkah_gerak <= len(teks)`.
+
+      **Contoh serupa:**
+      ```python
+      def cocok_ujung(s):
+          kiri, kanan = 0, len(s) - 1
+          while kiri < kanan:
+              if s[kiri].lower() != s[kanan].lower():
+                  return False
+              kiri += 1
+              kanan -= 1
+          return True
+
+      print(cocok_ujung("Level"), cocok_ujung("Kode"))
+      ```
+      Output:
+      ```text
+      True False
+      ```
+
+      **Langkah:**
+      1. Inisialisasi `left = 0`, `right = len(teks) - 1`, dan `langkah = 0`.
+      2. Selama `left < right`: naikkan `langkah += 1`.
+      3. Jika `not teks[left].isalnum()`, geser `left += 1` lalu `continue`; jika `not teks[right].isalnum()`, geser `right -= 1` lalu `continue`.
+      4. Bandingkan `teks[left].lower() != teks[right].lower()`: jika berbeda kembalikan `(False, langkah)`, jika sama geser `left += 1` dan `right -= 1`. Setelah loop selesai kembalikan `(True, langkah)`.
+    starter: |
+      def cek_palindrom_bersih(teks):
+          # Gunakan left & right dari dua ujung, abaikan non-alfanumerik, return (bool, langkah)
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: __import__("builtins").all([callable(fn), (r1 := fn("Kasur ini rusak!"))[0] is True and 1 <= r1[1] <= len("Kasur ini rusak!"), (r2 := fn("A man, a plan, a canal: Panama"))[0] is True and r2[1] <= len("A man, a plan, a canal: Panama"), (r3 := fn("Python 3.12"))[0] is False and 1 <= r3[1] <= len("Python 3.12"), (r4 := fn("a"))[0] is True and r4[1] <= 1, (r5 := fn(""))[0] is True and r5[1] == 0, (r6 := fn("ab"))[0] is False and 1 <= r6[1] <= 2]))(cek_palindrom_bersih), "cek_palindrom_bersih harus mengecek palindrom alfanumerik case-insensitive dalam <= len(teks) langkah")
+    hints:
+      - |
+        Gunakan method string `.isalnum()` untuk mengecek apakah karakter merupakan huruf atau angka, dan `.lower()` untuk menyamakan huruf besar/kecil.
+      - |
+        Ketika `teks[left]` bukan alfanumerik (misal spasi atau tanda baca), cukup geser `left += 1` tanpa menggeser `right`.
+      - |
+        Jika huruf kiri dan kanan sama, geser kedua penunjuk sekaligus (`left += 1` dan `right -= 1`).
+    solution: |
+      def cek_palindrom_bersih(teks):
+          left, right = 0, len(teks) - 1
+          langkah = 0
+          while left < right:
+              langkah += 1
+              if not teks[left].isalnum():
+                  left += 1
+                  continue
+              if not teks[right].isalnum():
+                  right -= 1
+                  continue
+              if teks[left].lower() != teks[right].lower():
+                  return False, langkah
+              left += 1
+              right -= 1
+          return True, langkah
+  - id: py-algo-06-02
+    instruction: |
+      Buat fungsi `pasangan_terurut(data, target)` menggunakan dua pointer `left` dan `right` pada deret terurut `data` untuk menemukan dua elemen pada indeks berbeda yang jumlahnya tepat `target` dalam `<= 2 * len(data)` akses elemen (`O(n)`). Kembalikan `(data[left], data[right])` atau `None` jika tidak ada.
+
+      **Contoh serupa:**
+      ```python
+      def dua_ujung_jumlah(urut, s):
+          lo, hi = 0, len(urut) - 1
+          while lo < hi:
+              tot = urut[lo] + urut[hi]
+              if tot == s:
+                  return (urut[lo], urut[hi])
+              lo, hi = (lo + 1, hi) if tot < s else (lo, hi - 1)
+          return None
+
+      print(dua_ujung_jumlah([2, 5, 9, 14], 19))
+      ```
+      Output:
+      ```text
+      (5, 14)
+      ```
+
+      **Langkah:**
+      1. Pasang `left = 0` dan `right = len(data) - 1`.
+      2. Selama `left < right`: hitung `jumlah = data[left] + data[right]`.
+      3. Jika `jumlah == target`, kembalikan `(data[left], data[right])`.
+      4. Jika `jumlah < target`, naikkan `left += 1`; jika lebih besar, turunkan `right -= 1`. Kembalikan `None` bila loop berakhir tanpa pasangan.
+    starter: |
+      def pasangan_terurut(data, target):
+          # Manfaatkan sifat data terurut dengan left dan right dari dua ujung, tanpa nested loop
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda _P: __import__("builtins").all([callable(fn), fn([10, 20, 35, 50], 55) == (20, 35), fn([1, 2, 3], 10) is None, fn([], 5) is None, fn([5], 10) is None, (p50 := _P([i * 2 for i in range(50)])) or True, fn(p50, 197) is None and p50.akses <= 100, (p500 := _P([i * 2 for i in range(500)])) or True, fn(p500, 1998) is None and p500.akses <= 1000, (p_ok := _P([i * 3 for i in range(500)])) or True, (hasil := fn(p_ok, 1500)) is not None and hasil[0] + hasil[1] == 1500 and hasil[0] < hasil[1] and p_ok.akses <= 1000]))(type("_Pelacak", (), {"__init__": lambda s, d: setattr(s, "_d", list(d)) or setattr(s, "akses", 0), "__len__": lambda s: len(s._d), "__getitem__": lambda s, i: (setattr(s, "akses", s.akses + (len(range(*i.indices(len(s._d)))) if isinstance(i, slice) else 1)), s._d[i])[1], "__iter__": lambda s: (s.__getitem__(k) for k in range(len(s._d)))})))(pasangan_terurut), "pasangan_terurut harus mencari pasangan secara O(n) via two pointers (<= 2*N akses pada N=500, menolak nested loop)")
+    hints:
+      - |
+        Menggunakan loop bersarang `for i ... for j ...` memakan `124.750` akses pada `500` elemen dan langsung melampaui batas `<= 1.000` akses.
+      - |
+        Karena `data` sudah terurut menaik, jika `data[left] + data[right] < target`, satu-satunya cara memperbesar jumlah adalah menggeser `left += 1`.
+      - |
+        Pakai syarat `while left < right:` (bukan `<=`) agar elemen tunggal seperti `[5]` dengan `target = 10` tidak dipasangkan dengan dirinya sendiri.
+    solution: |
+      def pasangan_terurut(data, target):
+          left, right = 0, len(data) - 1
+          while left < right:
+              kiri_val, kanan_val = data[left], data[right]
+              total = kiri_val + kanan_val
+              if total == target:
+                  return kiri_val, kanan_val
+              if total < target:
+                  left += 1
+              else:
+                  right -= 1
+          return None
+  - id: py-algo-06-03
+    instruction: |
+      Buat fungsi `hapus_duplikat_terurut(nums)` yang memodifikasi list terurut `nums` secara **in-place** menggunakan *slow & fast pointer* untuk menyisihkan duplikat, lalu mengembalikan `(panjang_unik, nums[:panjang_unik])` dalam satu lintasan.
+
+      **Contoh serupa:**
+      ```python
+      def kompres_searah(arr):
+          if not arr:
+              return 0
+          slow = 0
+          for fast in range(1, len(arr)):
+              if arr[fast] != arr[slow]:
+                  slow += 1
+                  arr[slow] = arr[fast]
+          return slow + 1
+
+      contoh = [1, 1, 2, 2, 3]
+      k = kompres_searah(contoh)
+      print(k, contoh[:k])
+      ```
+      Output:
+      ```text
+      3 [1, 2, 3]
+      ```
+
+      **Langkah:**
+      1. Jika `not nums`, kembalikan `(0, [])`.
+      2. Set `slow = 0` sebagai penunjuk posisi nilai unik terakhir.
+      3. Jalankan `fast` dari `1` hingga `len(nums) - 1`: apabila `nums[fast] != nums[slow]`, naikkan `slow += 1` lalu salin `nums[slow] = nums[fast]`.
+      4. Kembalikan `(slow + 1, nums[:slow + 1])` dan pastikan list asli `nums` ikut berubah di awal indeks.
+    starter: |
+      def hapus_duplikat_terurut(nums):
+          # Gunakan pointer slow dan fast untuk deduplikasi in-place, return (panjang_unik, nums[:panjang_unik])
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda arr: __import__("builtins").all([callable(fn), fn([]) == (0, []), fn([7]) == (1, [7]), fn([5, 5, 5]) == (1, [5]), fn(arr) == (4, [10, 20, 30, 40]), arr[:4] == [10, 20, 30, 40], (arr2 := [i // 3 for i in range(600)]) or True, (r2 := fn(arr2)) == (200, list(range(200))), arr2[:200] == list(range(200))]))([10, 10, 20, 30, 30, 30, 40]))(hapus_duplikat_terurut), "hapus_duplikat_terurut harus menghapus duplikat in-place di list nums dan mengembalikan (panjang_unik, nums[:panjang_unik])")
+    hints:
+      - |
+        Jangan membuat list baru saja tanpa mengubah isi `nums`, karena pemeriksa mengecek langsung apakah `nums[:panjang_unik]` ikut diperbarui secara *in-place*.
+      - |
+        Pointer `fast` membaca setiap elemen dari kiri ke kanan, sementara `slow` hanya maju satu langkah saat menemukan nilai baru yang berbeda dari `nums[slow]`.
+      - |
+        Banyaknya elemen unik adalah `slow + 1` (kecuali saat `nums` kosong, yang langsung mengembalikan `(0, [])`).
+    solution: |
+      def hapus_duplikat_terurut(nums):
+          if not nums:
+              return 0, []
+          slow = 0
+          for fast in range(1, len(nums)):
+              if nums[fast] != nums[slow]:
+                  slow += 1
+                  nums[slow] = nums[fast]
+          panjang = slow + 1
+          return panjang, nums[:panjang]
+---
+
+# Teknik Two Pointers
+
+Saat memproses deret terurut atau menyaring data di tempat (*in-place*), kamu tidak selalu perlu memakai loop bersarang $O(n^2)$ atau membuat struktur tambahan seperti `set`. Teknik **two pointers** menaruh dua penunjuk indeks yang bergerak secara terkoordinasi sehingga seluruh data cukup ditelusuri dalam satu lintasan $O(n)$.
+
+**1. Dua pointer berlawanan ujung (`left`, `right`):** Penunjuk `left = 0` dimulai dari paling kiri dan `right = len(data) - 1` dari paling kanan, lalu bergerak saling mendekat hingga bertemu. Pada deret terurut, kamu bisa langsung memutuskan menggeser `left += 1` saat jumlah pasangan terlalu kecil atau `right -= 1` saat terlalu besar—seperti mengecek palindrom dan mencari pasangan target.
+
+**2. Dua pointer searah (*slow & fast*):** Kedua pointer bergerak dari kiri ke kanan dengan kecepatan berbeda: `fast` memindai setiap elemen baru, sementara `slow` menandai batas posisi elemen sah terakhir untuk menimpa nilai di dalam list itu sendiri (*in-place*) tanpa mengalokasikan list baru.
+
+```python
+transaksi_urut = [12, 18, 25, 31, 40, 55]
+target = 56
+kiri, kanan = 0, len(transaksi_urut) - 1
+while kiri < kanan:
+    jumlah = transaksi_urut[kiri] + transaksi_urut[kanan]
+    if jumlah == target:
+        print("Cocok:", transaksi_urut[kiri], "+", transaksi_urut[kanan])
+        break
+    kiri, kanan = (kiri + 1, kanan) if jumlah < target else (kiri, kanan - 1)
+```
+
+**Output:**
+```text
+Cocok: 25 + 31
+```
+
+**Kesalahan umum:** Menggunakan kondisi `while left <= right:` ketika mencari pasangan dua indeks berbeda membuat elemen di tengah dipasangkan dengan dirinya sendiri, atau lupa mengubah isi `nums[slow]` saat deduplikasi *in-place*.

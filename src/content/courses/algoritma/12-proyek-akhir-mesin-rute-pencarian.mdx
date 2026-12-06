@@ -1,0 +1,329 @@
+---
+course: algoritma
+chapter: 12
+slug: proyek-akhir-mesin-rute-pencarian
+title: "Proyek Akhir: Mesin Pencari & Rekomendasi Rute/Data"
+exercises:
+  - id: py-algo-12-01
+    instruction: |
+      Buat dua fungsi: `muat_saham_terurut(csv_saham, ticker)` yang membaca `"harga_saham.csv"` secara read-only (`"r"`), membersihkan baris cacat/duplikat, menormalkan tanggal ke `"YYYY-MM-DD"`, lalu mengurutkan menaik berdasarkan tanggal memakai *Merge Sort*; serta `cari_saham_binary(daftar_terurut, target_tgl)` yang mencari tanggal target dengan *Binary Search* dan mengembalikan `(baris_atau_None, langkah_binary)` (`langkah_binary <= 4`).
+
+      **Contoh serupa:**
+      ```python
+      def normalkan_tgl(teks):
+          t = teks.strip().replace("/", "-")
+          bagian = t.split("-")
+          if len(bagian[0]) == 2:
+              return f"{bagian[2]}-{bagian[1]}-{bagian[0]}"
+          return t
+
+      print(normalkan_tgl("20-01-2025"), normalkan_tgl("2025/01/23"))
+      ```
+      Output:
+      ```text
+      2025-01-20 2025-01-23
+      ```
+
+      **Langkah:**
+      1. Buka `csv_saham` memakai `"r"` dan `csv.DictReader`: lewati baris kosong serta baris yang `ticker.strip().upper()` tidak sama dengan `ticker` argumen.
+      2. Normalkan `tanggal` (format campuran `"YYYY-MM-DD"`, `"YYYY/MM/DD"`, `"DD-MM-YYYY"`) ke `"YYYY-MM-DD"`. Konversi `harga_buka`, `harga_tutup` ke `float` dan `volume` ke `int` di dalam `try/except ValueError` (lewati bila `N/A` atau kosong).
+      3. Saring duplikat `(tanggal, ticker_upper)` dan kumpulkan kamus `{"tanggal": tgl, "ticker": tick, "harga_tutup": tutup, "volume": vol}`, lalu urutkan menaik berdasarkan `"tanggal"` memakai fungsi *Merge Sort* rekursif.
+      4. Di `cari_saham_binary(daftar_terurut, target_tgl)`: lakukan *Binary Search* (`low`, `high`, `mid`) sambil menghitung jumlah iterasi perbandingan `langkah`. Kembalikan `(baris, langkah)` jika cocok atau `(None, langkah)` jika tidak ada.
+    starter: |
+      import csv
+
+      def muat_saham_terurut(csv_saham, ticker):
+          # Baca csv_saham (read-only), bersihkan tanggal/N/A/duplikat, urutkan dengan Merge Sort
+          pass
+
+      def cari_saham_binary(daftar_terurut, target_tgl):
+          # Cari target_tgl via Binary Search pada daftar_terurut, return (baris_atau_None, langkah)
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn_load, fn_cari: (lambda d_data, d_tech: __import__("builtins").all([callable(fn_load), callable(fn_cari), len(d_data) == 10, d_data[0] == {"tanggal": "2025-01-02", "ticker": "DATA", "harga_tutup": 105.0, "volume": 1200}, d_data[-1]["tanggal"] == "2025-01-27", all(d_data[i]["tanggal"] < d_data[i + 1]["tanggal"] for i in range(9)), len(d_tech) == 5, (r1 := fn_cari(d_data, "2025-01-23"))[0]["harga_tutup"] == 113.25 and 1 <= r1[1] <= 4, (r2 := fn_cari(d_data, "2099-01-01"))[0] is None and r2[1] <= 4, (r3 := fn_cari(d_tech, "2025-01-20"))[0]["harga_tutup"] == 94.0 and r3[1] <= 4]))(fn_load("harga_saham.csv", "data"), fn_load("harga_saham.csv", "TECH")))(muat_saham_terurut, cari_saham_binary), "muat_saham_terurut harus memuat 10 baris DATA / 5 baris TECH terurut dan cari_saham_binary menemukan tanggal dalam <= 4 langkah")
+    hints:
+      - |
+        Untuk menormalkan tanggal campuran `"2025/01/23"` dan `"20-01-2025"` tanpa repot, ganti `"/"` menjadi `"-"` lalu periksa panjang segmen pertama: jika `2` digit (`DD-MM-YYYY`), balik menjadi `f"{p[2]}-{p[1]}-{p[0]}"`.
+      - |
+        Dataset `"harga_saham.csv"` memiliki baris kosong, `harga_tutup = "N/A"`, `volume` kosong, dan satu entri duplikat `(2025-01-16, TECH)`—semua harus tersaring sebelum *Merge Sort*.
+      - |
+        Pastikan *Binary Search* menaikkan `langkah += 1` setiap memeriksa `daftar_terurut[mid]` sehingga `10` baris maksimal memakan `4` langkah (`<= 4`).
+    solution: |
+      import csv
+
+      def _merge_sort_saham(items):
+          if len(items) <= 1:
+              return list(items)
+          mid = len(items) // 2
+          kiri = _merge_sort_saham(items[:mid])
+          kanan = _merge_sort_saham(items[mid:])
+          i = j = 0
+          out = []
+          while i < len(kiri) and j < len(kanan):
+              if kiri[i]["tanggal"] <= kanan[j]["tanggal"]:
+                  out.append(kiri[i])
+                  i += 1
+              else:
+                  out.append(kanan[j])
+                  j += 1
+          out.extend(kiri[i:])
+          out.extend(kanan[j:])
+          return out
+
+      def muat_saham_terurut(csv_saham, ticker):
+          target_tick = ticker.strip().upper()
+          sudah = set()
+          bersih = []
+          with open(csv_saham, "r", encoding="utf-8", newline="") as f:
+              for baris in csv.DictReader(f):
+                  if not baris:
+                      continue
+                  tick = (baris.get("ticker") or "").strip().upper()
+                  if tick != target_tick:
+                      continue
+                  tgl_raw = (baris.get("tanggal") or "").strip().replace("/", "-")
+                  bagian = tgl_raw.split("-")
+                  if len(bagian) != 3:
+                      continue
+                  tgl = f"{bagian[2]}-{bagian[1]}-{bagian[0]}" if len(bagian[0]) == 2 else tgl_raw
+                  try:
+                      float((baris.get("harga_buka") or "").strip())
+                      tutup = float((baris.get("harga_tutup") or "").strip())
+                      vol = int((baris.get("volume") or "").strip())
+                  except ValueError:
+                      continue
+                  kunci = (tgl, tick)
+                  if kunci in sudah:
+                      continue
+                  sudah.add(kunci)
+                  bersih.append({"tanggal": tgl, "ticker": tick, "harga_tutup": tutup, "volume": vol})
+          return _merge_sort_saham(bersih)
+
+      def cari_saham_binary(daftar_terurut, target_tgl):
+          low, high, langkah = 0, len(daftar_terurut) - 1, 0
+          while low <= high:
+              langkah += 1
+              mid = (low + high) // 2
+              tgl = daftar_terurut[mid]["tanggal"]
+              if tgl == target_tgl:
+                  return daftar_terurut[mid], langkah
+              if tgl < target_tgl:
+                  low = mid + 1
+              else:
+                  high = mid - 1
+          return None, langkah
+  - id: py-algo-12-02
+    instruction: |
+      Buat fungsi `analisis_tren_saham(daftar_harga, k)` dalam kompleksitas `O(n)` (`<= 3 * len(daftar_harga)` akses elemen) yang mengembalikan kamus `{"rata_tertinggi_k": float_atau_None, "profit_maks": float}`: rata-rata tertinggi subderet `k` hari memakai *Sliding Window* (dibulatkan 2 desimal, atau `None` jika `k <= 0` / `k > len`) dan keuntungan beli-lalu-jual maksimum satu kali transaksi (`0.0` bila tak ada untung).
+
+      **Contoh serupa:**
+      ```python
+      def untung_satu_lintasan(harga):
+          if len(harga) < 2:
+              return 0.0
+          min_beli, maks_untung = harga[0], 0.0
+          for h in harga[1:]:
+              maks_untung = max(maks_untung, h - min_beli)
+              min_beli = min(min_beli, h)
+          return round(maks_untung, 2)
+
+      print(untung_satu_lintasan([105.0, 103.5, 111.0, 109.5]))
+      ```
+      Output:
+      ```text
+      7.5
+      ```
+
+      **Langkah:**
+      1. Untuk `rata_tertinggi_k`: jika `k <= 0` atau `k > len(daftar_harga)`, set `None`; selain itu hitung jumlah `k` elemen pertama lalu geser jendela dengan `+ daftar_harga[i] - daftar_harga[i - k]`, cari maksimum, dan bulatkan `round(maks_sum / k, 2)`.
+      2. Untuk `profit_maks`: jika `len(daftar_harga) < 2`, set `0.0`; selain itu telusuri satu lintasan sambil memperbarui `min_beli` dan `maks_untung = max(maks_untung, harga - min_beli)`, lalu bulatkan `round(maks_untung, 2)`.
+      3. Kembalikan `{"rata_tertinggi_k": ..., "profit_maks": ...}` tanpa loop bersarang `O(n^2)` atau `O(n * k)`.
+    starter: |
+      def analisis_tren_saham(daftar_harga, k):
+          # Gabungkan Sliding Window (rata_tertinggi_k) dan satu lintasan beli-jual (profit_maks)
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda _P: __import__("builtins").all([callable(fn), fn([105.0, 103.5, 108.25, 107.0, 111.0], 3) == {"rata_tertinggi_k": 108.75, "profit_maks": 7.5}, fn([100, 90, 80], 2) == {"rata_tertinggi_k": 95.0, "profit_maks": 0.0}, fn([50], 2) == {"rata_tertinggi_k": None, "profit_maks": 0.0}, (p60 := _P([float(100 + (i % 15)) for i in range(60)])) or True, (r60 := fn(p60, 20))["profit_maks"] == 14.0 and p60.akses <= 180, (p400 := _P([float(50 + (i % 40)) for i in range(400)])) or True, (r400 := fn(p400, 50))["profit_maks"] == 39.0 and r400["rata_tertinggi_k"] == 72.5 and p400.akses <= 1200]))(type("_Pelacak", (), {"__init__": lambda s, d: setattr(s, "_d", list(d)) or setattr(s, "akses", 0), "__len__": lambda s: len(s._d), "__getitem__": lambda s, i: (setattr(s, "akses", s.akses + (len(range(*i.indices(len(s._d)))) if isinstance(i, slice) else 1)), s._d[i])[1], "__iter__": lambda s: (s.__getitem__(idx) for idx in range(len(s._d)))})))(analisis_tren_saham), "analisis_tren_saham harus menghitung rata_tertinggi_k (Sliding Window) dan profit_maks (1 lintasan) dalam O(n) (<= 3*N akses)")
+    hints:
+      - |
+        Menghitung ulang `sum(daftar_harga[i:i+k])` atau mengecek semua pasang `(beli, jual)` dengan nested loop akan memicu puluhan ribu akses pada `N = 400`.
+      - |
+        Gunakan `min_beli` yang terus diperbarui (`min(min_beli, h)`) saat memindai harga dari kiri ke kanan untuk menemukan `profit_maks` dalam satu kali jalan.
+      - |
+        Jangan lupa membulatkan kedua nilai desimal dengan `round(..., 2)` dan mengembalikan `None` untuk `rata_tertinggi_k` bila `k <= 0` atau `k > len(daftar_harga)`.
+    solution: |
+      def analisis_tren_saham(daftar_harga, k):
+          n = len(daftar_harga)
+          if k <= 0 or k > n:
+              rata = None
+          else:
+              total = 0.0
+              for i in range(k):
+                  total += daftar_harga[i]
+              maks_total = total
+              for i in range(k, n):
+                  total += daftar_harga[i] - daftar_harga[i - k]
+                  if total > maks_total:
+                      maks_total = total
+              rata = round(maks_total / k, 2)
+
+          if n < 2:
+              profit = 0.0
+          else:
+              min_beli = daftar_harga[0]
+              maks_untung = 0.0
+              for i in range(1, n):
+                  harga = daftar_harga[i]
+                  if harga - min_beli > maks_untung:
+                      maks_untung = harga - min_beli
+                  if harga < min_beli:
+                      min_beli = harga
+              profit = round(maks_untung, 2)
+
+          return {"rata_tertinggi_k": rata, "profit_maks": profit}
+  - id: py-algo-12-03
+    instruction: |
+      Buat fungsi `rekomendasi_rute_dan_paket(graf_kota, csv_penjualan, asal, anggaran_unit, json_keluar)` yang menggabungkan pembersihan `"penjualan.csv"` (read-only), **BFS** jarak *hop* ke tiap kota tujuan valid, dan **DP 0/1 Knapsack** (berat = `total_unit`, nilai = `total_omzet` per produk unik dalam batas `anggaran_unit`), lalu mengekspor hasilnya ke file JSON baru `json_keluar` (tanpa menimpa CSV).
+
+      **Contoh serupa:**
+      ```python
+      import json
+      from collections import deque
+
+      laporan = {"asal": "Bandung", "rute_kota": {"Jakarta": {"jarak_hop": 1, "total_omzet": 950000}}, "paket_terpilih": ["Keyboard"], "omzet_paket": 875000}
+      with open("contoh_rekomendasi.json", "w", encoding="utf-8") as f:
+          json.dump(laporan, f, indent=2)
+      print(json.load(open("contoh_rekomendasi.json", "r", encoding="utf-8"))["omzet_paket"])
+      ```
+      Output:
+      ```text
+      875000
+      ```
+
+      **Langkah:**
+      1. Baca `csv_penjualan` (`"r"`, `csv.DictReader`): lewati baris kosong, `transaksi_id` duplikat, `jumlah <= 0`, atau `harga_satuan` tak valid (hapus `"Rp"`, `"."`, spasi). Agregasikan `omzet_kota[kota]` (`.strip().title()`) dan `produk_stats[produk]` (`{"unit": int, "omzet": int}`).
+      2. Jalankan **BFS** (`deque`) dari `asal` pada `graf_kota` untuk mengisi `rute_kota`: setiap kota yang terjangkau DAN ada di `omzet_kota` dicatat sebagai `{"jarak_hop": hop, "total_omzet": omzet_kota[kota]}`.
+      3. Jalankan **DP 0/1 Knapsack** pada daftar produk `(nama, unit, omzet)` dengan batas `anggaran_unit` (tabel 1D / 2D agar dapat merekonstruksi `paket_terpilih` dan `omzet_paket` maksimum).
+      4. Tulis kamus `{"asal": asal, "rute_kota": rute_kota, "paket_terpilih": paket_terpilih, "omzet_paket": omzet_paket}` ke `json_keluar` (`"w"`) dan kembalikan kamus tersebut.
+    starter: |
+      import csv
+      import json
+      from collections import deque
+
+      def rekomendasi_rute_dan_paket(graf_kota, csv_penjualan, asal, anggaran_unit, json_keluar):
+          # 1. Baca csv_penjualan read-only & agregasi omzet kota + statistik produk
+          # 2. BFS jarak hop ke kota beromzet
+          # 3. DP 0/1 Knapsack memilih paket_terpilih sesuai anggaran_unit
+          # 4. Ekspor ke file JSON baru json_keluar dan kembalikan dict laporan
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn, os, json: (lambda g: (lambda res: __import__("builtins").all([callable(fn), os.path.exists("rekomendasi_rute.json"), (saved := json.load(open("rekomendasi_rute.json", "r", encoding="utf-8"))) == res, res["asal"] == "Bandung", res["rute_kota"] == {"Bandung": {"jarak_hop": 0, "total_omzet": 847000}, "Jakarta": {"jarak_hop": 1, "total_omzet": 950000}, "Surabaya": {"jarak_hop": 1, "total_omzet": 540000}, "Medan": {"jarak_hop": 2, "total_omzet": 405000}}, res["omzet_paket"] == 1830000, set(res["paket_terpilih"]) == {"Keyboard", "Mouse", "Headset"}]))(fn(g, "penjualan.csv", "Bandung", 15, "rekomendasi_rute.json")))({"Bandung": ["Jakarta", "Surabaya"], "Jakarta": ["Bandung", "Medan"], "Surabaya": ["Bandung"], "Medan": ["Jakarta", "Aceh"], "Aceh": ["Medan"]}))(rekomendasi_rute_dan_paket, __import__("os"), __import__("json")), "rekomendasi_rute_dan_paket harus menggabungkan pembersihan penjualan.csv, BFS jarak hop kota valid, DP 0/1 Knapsack (omzet 1830000 untuk anggaran 15), dan ekspor JSON baru")
+    hints:
+      - |
+        Strategi *greedy* rasio omzet/unit gagal pada `anggaran_unit = 15` karena mengambil `Monitor` (`1` unit) terlebih dahulu sehingga total omzet mentok di `1.385.000`, padahal DP *0/1 Knapsack* memilih `Keyboard + Mouse + Headset` (`5 + 7 + 3 = 15` unit, omzet `1.830.000`).
+      - |
+        Untuk merekonstruksi nama `paket_terpilih` dari DP Knapsack tanpa rumit, simpan pasangan `(nilai_terbaik, list_nama_terpilih)` atau gunakan tabel 2D untuk melacak pilihan mundur dari item terakhir.
+      - |
+        Pastikan kota seperti `"Aceh"` yang tidak memiliki transaksi di `"penjualan.csv"` tidak dimasukkan ke `rute_kota`, dan jangan pernah membuka `"penjualan.csv"` dengan mode `"w"`.
+    solution: |
+      import csv
+      import json
+      from collections import deque
+
+      def rekomendasi_rute_dan_paket(graf_kota, csv_penjualan, asal, anggaran_unit, json_keluar):
+          seen_id = set()
+          omzet_kota = {}
+          produk_stats = {}
+          with open(csv_penjualan, "r", encoding="utf-8", newline="") as f:
+              for baris in csv.DictReader(f):
+                  if not baris:
+                      continue
+                  tid = (baris.get("transaksi_id") or "").strip()
+                  if not tid or tid in seen_id:
+                      continue
+                  seen_id.add(tid)
+                  try:
+                      qty = int((baris.get("jumlah") or "").strip())
+                      harga = int((baris.get("harga_satuan") or "").replace("Rp", "").replace(".", "").strip())
+                  except ValueError:
+                      continue
+                  if qty <= 0 or harga <= 0:
+                      continue
+                  kota = (baris.get("kota") or "").strip().title()
+                  produk = (baris.get("produk") or "").strip().title()
+                  total = qty * harga
+                  omzet_kota[kota] = omzet_kota.get(kota, 0) + total
+                  if produk not in produk_stats:
+                      produk_stats[produk] = {"unit": 0, "omzet": 0}
+                  produk_stats[produk]["unit"] += qty
+                  produk_stats[produk]["omzet"] += total
+
+          rute_kota = {}
+          if asal in graf_kota:
+              antrean = deque([(asal, 0)])
+              visited = {asal}
+              while antrean:
+                  kota_kini, hop = antrean.popleft()
+                  if kota_kini in omzet_kota:
+                      rute_kota[kota_kini] = {"jarak_hop": hop, "total_omzet": omzet_kota[kota_kini]}
+                  for tetangga in graf_kota.get(kota_kini, []):
+                      if tetangga not in visited:
+                          visited.add(tetangga)
+                          antrean.append((tetangga, hop + 1))
+
+          items = [(nama, info["unit"], info["omzet"]) for nama, info in produk_stats.items()]
+          dp = [0] * (anggaran_unit + 1)
+          pilih = [[] for _ in range(anggaran_unit + 1)]
+          for nama, unit, omzet in items:
+              if unit <= 0 or unit > anggaran_unit:
+                  continue
+              for w in range(anggaran_unit, unit - 1, -1):
+                  kandidat = dp[w - unit] + omzet
+                  if kandidat > dp[w]:
+                      dp[w] = kandidat
+                      pilih[w] = pilih[w - unit] + [nama]
+
+          hasil = {
+              "asal": asal,
+              "rute_kota": rute_kota,
+              "paket_terpilih": pilih[anggaran_unit],
+              "omzet_paket": dp[anggaran_unit],
+          }
+          with open(json_keluar, "w", encoding="utf-8") as f:
+              json.dump(hasil, f, indent=2)
+          return hasil
+---
+
+# Proyek Akhir: Mesin Pencari & Rekomendasi Rute/Data
+
+Di dunia nyata, masalah jarang berdiri sendiri hanya sebagai satu soal terpisah—kamu perlu **merangkai beberapa algoritma** sesuai karakteristik datanya agar seluruh alur berjalan cepat dan deterministik.
+
+**1. Pemilihan algoritma sesuai kendala data:**
+- Data transaksi mentah seperti `harga_saham.csv` atau `penjualan.csv` (dibuka *read-only* `"r"` agar tidak merusak file sumber) sering berantakan. Kamu membersihkannya lebih dulu, mengurutkan memakai *Merge Sort* $O(n \log n)$, lalu mengeksekusi *Binary Search* $O(\log n)$ saat mencari tanggal tertentu.
+- Untuk memantau rata-rata bergerak dan keuntungan transaksi harian tanpa loop bersarang, pasangkan *Sliding Window* dan satu lintasan pemindaian $O(n)$.
+
+**2. Rangkaian *Graph* + *DP* + ekspor JSON baru:** Untuk rekomendasi operasional, kita dapat mencari rute distribusi terpendek ke kota beromzet memakai **BFS**, lalu memilih paket produk bernilai maksimal sesuai batas kapasitas unit menggunakan **DP 0/1 Knapsack**, dan menulis hasilnya ke file JSON baru.
+
+```python
+import csv
+
+valid = 0
+with open("penjualan.csv", "r", encoding="utf-8", newline="") as f:
+    for baris in csv.DictReader(f):
+        if baris and (baris.get("kota") or "").strip().title() == "Medan":
+            valid += 1
+print("Baris berlabel Medan:", valid)
+```
+
+**Output:**
+```text
+Baris berlabel Medan: 3
+```
+
+**Kesalahan umum:** Membuka dataset bawaan dengan mode `"w"` (gagal karena *read-only* atau merusak sumber data), atau mengabaikan baris kosong, `"N/A"`, format tanggal ganda, dan ID duplikat sebelum menjalankan algoritma pengurutan maupun optimasi.
