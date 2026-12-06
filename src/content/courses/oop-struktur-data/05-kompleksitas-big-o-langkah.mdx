@@ -1,0 +1,203 @@
+---
+course: oop-struktur-data
+chapter: 5
+slug: kompleksitas-big-o-langkah
+title: Analisis Kompleksitas dan Big-O (Berbasis Hitungan Langkah)
+exercises:
+  - id: py-oop-05-01
+    instruction: |
+      Buat fungsi `cari_linear_terhitung(data, target)` yang mencari posisi `target` dalam urutan `data` sekaligus menghitung jumlah akses/perbandingan elemen secara eksplisit.
+
+      **Contoh serupa:**
+      ```python
+      def jumlah_kurang_dari(angka, batas):
+          langkah = 0
+          cocok = 0
+          for i in range(len(angka)):
+              langkah += 1
+              if angka[i] < batas:
+                  cocok += 1
+          return cocok, langkah
+
+      print(jumlah_kurang_dari([10, 50, 20, 80], 30))
+      ```
+      Output:
+      ```text
+      (2, 4)
+      ```
+
+      **Langkah:**
+      1. Siapkan penghitung `langkah = 0`.
+      2. Telusuri `data` dari indeks `0` hingga `len(data) - 1`; di tiap iterasi naikkan `langkah += 1` lalu periksa `data[i] == target`.
+      3. Jika cocok, langsung kembalikan tuple `(i, langkah)`.
+      4. Jika loop selesai tanpa menemukan `target`, kembalikan `(-1, langkah)`.
+    starter: |
+      def cari_linear_terhitung(data, target):
+          # Telusuri data memakai indeks, hitung tiap pemeriksaan ke langkah, return (indeks, langkah)
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda _P: __import__("builtins").all([callable(fn), (p1 := _P([10, 25, 40, 55])) or True, fn(p1, 10) == (0, 1) and p1.akses == 1, (p2 := _P([10, 25, 40, 55])) or True, fn(p2, 40) == (2, 3) and p2.akses == 3, (p3 := _P([10, 25, 40, 55])) or True, fn(p3, 99) == (-1, 4) and p3.akses == 4, fn([], 5) == (-1, 0)]))(type("_Pelacak", (), {"__init__": lambda s, d: setattr(s, "_d", list(d)) or setattr(s, "akses", 0), "__len__": lambda s: len(s._d), "__getitem__": lambda s, i: (setattr(s, "akses", s.akses + 1), s._d[i])[1], "__iter__": lambda s: (s.__getitem__(i) for i in range(len(s._d)))})))(cari_linear_terhitung), "cari_linear_terhitung harus membaca elemen secara linear dan mengembalikan (indeks, langkah) sesuai akses nyata")
+    hints:
+      - |
+        Gunakan `for i in range(len(data)):` dan naikkan `langkah += 1` sebelum membaca `if data[i] == target:`.
+      - |
+        Kembalikan segera `return i, langkah` saat elemen ditemukan agar tidak memeriksa sisa list secara sia-sia.
+      - |
+        Di luar loop, tulis `return -1, langkah`.
+    solution: |
+      def cari_linear_terhitung(data, target):
+          langkah = 0
+          for i in range(len(data)):
+              langkah += 1
+              if data[i] == target:
+                  return i, langkah
+          return -1, langkah
+  - id: py-oop-05-02
+    instruction: |
+      Buat fungsi `ada_duplikat_efisien(daftar_id)` berbasis `set` yang mendeteksi apakah ada ID ganda dalam waktu langkah $O(n)$ (maksimal `len(daftar_id)` langkah), bukan *nested loop* $O(n^2)$.
+
+      **Contoh serupa:**
+      ```python
+      def hitung_unik_efisien(kode_list):
+          unik = set()
+          langkah = 0
+          for kode in kode_list:
+              langkah += 1
+              unik.add(kode)
+          return len(unik), langkah
+
+      print(hitung_unik_efisien(["A1", "B2", "A1"]))
+      ```
+      Output:
+      ```text
+      (2, 3)
+      ```
+
+      **Langkah:**
+      1. Siapkan `sudah_ada = set()` dan `langkah = 0`.
+      2. Iterasi tiap `item` pada `daftar_id` satu kali saja; naikkan `langkah += 1`.
+      3. Jika `item in sudah_ada`, kembalikan `(True, langkah)`.
+      4. Jika belum, masukkan `sudah_ada.add(item)`. Setelah loop selesai tanpa duplikat, kembalikan `(False, langkah)`.
+    starter: |
+      def ada_duplikat_efisien(daftar_id):
+          # Gunakan set() satu lintasan agar langkah <= len(daftar_id), return (bool, langkah)
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda _P: __import__("builtins").all([callable(fn), (r1 := fn([1, 2, 3, 2])) and r1[0] is True and r1[1] <= 4, (p := _P(range(500))) or True, (r2 := fn(p)) or True, r2[0] is False, 500 <= p.akses <= 500, 1 <= r2[1] <= 500, (p2 := _P([0, 1, 2, 1])) or True, fn(p2)[0] is True and p2.akses <= 4]))(type("_Pelacak", (), {"__init__": lambda s, d: setattr(s, "_d", list(d)) or setattr(s, "akses", 0), "__len__": lambda s: len(s._d), "__getitem__": lambda s, i: (setattr(s, "akses", s.akses + 1), s._d[i])[1], "__iter__": lambda s: (s.__getitem__(i) for i in range(len(s._d)))})))(ada_duplikat_efisien), "ada_duplikat_efisien harus mendeteksi duplikat dalam 1 lintasan set O(n) (<= 500 akses pada 500 elemen)")
+    hints:
+      - |
+        Pemeriksaan `item in sudah_ada` pada `set` berbiaya $O(1)$ rata-rata, sehingga satu loop penuh hanya memakan $n$ langkah.
+      - |
+        Hindari membandingkan `daftar_id[i] == daftar_id[j]` dengan dua loop bersarang karena menghasilkan sekitar `124.750` akses pada 500 elemen.
+      - |
+        Kembalikan `(True, langkah)` saat bertemu duplikat, atau `(False, langkah)` di akhir fungsi.
+    solution: |
+      def ada_duplikat_efisien(daftar_id):
+          sudah_ada = set()
+          langkah = 0
+          for item in daftar_id:
+              langkah += 1
+              if item in sudah_ada:
+                  return True, langkah
+              sudah_ada.add(item)
+          return False, langkah
+  - id: py-oop-05-03
+    instruction: |
+      Buat fungsi `cari_pasangan_jumlah(angka, target)` memakai `set` komplemen untuk menemukan dua angka berbeda indeks yang jumlahnya tepat `target` dalam $O(n)$ langkah.
+
+      **Contoh serupa:**
+      ```python
+      def cek_selisih(daftar, selisih):
+          terlihat = set()
+          langkah = 0
+          for x in daftar:
+              langkah += 1
+              if (x - selisih) in terlihat:
+                  return (x - selisih, x), langkah
+              terlihat.add(x)
+          return None, langkah
+
+      print(cek_selisih([5, 12, 19], 7))
+      ```
+      Output:
+      ```text
+      ((5, 12), 2)
+      ```
+
+      **Langkah:**
+      1. Siapkan `terlihat = set()` dan `langkah = 0`.
+      2. Untuk setiap `x` dalam `angka`, naikkan `langkah += 1` dan hitung `butuh = target - x`.
+      3. Jika `butuh in terlihat`, kembalikan `((min(x, butuh), max(x, butuh)), langkah)`.
+      4. Tambahkan `terlihat.add(x)`. Jika tidak ditemukan hingga akhir, kembalikan `(None, langkah)`.
+    starter: |
+      def cari_pasangan_jumlah(angka, target):
+          # Cari pasangan a + b == target dengan set komplemen dalam <= len(angka) langkah
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda _P: __import__("builtins").all([callable(fn), (r1 := fn([10, 25, 15, 30], 40)) and isinstance(r1[0], tuple) and r1[0][0] + r1[0][1] == 40 and r1[1] <= 4, fn([10, 20], 40)[0] is None, (p := _P([i * 2 for i in range(400)])) or True, (r2 := fn(p, 799)) or True, r2[0] is None, 400 <= p.akses <= 400, r2[1] <= 400]))(type("_Pelacak", (), {"__init__": lambda s, d: setattr(s, "_d", list(d)) or setattr(s, "akses", 0), "__len__": lambda s: len(s._d), "__getitem__": lambda s, i: (setattr(s, "akses", s.akses + 1), s._d[i])[1], "__iter__": lambda s: (s.__getitem__(i) for i in range(len(s._d)))})))(cari_pasangan_jumlah), "cari_pasangan_jumlah harus menemukan pasangan O(n) (<= 400 akses untuk N=400) dan mengembalikan (tuple_atau_None, langkah)")
+    hints:
+      - |
+        Gunakan `butuh = target - x` lalu cek apakah `butuh in terlihat` sebelum menambahkan `x` ke `terlihat`.
+      - |
+        Menaruh `terlihat.add(x)` setelah pengecekan mencegah angka tunggal dipakai dua kali (misalnya `20 + 20 = 40` saat `20` cuma muncul sekali).
+      - |
+        Format pasangan terurut dengan `(min(x, butuh), max(x, butuh))`.
+    solution: |
+      def cari_pasangan_jumlah(angka, target):
+          terlihat = set()
+          langkah = 0
+          for x in angka:
+              langkah += 1
+              butuh = target - x
+              if butuh in terlihat:
+                  return (min(x, butuh), max(x, butuh)), langkah
+              terlihat.add(x)
+          return None, langkah
+---
+
+# Analisis Kompleksitas dan Big-O (Berbasis Hitungan Langkah)
+
+Mengukur kecepatan kode memakai detik (`time.perf_counter()`) di browser tidak akurat karena kondisi CPU, tab latar belakang, dan pembulatan timer. Sebagai gantinya, kita menganalisis **pertumbuhan jumlah langkah operasi** seiring bertambahnya ukuran masukan $N$, yang ditulis dengan notasi **Big-O**.
+
+**Tiga pola utama Big-O:**
+- **$O(1)$ (konstan):** Jumlah langkah selalu sama berapa pun besarnya $N$—misalnya mengakses `list[0]` atau mencari kunci di `set`/`dict`.
+- **$O(n)$ (linear):** Langkah tumbuh sebanding dengan $N$—misalnya satu perulangan `for` untuk menghitung total atau mencari linear.
+- **$O(n^2)$ (kuadratik):** Loop bersarang di dalam loop untuk $N$ elemen memicu hingga $\approx N^2$ langkah (untuk $N=500$, sekitar $124.750$ perbandingan!).
+
+**Optimasi $O(n^2) \to O(n)$:** Dengan memanfaatkan struktur `set` atau `dict` (*trade-off* sedikit memori ekstra), banyak pencarian ganda dapat dipangkas menjadi satu kali lintasan saja.
+
+```python
+def cek_duplikat_lambat(data):
+    langkah = 0
+    for i in range(len(data)):
+        for j in range(i + 1, len(data)):
+            langkah += 1
+            if data[i] == data[j]:
+                return True, langkah
+    return False, langkah
+
+def cek_duplikat_cepat(data):
+    terlihat, langkah = set(), 0
+    for x in data:
+        langkah += 1
+        if x in terlihat:
+            return True, langkah
+        terlihat.add(x)
+    return False, langkah
+
+sampel = list(range(100))
+print(cek_duplikat_lambat(sampel), cek_duplikat_cepat(sampel))
+```
+
+**Output:**
+```text
+(False, 4950) (False, 100)
+```
+
+**Kesalahan umum:** Menggunakan `if x in list_lain:` di dalam loop `for` terasa seperti satu baris sederhana, padahal `in` pada `list` berjalan $O(n)$ sehingga diam-diam menghasilkan kompleksitas $O(n^2)$. Gunakan `set` agar pengecekan tetap $O(1)$.

@@ -1,0 +1,278 @@
+---
+course: oop-struktur-data
+chapter: 1
+slug: encapsulation-property
+title: Encapsulation dan @property
+exercises:
+  - id: py-oop-01-01
+    instruction: |
+      Lengkapi class `ProdukInventaris` dengan atribut internal `_stok`, getter `@property`, `@stok.setter` yang menolak nilai negatif, dan properti read-only `status`.
+
+      **Contoh serupa:**
+      ```python
+      class KuotaKelas:
+          def __init__(self, sisa):
+              self.sisa = sisa
+
+          @property
+          def sisa(self):
+              return self._sisa
+
+          @sisa.setter
+          def sisa(self, nilai):
+              if nilai < 0:
+                  raise ValueError("Kuota tidak boleh negatif")
+              self._sisa = nilai
+
+          @property
+          def info(self):
+              return "Penuh" if self._sisa == 0 else "Terbuka"
+
+      k = KuotaKelas(3)
+      k.sisa = 0
+      print(k.sisa, k.info)
+      ```
+      Output:
+      ```text
+      0 Penuh
+      ```
+
+      **Langkah:**
+      1. Di `__init__(self, nama, stok)`, simpan `self.nama = nama` dan tetapkan `self.stok = stok` agar validasi setter langsung aktif.
+      2. Buat `@property def stok(self)` yang mengembalikan `self._stok`.
+      3. Buat `@stok.setter def stok(self, nilai)`: jika `nilai < 0`, lempar `raise ValueError("Stok tidak boleh negatif")`, lalu simpan ke `self._stok`.
+      4. Buat `@property def status(self)` (read-only) yang mengembalikan `"Habis"` bila `self._stok == 0` atau `"Tersedia"` bila lebih dari nol.
+    starter: |
+      class ProdukInventaris:
+          def __init__(self, nama, stok):
+              self.nama = ___
+              self.stok = ___
+
+          # 1. Buat @property stok mengembalikan self._stok
+          # 2. Buat @stok.setter menolak nilai < 0 (ValueError) dan menyimpan ke self._stok
+          # 3. Buat @property status -> "Habis" jika _stok == 0, selain itu "Tersedia"
+    check:
+      type: custom
+      code: |
+        ((lambda cls: (lambda raises_ve: __import__("builtins").all([(p := cls("Pulpen", 5)) or True, p.nama == "Pulpen", p.stok == 5, p.status == "Tersedia", setattr(p, "stok", 0) or True, p.stok == 0, p.status == "Habis", raises_ve(lambda: cls("Buku", -1)), raises_ve(lambda: setattr(p, "stok", -3))]))(lambda fn: (lambda ns: (__import__("builtins").exec("try:\n  fn()\n  ok = False\nexcept ValueError:\n  ok = True\n", ns), ns["ok"])[1])({"fn": fn})))(ProdukInventaris), "Pastikan ProdukInventaris memiliki @property stok, @stok.setter yang menolak < 0 dengan ValueError, dan read-only property status")
+    hints:
+      - |
+        Getter `stok` cukup mengembalikan `self._stok`, sedangkan dekorator setter ditulis tepat `@stok.setter`.
+      - |
+        Di setter, periksa `if nilai < 0: raise ValueError("Stok tidak boleh negatif")` sebelum `self._stok = nilai`.
+      - |
+        Pada `status`, tulis `return "Habis" if self._stok == 0 else "Tersedia"`.
+    solution: |
+      class ProdukInventaris:
+          def __init__(self, nama, stok):
+              self.nama = nama
+              self.stok = stok
+
+          @property
+          def stok(self):
+              return self._stok
+
+          @stok.setter
+          def stok(self, nilai):
+              if nilai < 0:
+                  raise ValueError("Stok tidak boleh negatif")
+              self._stok = nilai
+
+          @property
+          def status(self):
+              return "Habis" if self._stok == 0 else "Tersedia"
+  - id: py-oop-01-02
+    instruction: |
+      Buat class `RentangNilai` untuk menjaga `_nilai` selalu berupa angka `0` sampai `100` (bukan `bool`) melalui `@property` dan `@nilai.setter`, serta menghitung `predikat` otomatis.
+
+      **Contoh serupa:**
+      ```python
+      class SensorSuhu:
+          def __init__(self, celsius):
+              self.celsius = celsius
+
+          @property
+          def celsius(self):
+              return self._celsius
+
+          @celsius.setter
+          def celsius(self, v):
+              if isinstance(v, bool) or not isinstance(v, (int, float)) or not (-50 <= v <= 150):
+                  raise ValueError("Suhu tidak valid")
+              self._celsius = float(v)
+
+          @property
+          def kategori(self):
+              return "Panas" if self._celsius >= 35 else "Normal"
+
+      s = SensorSuhu(36)
+      print(s.celsius, s.kategori)
+      ```
+      Output:
+      ```text
+      36.0 Panas
+      ```
+
+      **Langkah:**
+      1. Di `__init__(self, nama, nilai)`, simpan `self.nama = nama` dan tugaskan `self.nilai = nilai`.
+      2. Buat `@property def nilai(self)` mengembalikan `self._nilai`.
+      3. Buat `@nilai.setter`: tolak `bool`, tipe selain `(int, float)`, atau angka di luar `0 <= angka <= 100` dengan `raise ValueError(...)`, lalu simpan `self._nilai = angka`.
+      4. Buat `@property def predikat(self)`: `"A"` jika `>= 85`, `"B"` jika `>= 70`, `"C"` jika `>= 55`, selain itu `"D"`.
+    starter: |
+      class RentangNilai:
+          def __init__(self, nama, nilai):
+              # Simpan nama dan tetapkan self.nilai melalui setter
+              ___
+
+          # Tambahkan @property nilai, @nilai.setter (0..100, tolak bool), dan @property predikat
+    check:
+      type: custom
+      code: |
+        ((lambda cls: (lambda raises_ve: __import__("builtins").all([(r := cls("Alya", 88)) or True, r.nilai == 88, r.predikat == "A", setattr(r, "nilai", 70) or True, r.predikat == "B", setattr(r, "nilai", 60) or True, r.predikat == "C", setattr(r, "nilai", 40) or True, r.predikat == "D", raises_ve(lambda: cls("Bima", 105)), raises_ve(lambda: cls("Citra", True)), raises_ve(lambda: setattr(r, "nilai", -5)), raises_ve(lambda: setattr(r, "nilai", "80"))]))(lambda fn: (lambda ns: (__import__("builtins").exec("try:\n  fn()\n  ok = False\nexcept ValueError:\n  ok = True\n", ns), ns["ok"])[1])({"fn": fn})))(RentangNilai), "RentangNilai harus memvalidasi angka 0..100 (bukan bool) di setter dan menyediakan predikat A/B/C/D")
+    hints:
+      - |
+        Gunakan `if isinstance(angka, bool) or not isinstance(angka, (int, float)) or not (0 <= angka <= 100):` di dalam `@nilai.setter`.
+      - |
+        Penugasan `self.nilai = nilai` di dalam `__init__` otomatis memanggil `@nilai.setter`, sehingga validasi tidak perlu ditulis dua kali.
+      - |
+        Susun percabangan `if self._nilai >= 85: return "A"` diikuti `elif >= 70`, `elif >= 55`, dan `return "D"` di `@property def predikat`.
+    solution: |
+      class RentangNilai:
+          def __init__(self, nama, nilai):
+              self.nama = nama
+              self.nilai = nilai
+
+          @property
+          def nilai(self):
+              return self._nilai
+
+          @nilai.setter
+          def nilai(self, angka):
+              if isinstance(angka, bool) or not isinstance(angka, (int, float)) or not (0 <= angka <= 100):
+                  raise ValueError("Nilai harus angka 0 sampai 100")
+              self._nilai = angka
+
+          @property
+          def predikat(self):
+              if self._nilai >= 85:
+                  return "A"
+              if self._nilai >= 70:
+                  return "B"
+              if self._nilai >= 55:
+                  return "C"
+              return "D"
+  - id: py-oop-01-03
+    instruction: |
+      Buat class `DompetTransaksi` yang mengenkapsulasi `_saldo` sebagai properti *read-only* (tanpa setter) dan hanya mengizinkan perubahan saldo lewat method tervalidasi `setor()` serta `tarik()`.
+
+      **Contoh serupa:**
+      ```python
+      class PoinLoyalitas:
+          def __init__(self, awal=0):
+              self._poin = awal
+
+          @property
+          def poin(self):
+              return self._poin
+
+          def tambah(self, jumlah):
+              if jumlah <= 0:
+                  raise ValueError("Harus positif")
+              self._poin += jumlah
+
+      p = PoinLoyalitas(10)
+      p.tambah(5)
+      print(p.poin)
+      ```
+      Output:
+      ```text
+      15
+      ```
+
+      **Langkah:**
+      1. `__init__(self, pemilik, saldo_awal=0)`: simpan `self.pemilik = pemilik`; tolak `saldo_awal < 0` dengan `raise ValueError`, lalu simpan ke `self._saldo`.
+      2. Definisikan `@property def saldo(self)` **tanpa** setter (agar `d.saldo = 999` otomatis memicu `AttributeError`).
+      3. Method `setor(self, jumlah)`: jika `jumlah <= 0`, lempar `ValueError`; jika sah, tambahkan ke `self._saldo` dan kembalikan `self._saldo`.
+      4. Method `tarik(self, jumlah)`: jika `jumlah <= 0` atau `jumlah > self._saldo`, lempar `ValueError`; jika sah, kurangi `self._saldo` dan kembalikan `self._saldo`.
+    starter: |
+      class DompetTransaksi:
+          def __init__(self, pemilik, saldo_awal=0):
+              # Validasi saldo_awal >= 0 dan simpan ke self._saldo
+              ___
+
+          # Buat read-only @property saldo, method setor(jumlah), dan method tarik(jumlah)
+    check:
+      type: custom
+      code: |
+        ((lambda cls: (lambda raises: __import__("builtins").all([(d := cls("Alya", 50000)) or True, d.pemilik == "Alya", d.saldo == 50000, d.setor(25000) == 75000, d.saldo == 75000, d.tarik(30000) == 45000, d.saldo == 45000, raises(lambda: setattr(d, "saldo", 999), AttributeError), raises(lambda: d.setor(0), ValueError), raises(lambda: d.tarik(50000), ValueError), raises(lambda: cls("Bima", -100), ValueError)]))(lambda fn, err: (lambda ns: (__import__("builtins").exec("try:\n  fn()\n  ok = False\nexcept err:\n  ok = True\n", ns), ns["ok"])[1])({"fn": fn, "err": err})))(DompetTransaksi), "DompetTransaksi harus menjadikan saldo read-only (AttributeError jika diubah langsung) dan memvalidasi setor/tarik")
+    hints:
+      - |
+        Karena `@saldo.setter` tidak dibuat, Python otomatis memicu `AttributeError` ketika kode luar mencoba menulis `d.saldo = 999`.
+      - |
+        Gunakan `if jumlah <= 0:` untuk menolak nominal nol/negatif pada `setor` dan `tarik`.
+      - |
+        Di `tarik(self, jumlah)`, pastikan juga mengecek `if jumlah > self._saldo: raise ValueError("Saldo tidak cukup")`.
+    solution: |
+      class DompetTransaksi:
+          def __init__(self, pemilik, saldo_awal=0):
+              if saldo_awal < 0:
+                  raise ValueError("Saldo awal tidak boleh negatif")
+              self.pemilik = pemilik
+              self._saldo = saldo_awal
+
+          @property
+          def saldo(self):
+              return self._saldo
+
+          def setor(self, jumlah):
+              if jumlah <= 0:
+                  raise ValueError("Jumlah setor harus positif")
+              self._saldo += jumlah
+              return self._saldo
+
+          def tarik(self, jumlah):
+              if jumlah <= 0 or jumlah > self._saldo:
+                  raise ValueError("Jumlah tarik tidak valid atau saldo kurang")
+              self._saldo -= jumlah
+              return self._saldo
+---
+
+# Encapsulation dan `@property`
+
+Di Python Menengah Bab 10 kamu sudah membuat `class` dengan `__init__` dan `@dataclass`. Namun, atribut publik biasa seperti `item.stok = -5` bisa langsung diisi angka merusak tanpa ada pengawasan. **Encapsulation** membungkus data internal objek agar setiap perubahan wajib melewati jalur validasi yang aman dan terkontrol.
+
+**Atribut internal `_nama` dan `@property`:** Di Python, awalan satu garis bawah seperti `self._stok` menjadi konvensi untuk menandai atribut internal yang tidak semestinya disentuh langsung dari luar class. Dekorator `@property` membuat sebuah method dapat dibaca layaknya atribut biasa (`obj.stok`), termasuk properti terhitung (*read-only computed property*) yang nilainya dihitung otomatis setiap kali dibaca tanpa menyediakan setter.
+
+**`@<nama>.setter` untuk validasi terpusat:** Jika atribut boleh diperbarui setelah objek dibuat, tambahkan `@stok.setter` berisi pemeriksaan sebelum menyimpan ke `_stok`, lalu tulis `self.stok = stok` di dalam `__init__` agar aturan validasi awal dan perubahan cukup ditulis satu kali saja.
+
+```python
+class ItemStok:
+    def __init__(self, nama, stok, harga):
+        self.nama = nama
+        self.stok = stok
+        self.harga = harga
+
+    @property
+    def stok(self):
+        return self._stok
+
+    @stok.setter
+    def stok(self, nilai):
+        if nilai < 0:
+            raise ValueError("Stok tidak boleh negatif")
+        self._stok = nilai
+
+    @property
+    def nilai_total(self):
+        return self._stok * self.harga
+
+item = ItemStok("Notebook", 4, 25000)
+print(item.stok, item.nilai_total)
+```
+
+**Output:**
+```text
+4 100000
+```
+
+**Kesalahan umum:** Menulis `self.stok = nilai` di dalam `@stok.setter` justru memanggil setter yang sama berulang kali sampai memicu `RecursionError`. Simpan nilai akhir selalu ke atribut internal `self._stok = nilai`, bukan ke nama properti publiknya.

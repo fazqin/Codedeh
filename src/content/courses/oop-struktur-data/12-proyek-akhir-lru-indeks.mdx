@@ -1,0 +1,418 @@
+---
+course: oop-struktur-data
+chapter: 12
+slug: proyek-akhir-lru-indeks
+title: "Proyek Akhir: Mini Cache & Indeks Data"
+exercises:
+  - id: py-oop-12-01
+    instruction: |
+      Bangun class `LRUCache(kapasitas)` memakai kombinasi `dict` dan *Doubly Linked List* (node sentinel `head`/`tail`) dengan validasi `@property def kapasitas` minimal `1`.
+
+      **Contoh serupa:**
+      ```python
+      class NodeC:
+          def __init__(self, k=None, v=None):
+              self.k, self.v = k, v
+              self.prev = self.next = None
+
+      h, t = NodeC(), NodeC()
+      h.next, t.prev = t, h
+      print(h.next is t and t.prev is h)
+      ```
+      Output:
+      ```text
+      True
+      ```
+
+      **Langkah:**
+      1. `__init__(self, kapasitas)`: validasi lewat `@property kapasitas` bahwa `kapasitas >= 1` (`raise ValueError` jika tidak); siapkan `self._peta = {}` dan dua sentinel `self._head = _Node()`, `self._tail = _Node()` yang saling tertaut.
+      2. Buat helper internal `_lepas(node)` dan `_taruh_depan(node)` (tepat setelah `_head`) agar elemen paling baru selalu dekat `_head`, dan elemen paling lama terpakai (*least recently used*) tepat sebelum `_tail`.
+      3. `get(self, kunci)`: jika kunci tidak ada, kembalikan `None`; jika ada, pindahkan node ke depan `_head` dan kembalikan nilainya.
+      4. `put(self, kunci, nilai)`: jika kunci ada, perbarui nilai dan geser ke depan; jika kunci baru dan `len(self._peta) == self._kapasitas`, cabut node sebelum `_tail` (`self._tail.prev`) dan hapus dari `self._peta` sebelum menyisipkan node baru.
+    starter: |
+      class _Node:
+          def __init__(self, kunci=None, nilai=None):
+              self.kunci = kunci
+              self.nilai = nilai
+              self.prev = None
+              self.next = None
+
+      class LRUCache:
+          def __init__(self, kapasitas):
+              # Validasi kapasitas >= 1 via @property, siapkan _peta dan sentinel _head/_tail
+              pass
+
+          # Implementasikan @property kapasitas, get(kunci), dan put(kunci, nilai)
+    check:
+      type: custom
+      code: |
+        ((lambda cls: (lambda raises_ve: __import__("builtins").all([raises_ve(lambda: cls(0)), (c := cls(2)) or True, c.kapasitas == 2, c.get("A") is None, c.put("A", 10) or True, c.put("B", 20) or True, c.get("A") == 10, c.put("C", 30) or True, c.get("B") is None, c.get("A") == 10, c.get("C") == 30, c.put("C", 35) or True, c.put("D", 40) or True, c.get("A") is None, c.get("C") == 35]))(lambda fn: (lambda ns: (__import__("builtins").exec("try:\n  fn()\n  ok = False\nexcept ValueError:\n  ok = True\n", ns), ns["ok"])[1])({"fn": fn})))(LRUCache), "LRUCache harus memvalidasi kapasitas >= 1, menjaga urutan pemakaian terbaru pada get/put, dan menggusur item paling lama tidak dipakai")
+    hints:
+      - |
+        Memakai dua simpul sentinel `_head` dan `_tail` membuat `_lepas(node)` (`node.prev.next = node.next; node.next.prev = node.prev`) bebas dari pemeriksaan `if None`.
+      - |
+        Setiap `get(kunci)` yang berhasil wajib memanggil `_lepas(node)` lalu `_taruh_depan(node)` agar item tersebut tidak tergusur lebih dulu daripada item yang jarang dipakai.
+      - |
+        Ketika `put` memperbarui kunci yang sudah ada, jangan menggusur item lain karena jumlah kunci aktif di cache tidak bertambah.
+    solution: |
+      class _Node:
+          def __init__(self, kunci=None, nilai=None):
+              self.kunci = kunci
+              self.nilai = nilai
+              self.prev = None
+              self.next = None
+
+      class LRUCache:
+          def __init__(self, kapasitas):
+              if isinstance(kapasitas, bool) or not isinstance(kapasitas, int) or kapasitas < 1:
+                  raise ValueError("Kapasitas minimal 1")
+              self._kapasitas = kapasitas
+              self._peta = {}
+              self._head = _Node()
+              self._tail = _Node()
+              self._head.next = self._tail
+              self._tail.prev = self._head
+
+          @property
+          def kapasitas(self):
+              return self._kapasitas
+
+          def _lepas(self, node):
+              node.prev.next = node.next
+              node.next.prev = node.prev
+
+          def _taruh_depan(self, node):
+              pertama = self._head.next
+              self._head.next = node
+              node.prev = self._head
+              node.next = pertama
+              pertama.prev = node
+
+          def get(self, kunci):
+              node = self._peta.get(kunci)
+              if node is None:
+                  return None
+              self._lepas(node)
+              self._taruh_depan(node)
+              return node.nilai
+
+          def put(self, kunci, nilai):
+              node = self._peta.get(kunci)
+              if node is not None:
+                  node.nilai = nilai
+                  self._lepas(node)
+                  self._taruh_depan(node)
+                  return
+              if len(self._peta) == self._kapasitas:
+                  lama = self._tail.prev
+                  self._lepas(lama)
+                  del self._peta[lama.kunci]
+              baru = _Node(kunci, nilai)
+              self._peta[kunci] = baru
+              self._taruh_depan(baru)
+  - id: py-oop-12-02
+    instruction: |
+      Perluas `LRUCache` dengan metrik `hits`, `misses`, `hit_rate()`, `__len__()`, dan pencatat `langkah_terakhir` untuk membuktikan operasi `get()`/`put()` berjalan $O(1)$ murni (`<= 5` langkah pointer per operasi).
+
+      **Contoh serupa:**
+      ```python
+      hits, misses = 3, 1
+      rasio = round(hits / (hits + misses), 2) if (hits + misses) > 0 else 0.0
+      print(rasio)
+      ```
+      Output:
+      ```text
+      0.75
+      ```
+
+      **Langkah:**
+      1. Di `__init__`, inisialisasi `self.hits = 0`, `self.misses = 0`, dan `self.langkah_terakhir = 0`.
+      2. Pada tiap pemanggilan `get()` dan `put()`: hitung operasi akses/pointer (mis. 1 untuk akses map + 1 per lepas/taruh pointer, selalu `<= 4` untuk $O(1)$, tidak pernah menelusuri seluruh rantai/list).
+      3. Naikkan `self.hits += 1` bila `get` ketemu, atau `self.misses += 1` bila `get` miss.
+      4. `hit_rate(self)` mengembalikan `round(self.hits / total, 2)` (atau `0.0` bila belum ada `get`); `__len__(self)` mengembalikan `len(self._peta)`.
+    starter: |
+      class _Node:
+          def __init__(self, kunci=None, nilai=None):
+              self.kunci = kunci
+              self.nilai = nilai
+              self.prev = None
+              self.next = None
+
+      class LRUCache:
+          def __init__(self, kapasitas):
+              # Siapkan kapasitas, _peta, sentinel _head/_tail, hits, misses, langkah_terakhir
+              pass
+
+          # Implementasikan get, put, hit_rate(), dan __len__() dengan operasi pointer O(1)
+    check:
+      type: custom
+      code: |
+        ((lambda cls: __import__("builtins").all([(c := cls(50)) or True, c.hit_rate() == 0.0, len(c) == 0, (maks := 0) or True, [((c.put(f"k{i}", i), maks := max(maks, c.langkah_terakhir)) if i % 2 == 0 else (c.get(f"k{i - 1}"), maks := max(maks, c.langkah_terakhir))) for i in range(500)] or True, len(c) == 50, 1 <= maks <= 5, c.hits > 0, c.get("hilang") is None, c.misses == 1, 0.0 < c.hit_rate() <= 1.0]))(LRUCache), "LRUCache harus melacak hits, misses, hit_rate(), __len__(), dan menyelesaikan tiap operasi dalam <= 5 langkah pointer O(1)")
+    hints:
+      - |
+        Setiap `get()` melakukan 1 akses dict (dan jika hit, 2 manipulasi pointer tetap = 3 langkah), sedangkan `put()` paling banyak 1 lepas ekor + 1 sisip depan = 3–4 langkah konstan.
+      - |
+        Hindari memanggil `list.remove(...)` atau menelusuri node di dalam `get`/`put` karena akan melebihi batas $O(1)$.
+      - |
+        Pastikan `hit_rate()` aman saat `self.hits + self.misses == 0` dengan mengembalikan `0.0`.
+    solution: |
+      class _Node:
+          def __init__(self, kunci=None, nilai=None):
+              self.kunci = kunci
+              self.nilai = nilai
+              self.prev = None
+              self.next = None
+
+      class LRUCache:
+          def __init__(self, kapasitas):
+              if isinstance(kapasitas, bool) or not isinstance(kapasitas, int) or kapasitas < 1:
+                  raise ValueError("Kapasitas minimal 1")
+              self._kapasitas = kapasitas
+              self._peta = {}
+              self._head = _Node()
+              self._tail = _Node()
+              self._head.next = self._tail
+              self._tail.prev = self._head
+              self.hits = 0
+              self.misses = 0
+              self.langkah_terakhir = 0
+
+          def __len__(self):
+              return len(self._peta)
+
+          def hit_rate(self):
+              total = self.hits + self.misses
+              return round(self.hits / total, 2) if total > 0 else 0.0
+
+          def _lepas(self, node):
+              node.prev.next = node.next
+              node.next.prev = node.prev
+
+          def _taruh_depan(self, node):
+              pertama = self._head.next
+              self._head.next = node
+              node.prev = self._head
+              node.next = pertama
+              pertama.prev = node
+
+          def get(self, kunci):
+              node = self._peta.get(kunci)
+              if node is None:
+                  self.misses += 1
+                  self.langkah_terakhir = 1
+                  return None
+              self._lepas(node)
+              self._taruh_depan(node)
+              self.hits += 1
+              self.langkah_terakhir = 3
+              return node.nilai
+
+          def put(self, kunci, nilai):
+              node = self._peta.get(kunci)
+              if node is not None:
+                  node.nilai = nilai
+                  self._lepas(node)
+                  self._taruh_depan(node)
+                  self.langkah_terakhir = 3
+                  return
+              langkah = 2
+              if len(self._peta) == self._kapasitas:
+                  lama = self._tail.prev
+                  self._lepas(lama)
+                  del self._peta[lama.kunci]
+                  langkah += 2
+              baru = _Node(kunci, nilai)
+              self._peta[kunci] = baru
+              self._taruh_depan(baru)
+              self.langkah_terakhir = langkah
+  - id: py-oop-12-03
+    instruction: |
+      Rangkai `IndeksProdukCepat` yang membaca dataset terpasang read-only `"penjualan.csv"` (melewati baris cacat & duplikat), mengindeks omzet per produk, melayani query memakai `LRUCache`, mencatat riwayat pencarian dengan `Stack` (`undo_cari()`), dan mengekspor snapshot ke file JSON baru `"laporan_cache.json"`.
+
+      **Contoh serupa:**
+      ```python
+      import json
+
+      snapshot = {"jumlah_produk": 2, "hits": 1, "misses": 2}
+      with open("contoh_snapshot.json", "w", encoding="utf-8") as f:
+          json.dump(snapshot, f, indent=2)
+      print(json.load(open("contoh_snapshot.json", "r", encoding="utf-8"))["hits"])
+      ```
+      Output:
+      ```text
+      1
+      ```
+
+      **Langkah:**
+      1. Sertakan `LRUCache`. Di `IndeksProdukCepat(csv_file, kapasitas_cache=3)`, baca `csv_file` (`"r"`, `encoding="utf-8"`, `newline=""`) dengan `csv.DictReader`.
+      2. Lewati baris kosong, `transaksi_id` duplikat, `jumlah <= 0`, atau `harga_satuan` tak valid (bersihkan `"Rp"`, `"."`, spasi). Kumpulkan tiap produk bersih (`.strip().title()`) ke dictionary `self._indeks` berisi `{"total_unit": int, "total_omzet": int}`.
+      3. `cari_produk(self, nama)`: normalkan `kunci = nama.strip().title()`; catat `kunci` ke `self._riwayat` (`list`/stack). Cek `self._cache.get(kunci)`: bila `None`, cari di `self._indeks` dan jika ketemu simpan ke `self._cache.put(kunci, data)`, lalu kembalikan data produk (atau `None`).
+      4. `undo_cari(self)`: cabut query terakhir dari `self._riwayat` (`pop()`, atau `None` jika kosong).
+      5. `ekspor_laporan(self, json_keluar)`: tulis dictionary `{"jumlah_produk": len(self._indeks), "hits": self._cache.hits, "misses": self._cache.misses, "isi_produk": self._indeks}` ke `json_keluar` (file baru, bukan menimpa CSV!).
+    starter: |
+      import csv
+      import json
+
+      class _Node:
+          def __init__(self, kunci=None, nilai=None):
+              self.kunci, self.nilai = kunci, nilai
+              self.prev = self.next = None
+
+      class LRUCache:
+          # Implementasikan LRUCache (kapasitas, hits, misses, get, put)
+          pass
+
+      class IndeksProdukCepat:
+          def __init__(self, csv_file, kapasitas_cache=3):
+              # Baca csv_file (read-only), bangun self._indeks, self._cache, dan stack self._riwayat
+              pass
+
+          # Implementasikan cari_produk(nama), undo_cari(), dan ekspor_laporan(json_keluar)
+    check:
+      type: custom
+      code: |
+        ((lambda cls, os, json: __import__("builtins").all([(idx := cls("penjualan.csv", kapasitas_cache=3)) or True, len(idx._indeks) == 7, idx.cari_produk("pulpen") == {"total_unit": 30, "total_omzet": 150000}, idx.cari_produk(" notebook ") == {"total_unit": 18, "total_omzet": 450000}, idx.cari_produk("Pulpen") == {"total_unit": 30, "total_omzet": 150000}, idx._cache.hits == 1 and idx._cache.misses == 2, idx.cari_produk("Mouse") == {"total_unit": 7, "total_omzet": 595000}, idx.cari_produk("Keyboard") == {"total_unit": 5, "total_omzet": 875000}, idx.cari_produk("notebook") == {"total_unit": 18, "total_omzet": 450000}, idx._cache.misses == 5, idx.undo_cari() == "Notebook", idx.undo_cari() == "Keyboard", idx.cari_produk("TidakAda") is None, idx.ekspor_laporan("laporan_cache.json") or True, os.path.exists("laporan_cache.json"), (snap := json.load(open("laporan_cache.json", "r", encoding="utf-8")))["jumlah_produk"] == 7 and snap["hits"] == 1 and snap["isi_produk"]["Keyboard"]["total_omzet"] == 875000]))(IndeksProdukCepat, __import__("os"), __import__("json")), "IndeksProdukCepat harus memuat penjualan.csv dengan bersih, melayani query lewat LRUCache + Stack riwayat, dan mengekspor JSON baru")
+    hints:
+      - |
+        Karena kapasitas cache `3`, urutan query `Pulpen -> Notebook -> Pulpen -> Mouse -> Keyboard` membuat `Notebook` (paling lama tidak dipakai setelah `Pulpen` disegarkan oleh hit!) tergusur saat `Keyboard` masuk.
+      - |
+        Selalu normalkan kunci pencarian dengan `nama.strip().title()` sebelum memeriksa `self._cache` dan `self._indeks`.
+      - |
+        Gunakan mode `"w"` hanya untuk `json_keluar` (mis. `"laporan_cache.json"`); `"penjualan.csv"` hanya dibuka dengan mode `"r"`.
+    solution: |
+      import csv
+      import json
+
+      class _Node:
+          def __init__(self, kunci=None, nilai=None):
+              self.kunci = kunci
+              self.nilai = nilai
+              self.prev = None
+              self.next = None
+
+      class LRUCache:
+          def __init__(self, kapasitas):
+              self._kapasitas = kapasitas
+              self._peta = {}
+              self._head = _Node()
+              self._tail = _Node()
+              self._head.next = self._tail
+              self._tail.prev = self._head
+              self.hits = 0
+              self.misses = 0
+
+          def _lepas(self, node):
+              node.prev.next = node.next
+              node.next.prev = node.prev
+
+          def _taruh_depan(self, node):
+              pertama = self._head.next
+              self._head.next = node
+              node.prev = self._head
+              node.next = pertama
+              pertama.prev = node
+
+          def get(self, kunci):
+              node = self._peta.get(kunci)
+              if node is None:
+                  self.misses += 1
+                  return None
+              self._lepas(node)
+              self._taruh_depan(node)
+              self.hits += 1
+              return node.nilai
+
+          def put(self, kunci, nilai):
+              node = self._peta.get(kunci)
+              if node is not None:
+                  node.nilai = nilai
+                  self._lepas(node)
+                  self._taruh_depan(node)
+                  return
+              if len(self._peta) == self._kapasitas:
+                  lama = self._tail.prev
+                  self._lepas(lama)
+                  del self._peta[lama.kunci]
+              baru = _Node(kunci, nilai)
+              self._peta[kunci] = baru
+              self._taruh_depan(baru)
+
+      class IndeksProdukCepat:
+          def __init__(self, csv_file, kapasitas_cache=3):
+              self._indeks = {}
+              self._cache = LRUCache(kapasitas_cache)
+              self._riwayat = []
+              seen_id = set()
+              with open(csv_file, "r", encoding="utf-8", newline="") as f:
+                  for baris in csv.DictReader(f):
+                      if not baris:
+                          continue
+                      tid = (baris.get("transaksi_id") or "").strip()
+                      if not tid or tid in seen_id:
+                          continue
+                      seen_id.add(tid)
+                      harga_teks = (baris.get("harga_satuan") or "").replace("Rp", "").replace(".", "").strip()
+                      try:
+                          qty = int((baris.get("jumlah") or "").strip())
+                          harga = int(harga_teks)
+                      except ValueError:
+                          continue
+                      if qty <= 0 or harga <= 0:
+                          continue
+                      prod = (baris.get("produk") or "").strip().title()
+                      entri = self._indeks.setdefault(prod, {"total_unit": 0, "total_omzet": 0})
+                      entri["total_unit"] += qty
+                      entri["total_omzet"] += qty * harga
+
+          def cari_produk(self, nama):
+              kunci = nama.strip().title()
+              self._riwayat.append(kunci)
+              hasil = self._cache.get(kunci)
+              if hasil is not None:
+                  return hasil
+              hasil = self._indeks.get(kunci)
+              if hasil is not None:
+                  self._cache.put(kunci, hasil)
+              return hasil
+
+          def undo_cari(self):
+              return self._riwayat.pop() if self._riwayat else None
+
+          def ekspor_laporan(self, json_keluar):
+              laporan = {
+                  "jumlah_produk": len(self._indeks),
+                  "hits": self._cache.hits,
+                  "misses": self._cache.misses,
+                  "isi_produk": self._indeks,
+              }
+              with open(json_keluar, "w", encoding="utf-8") as f:
+                  json.dump(laporan, f, indent=2)
+              return laporan
+---
+
+# Proyek Akhir: Mini Cache & Indeks Data
+
+Di proyek akhir Kursus 3 ini kamu menyatukan konsep OOP (enkapsulasi `@property`, komposisi, *dunder methods*) dengan struktur data (*Doubly Linked List*, *Hash Table*/`dict`, dan *Stack*) untuk membangun **mini *LRU Cache* (*Least Recently Used*)** serta indeks agregasi dataset `penjualan.csv`.
+
+**Arsitektur komposit $O(1)$:** Mencari kunci di *Doubly Linked List* saja butuh $O(n)$, sementara `dict` biasa tidak mencatat urutan pemakaian paling lama. Dengan menyimpan referensi node dua arah di dalam `dict`, akses `get()` dan `put()` berjalan dalam $O(1)$ langkah pointer konstan: dua node *sentinel* (`head` dan `tail`) menjaga batas rantai agar pelepas/penyisipan selalu bebas cabang khusus.
+
+**Audit kualitas & dataset terpasang:** Ketika dihubungkan dengan dataset baca-saja `penjualan.csv`, pipeline pembersihan menyaring baris cacat lebih dulu, lalu `LRUCache` melacak statistik *hit/miss* dan mengekspor ringkasan ke file JSON baru.
+
+```python
+import csv
+
+unik = set()
+with open("penjualan.csv", "r", encoding="utf-8", newline="") as f:
+    for r in csv.DictReader(f):
+        tid = (r.get("transaksi_id") or "").strip()
+        if tid and tid not in unik:
+            unik.add(tid)
+print("ID transaksi unik:", len(unik))
+```
+
+**Output:**
+```text
+ID transaksi unik: 23
+```
+
+**Kesalahan umum:** Mencoba menyimpan urutan pemakaian dengan `list.remove(kunci)` saat *cache hit* menurunkan kinerja dari $O(1)$ menjadi $O(n)$ karena menggeser isi list. Gunakan kombinasi `dict` + simpul dua arah agar penggeseran urutan tetap konstan.

@@ -1,0 +1,387 @@
+---
+course: oop-struktur-data
+chapter: 8
+slug: singly-linked-list
+title: Singly Linked List (Node dan Traversal)
+exercises:
+  - id: py-oop-08-01
+    instruction: |
+      Lengkapi `Node` dan `SinglyLinkedList` dengan penyisipan kepala `prepend(data)` ($O(1)$), `__len__()`, dan `to_list()` menggunakan rantai pointer `.next`.
+
+      **Contoh serupa:**
+      ```python
+      class Kotak:
+          def __init__(self, isi, next=None):
+              self.isi = isi
+              self.next = next
+
+      n2 = Kotak("B")
+      n1 = Kotak("A", n2)
+      print(n1.isi, n1.next.isi)
+      ```
+      Output:
+      ```text
+      A B
+      ```
+
+      **Langkah:**
+      1. `Node(data, next=None)`: simpan atribut `self.data = data` dan `self.next = next`.
+      2. `SinglyLinkedList.__init__`: mulai dengan `self.head = None`.
+      3. `prepend(self, data)`: buat `Node(data, self.head)` dan arahkan `self.head` ke node baru itu.
+      4. `to_list(self)` dan `__len__(self)`: telusuri mulai `curr = self.head` selama `curr is not None` sambil melangkah `curr = curr.next`.
+    starter: |
+      class Node:
+          def __init__(self, data, next=None):
+              self.data = data
+              self.next = next
+
+      class SinglyLinkedList:
+          def __init__(self):
+              self.head = None
+
+          # Implementasikan prepend(data), to_list(), dan __len__()
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(ll := SinglyLinkedList()) or True, ll.head is None, len(ll) == 0, ll.to_list() == [], ll.prepend(10) or True, ll.prepend(20) or True, ll.prepend(30) or True, isinstance(ll.head, Node), ll.head.data == 30, ll.head.next.data == 20, ll.head.next.next.data == 10, ll.head.next.next.next is None, len(ll) == 3, ll.to_list() == [30, 20, 10]]), "SinglyLinkedList harus merangkai Node lewat head/.next pada prepend, __len__, dan to_list")
+    hints:
+      - |
+        Di `prepend(self, data)`, satu baris `self.head = Node(data, self.head)` sudah menyambungkan node baru di depan kepala lama.
+      - |
+        Untuk `to_list(self)`, tulis `hasil = []`, `curr = self.head`, lalu `while curr is not None: hasil.append(curr.data); curr = curr.next`.
+      - |
+        Method `__len__(self)` bisa menelusuri rantai node (atau menjaga atribut penghitung tiap `prepend`).
+    solution: |
+      class Node:
+          def __init__(self, data, next=None):
+              self.data = data
+              self.next = next
+
+      class SinglyLinkedList:
+          def __init__(self):
+              self.head = None
+
+          def prepend(self, data):
+              self.head = Node(data, self.head)
+
+          def to_list(self):
+              hasil = []
+              curr = self.head
+              while curr is not None:
+                  hasil.append(curr.data)
+                  curr = curr.next
+              return hasil
+
+          def __len__(self):
+              hitung = 0
+              curr = self.head
+              while curr is not None:
+                  hitung += 1
+                  curr = curr.next
+              return hitung
+  - id: py-oop-08-02
+    instruction: |
+      Kembangkan `Node` dan `SinglyLinkedList` dengan `append(data)` (menambah ke ekor rantai) serta `find_with_steps(target)` yang mengembalikan `(bool_ketemu, jumlah_node_dikunjungi)`.
+
+      **Contoh serupa:**
+      ```python
+      class Simpul:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      def hitung_posisi(head, target):
+          langkah = 0
+          curr = head
+          while curr is not None:
+              langkah += 1
+              if curr.val == target:
+                  return True, langkah
+              curr = curr.next
+          return False, langkah
+
+      rantai = Simpul(10, Simpul(20))
+      print(hitung_posisi(rantai, 20), hitung_posisi(rantai, 99))
+      ```
+      Output:
+      ```text
+      (True, 2) (False, 2)
+      ```
+
+      **Langkah:**
+      1. Buat `Node(data, next=None)` dan `SinglyLinkedList` dengan `self.head = None` serta `to_list()`.
+      2. `append(self, data)`: jika `self.head is None`, pasang `Node(data)` sebagai `head`; jika tidak, berjalan hingga node terakhir (`curr.next is not None`), lalu sambungkan `curr.next = Node(data)`.
+      3. `find_with_steps(self, target)`: berjalan mulai `self.head`, tambah `langkah += 1` tiap mengunjungi node; kembalikan `(True, langkah)` saat `curr.data == target`, atau `(False, langkah)` bila habis.
+    starter: |
+      class Node:
+          def __init__(self, data, next=None):
+              self.data = data
+              self.next = next
+
+      class SinglyLinkedList:
+          def __init__(self):
+              self.head = None
+
+          # Implementasikan append(data), to_list(), dan find_with_steps(target)
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(ll := SinglyLinkedList()) or True, ll.find_with_steps("A") == (False, 0), ll.append("A") or True, ll.append("B") or True, ll.append("C") or True, isinstance(ll.head, Node), ll.head.data == "A", ll.head.next.next.data == "C", ll.to_list() == ["A", "B", "C"], ll.find_with_steps("A") == (True, 1), ll.find_with_steps("B") == (True, 2), ll.find_with_steps("Z") == (False, 3)]), "Pastikan append menambah ke ekor rantai Node dan find_with_steps menghitung node yang dikunjungi")
+    hints:
+      - |
+        Di `append`, hentikan loop pada `while curr.next is not None:` (bukan `while curr is not None:`) agar kamu masih memegang node terakhir untuk mengubah `curr.next`.
+      - |
+        Di `find_with_steps`, naikkan `langkah += 1` setiap masuk ke tubuh loop `while curr is not None:`.
+      - |
+        Saat `curr.data == target`, langsung `return True, langkah`.
+    solution: |
+      class Node:
+          def __init__(self, data, next=None):
+              self.data = data
+              self.next = next
+
+      class SinglyLinkedList:
+          def __init__(self):
+              self.head = None
+
+          def append(self, data):
+              baru = Node(data)
+              if self.head is None:
+                  self.head = baru
+                  return
+              curr = self.head
+              while curr.next is not None:
+                  curr = curr.next
+              curr.next = baru
+
+          def to_list(self):
+              hasil = []
+              curr = self.head
+              while curr is not None:
+                  hasil.append(curr.data)
+                  curr = curr.next
+              return hasil
+
+          def find_with_steps(self, target):
+              langkah = 0
+              curr = self.head
+              while curr is not None:
+                  langkah += 1
+                  if curr.data == target:
+                      return True, langkah
+                  curr = curr.next
+              return False, langkah
+  - id: py-oop-08-03
+    instruction: |
+      Tambahkan method `remove(target)` pada `SinglyLinkedList` untuk memutus kemunculan pertama `target` (baik di kepala, tengah, maupun ekor) dan mengembalikan `True` jika terhapus atau `False` jika tidak ada.
+
+      **Contoh serupa:**
+      ```python
+      class Simpul:
+          def __init__(self, data, next=None):
+              self.data = data
+              self.next = next
+
+      def hapus_kepala(head):
+          return head.next if head is not None else None
+
+      baru = hapus_kepala(Simpul(1, Simpul(2)))
+      print(baru.data)
+      ```
+      Output:
+      ```text
+      2
+      ```
+
+      **Langkah:**
+      1. Sertakan `Node`, `SinglyLinkedList.__init__`, `append(data)`, dan `to_list()`.
+      2. Di `remove(self, target)`: jika `self.head is None`, kembalikan `False`.
+      3. Jika `self.head.data == target`, geser `self.head = self.head.next` lalu kembalikan `True`.
+      4. Jika bukan di kepala, lacak `prev = self.head` dan `curr = self.head.next`; saat `curr.data == target`, sambungkan `prev.next = curr.next` lalu kembalikan `True`.
+    starter: |
+      class Node:
+          def __init__(self, data, next=None):
+              self.data = data
+              self.next = next
+
+      class SinglyLinkedList:
+          def __init__(self):
+              self.head = None
+
+          # Sediakan append(data), to_list(), dan remove(target) -> bool
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(ll := SinglyLinkedList()) or True, ll.remove(1) is False, [ll.append(x) for x in [10, 20, 30, 40]] or True, ll.remove(20) is True, ll.to_list() == [10, 30, 40], ll.remove(10) is True, ll.head.data == 30, ll.to_list() == [30, 40], ll.remove(40) is True, ll.to_list() == [30], ll.remove(99) is False, ll.remove(30) is True, ll.head is None, ll.to_list() == []]), "remove() harus menghapus node di kepala, tengah, maupun ekor serta mengembalikan False jika tidak ditemukan")
+    hints:
+      - |
+        Tangani kasus khusus `self.head is None` terlebih dahulu, lalu kasus `self.head.data == target` sebelum masuk ke loop dua pointer `prev`/`curr`.
+      - |
+        Di dalam `while curr is not None:`, jika `curr.data == target`, tulis `prev.next = curr.next` dan `return True`.
+      - |
+        Jangan lupa menggeser kedua pointer di setiap iterasi gagal: `prev = curr` dan `curr = curr.next`.
+    solution: |
+      class Node:
+          def __init__(self, data, next=None):
+              self.data = data
+              self.next = next
+
+      class SinglyLinkedList:
+          def __init__(self):
+              self.head = None
+
+          def append(self, data):
+              baru = Node(data)
+              if self.head is None:
+                  self.head = baru
+                  return
+              curr = self.head
+              while curr.next is not None:
+                  curr = curr.next
+              curr.next = baru
+
+          def to_list(self):
+              hasil = []
+              curr = self.head
+              while curr is not None:
+                  hasil.append(curr.data)
+                  curr = curr.next
+              return hasil
+
+          def remove(self, target):
+              if self.head is None:
+                  return False
+              if self.head.data == target:
+                  self.head = self.head.next
+                  return True
+              prev = self.head
+              curr = self.head.next
+              while curr is not None:
+                  if curr.data == target:
+                      prev.next = curr.next
+                      return True
+                  prev = curr
+                  curr = curr.next
+              return False
+  - id: py-oop-08-04
+    instruction: |
+      Buat fungsi `balik_linked_list(ll)` untuk membalik arah seluruh pointer `.next` pada `SinglyLinkedList` secara *in-place* (menggunakan kembali objek `Node` yang ada, tanpa membangun node baru dari list).
+
+      **Contoh serupa:**
+      ```python
+      class Simpul:
+          def __init__(self, data, next=None):
+              self.data = data
+              self.next = next
+
+      a, b = Simpul(1), Simpul(2)
+      a.next = b
+      b.next = a
+      a.next = None
+      print(b.data, b.next.data)
+      ```
+      Output:
+      ```text
+      2 1
+      ```
+
+      **Langkah:**
+      1. Sertakan `Node` dan `SinglyLinkedList` (`append`, `to_list`).
+      2. Di `balik_linked_list(ll)`: siapkan dua pointer `prev = None` dan `curr = ll.head`.
+      3. Selama `curr is not None`: simpan `lanjut = curr.next` sebelum membalik `curr.next = prev`, lalu geser `prev = curr` dan `curr = lanjut`.
+      4. Setelah loop selesai, arahkan `ll.head = prev` dan kembalikan `ll`.
+    starter: |
+      class Node:
+          def __init__(self, data, next=None):
+              self.data = data
+              self.next = next
+
+      class SinglyLinkedList:
+          def __init__(self):
+              self.head = None
+
+          # Sediakan append(data) dan to_list()
+
+      def balik_linked_list(ll):
+          # Balik pointer next tiap Node secara in-place dan perbarui ll.head
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(balik_linked_list), (ll := SinglyLinkedList()) or True, [ll.append(x) for x in [1, 2, 3]] or True, (kepala_lama := ll.head) or True, (ekor_lama := ll.head.next.next) or True, balik_linked_list(ll) is ll, ll.to_list() == [3, 2, 1], ll.head is ekor_lama, ll.head.next.next is kepala_lama, (kosong := SinglyLinkedList()) or True, balik_linked_list(kosong).to_list() == []]), "balik_linked_list harus membalik arah pointer Node secara in-place tanpa mengganti objek Node")
+    hints:
+      - |
+        Kamu wajib menyimpan `lanjut = curr.next` lebih dulu sebelum menimpa `curr.next = prev`, jika tidak rantai node berikutnya akan terputus.
+      - |
+        Setelah menggeser `prev = curr` dan `curr = lanjut`, ketika loop berakhir `prev` menunjuk ke ekor lama yang kini menjadi `head` baru.
+      - |
+        Jangan membuat `Node` baru; cukup putar referensi `.next` tiap node asal.
+    solution: |
+      class Node:
+          def __init__(self, data, next=None):
+              self.data = data
+              self.next = next
+
+      class SinglyLinkedList:
+          def __init__(self):
+              self.head = None
+
+          def append(self, data):
+              baru = Node(data)
+              if self.head is None:
+                  self.head = baru
+                  return
+              curr = self.head
+              while curr.next is not None:
+                  curr = curr.next
+              curr.next = baru
+
+          def to_list(self):
+              hasil = []
+              curr = self.head
+              while curr is not None:
+                  hasil.append(curr.data)
+                  curr = curr.next
+              return hasil
+
+      def balik_linked_list(ll):
+          prev = None
+          curr = ll.head
+          while curr is not None:
+              lanjut = curr.next
+              curr.next = prev
+              prev = curr
+              curr = lanjut
+          ll.head = prev
+          return ll
+---
+
+# Singly Linked List (Node dan Traversal)
+
+Berbeda dari `list` yang menyimpan seluruh elemennya di satu blok memori bersebelahan, ***Singly Linked List*** menyusun data dari simpul-simpul terpisah (`Node`) yang saling tertaut satu arah. Setiap objek `Node` hanya memegang dua hal: nilai yang disimpan (`data`) dan referensi pointer ke simpul berikutnya (`next`, bernilai `None` pada simpul paling ujung).
+
+**`head`, `prepend`, dan `append`:** `SinglyLinkedList` cukup menyimpan satu penunjuk awal bernama `head`. Menyisipkan simpul baru di kepala (`prepend`) hanya membuat `Node(data, self.head)` lalu memindahkan `self.head` dalam $O(1)$ langkah tanpa menggeser elemen lain, sedangkan menambah ke ekor (`append`) atau mencari elemen perlu menelusuri rantai pointer satu per satu (`curr = curr.next`) dalam $O(n)$ langkah.
+
+**Traversal dan manipulasi pointer:** Menghapus simpul tengah atau membalik arah urutan bekerja cukup dengan mengarahkan ulang `.next` milik node terkait (`prev.next = curr.next`) tanpa perlu menggeser sisa elemen di memori.
+
+```python
+class Node:
+    def __init__(self, data, next=None):
+        self.data = data
+        self.next = next
+
+head = Node("Log-3", Node("Log-2", Node("Log-1")))
+curr = head
+while curr is not None:
+    print(curr.data)
+    curr = curr.next
+```
+
+**Output:**
+```text
+Log-3
+Log-2
+Log-1
+```
+
+**Kesalahan umum:** Menulis `curr.next = prev` sebelum menyimpan `lanjut = curr.next` membuat sisa rantai node hilang dari jangkauan selamanya. Selalu amankan referensi simpul berikutnya terlebih dahulu sebelum memutus atau membalik pointer.

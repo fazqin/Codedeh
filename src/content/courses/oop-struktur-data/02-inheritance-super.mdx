@@ -1,0 +1,258 @@
+---
+course: oop-struktur-data
+chapter: 2
+slug: inheritance-super
+title: Inheritance dan super()
+exercises:
+  - id: py-oop-02-01
+    instruction: |
+      Buat hierarki class `EntitasData` dan subclass `PelangganVIP(EntitasData)` menggunakan `super().__init__()` serta *method overriding* pada `ringkas()`.
+
+      **Contoh serupa:**
+      ```python
+      class Pegawai:
+          def __init__(self, nama, divisi):
+              self.nama = nama
+              self.divisi = divisi
+
+          def label(self):
+              return f"{self.nama} [{self.divisi}]"
+
+      class Manajer(Pegawai):
+          def __init__(self, nama, divisi, tim):
+              super().__init__(nama, divisi)
+              self.tim = tim
+
+          def label(self):
+              return f"{super().label()} - Tim {self.tim}"
+
+      m = Manajer("Deni", "Data", 5)
+      print(m.label(), isinstance(m, Pegawai))
+      ```
+      Output:
+      ```text
+      Deni [Data] - Tim 5 True
+      ```
+
+      **Langkah:**
+      1. Buat class induk `EntitasData` dengan `__init__(self, nama, aktif=True)` menyimpan `self.nama` dan `self.aktif`, serta method `ringkas(self)` mengembalikan `f"{self.nama} (aktif={self.aktif})"`.
+      2. Buat subclass `PelangganVIP(EntitasData)` dengan `__init__(self, nama, diskon_persen, aktif=True)` yang memanggil `super().__init__(nama, aktif)` dan menyimpan `self.diskon_persen = diskon_persen`.
+      3. Override `ringkas(self)` di `PelangganVIP` untuk mengembalikan `f"{super().ringkas()} [VIP {self.diskon_persen}%]"`.
+    starter: |
+      class EntitasData:
+          def __init__(self, nama, aktif=True):
+              self.nama = ___
+              self.aktif = ___
+
+          def ringkas(self):
+              return ___
+
+      class PelangganVIP(___):
+          def __init__(self, nama, diskon_persen, aktif=True):
+              # Panggil super().__init__(...) dan simpan diskon_persen
+              ___
+
+          def ringkas(self):
+              # Override memakai super().ringkas()
+              ___
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([issubclass(PelangganVIP, EntitasData), (e := EntitasData("Bima")) or True, e.ringkas() == "Bima (aktif=True)", (v := PelangganVIP("Alya", 15)) or True, isinstance(v, EntitasData), v.aktif is True, v.diskon_persen == 15, v.ringkas() == "Alya (aktif=True) [VIP 15%]", PelangganVIP("Citra", 10, aktif=False).ringkas() == "Citra (aktif=False) [VIP 10%]"]), "Pastikan PelangganVIP mewarisi EntitasData, memanggil super().__init__, dan meng-override ringkas()")
+    hints:
+      - |
+        Tuliskan `class PelangganVIP(EntitasData):` untuk mewarisi `EntitasData`.
+      - |
+        Di dalam `__init__` milik `PelangganVIP`, panggil `super().__init__(nama, aktif)` lalu tetapkan `self.diskon_persen = diskon_persen`.
+      - |
+        Pada method `ringkas(self)` di `PelangganVIP`, gabungkan `super().ringkas()` menjadi `f"{super().ringkas()} [VIP {self.diskon_persen}%]"`.
+    solution: |
+      class EntitasData:
+          def __init__(self, nama, aktif=True):
+              self.nama = nama
+              self.aktif = aktif
+
+          def ringkas(self):
+              return f"{self.nama} (aktif={self.aktif})"
+
+      class PelangganVIP(EntitasData):
+          def __init__(self, nama, diskon_persen, aktif=True):
+              super().__init__(nama, aktif)
+              self.diskon_persen = diskon_persen
+
+          def ringkas(self):
+              return f"{super().ringkas()} [VIP {self.diskon_persen}%]"
+  - id: py-oop-02-02
+    instruction: |
+      Buat `AkunPengguna` dan subclass `AdminSistem(AkunPengguna)` yang memperluas hasil method induk `hak_akses()` melalui `super().hak_akses()` tanpa memutasi hasil induk.
+
+      **Contoh serupa:**
+      ```python
+      class ModulDasar:
+          def fitur(self):
+              return ["lihat"]
+
+      class ModulPro(ModulDasar):
+          def fitur(self):
+              return super().fitur() + ["ekspor", "audit"]
+
+      print(ModulDasar().fitur(), ModulPro().fitur())
+      ```
+      Output:
+      ```text
+      ['lihat'] ['lihat', 'ekspor', 'audit']
+      ```
+
+      **Langkah:**
+      1. Class `AkunPengguna`: `__init__(self, username)` menyimpan `self.username`, dan method `hak_akses(self)` mengembalikan list baru `["baca"]`.
+      2. Class `AdminSistem(AkunPengguna)`: override `hak_akses(self)` untuk mengembalikan `super().hak_akses() + ["tulis", "hapus"]`.
+    starter: |
+      class AkunPengguna:
+          # Simpan self.username di __init__ dan buat hak_akses() -> ["baca"]
+          pass
+
+      class AdminSistem(AkunPengguna):
+          # Override hak_akses() memakai super().hak_akses() + ["tulis", "hapus"]
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([issubclass(AdminSistem, AkunPengguna), (u := AkunPengguna("bima")) or True, (a := AdminSistem("alya")) or True, a.username == "alya", u.hak_akses() == ["baca"], a.hak_akses() == ["baca", "tulis", "hapus"], u.hak_akses() == ["baca"]]), "AdminSistem harus mewarisi AkunPengguna dan mengembalikan ['baca', 'tulis', 'hapus'] lewat super().hak_akses()")
+    hints:
+      - |
+        Di `AkunPengguna.hak_akses(self)`, kembalikan list baru `["baca"]`.
+      - |
+        Di `AdminSistem`, definisikan `def hak_akses(self):` tanpa perlu menulis ulang `__init__` karena sudah diwarisi.
+      - |
+        Gunakan `return super().hak_akses() + ["tulis", "hapus"]` agar list baru terbentuk rapi.
+    solution: |
+      class AkunPengguna:
+          def __init__(self, username):
+              self.username = username
+
+          def hak_akses(self):
+              return ["baca"]
+
+      class AdminSistem(AkunPengguna):
+          def hak_akses(self):
+              akses = super().hak_akses()
+              return akses + ["tulis", "hapus"]
+  - id: py-oop-02-03
+    instruction: |
+      Buat class induk `Tagihan` beserta dua subclass `TagihanPajak` dan `TagihanDiskon` yang meng-override perhitungan `total_akhir()`.
+
+      **Contoh serupa:**
+      ```python
+      class Ongkir:
+          def __init__(self, dasar):
+              self.dasar = dasar
+
+          def hitung(self):
+              return float(self.dasar)
+
+      class OngkirEkspres(Ongkir):
+          def __init__(self, dasar, tambahan):
+              super().__init__(dasar)
+              self.tambahan = tambahan
+
+          def hitung(self):
+              return round(super().hitung() + self.tambahan, 2)
+
+      print(OngkirEkspres(15000, 5000).hitung())
+      ```
+      Output:
+      ```text
+      20000.0
+      ```
+
+      **Langkah:**
+      1. `Tagihan(id_tagihan, nominal)`: simpan atribut keduanya, dan buat `total_akhir(self)` mengembalikan `round(float(self.nominal), 2)`.
+      2. `TagihanPajak(Tagihan)`: `__init__(self, id_tagihan, nominal, pajak_persen=11)` memanggil `super().__init__`, lalu `total_akhir(self)` mengembalikan `round(self.nominal * (1 + self.pajak_persen / 100), 2)`.
+      3. `TagihanDiskon(Tagihan)`: `__init__(self, id_tagihan, nominal, potongan)` memanggil `super().__init__`, lalu `total_akhir(self)` mengembalikan `round(max(0.0, self.nominal - self.potongan), 2)`.
+    starter: |
+      class Tagihan:
+          def __init__(self, id_tagihan, nominal):
+              # Simpan id_tagihan dan nominal
+              ___
+
+          def total_akhir(self):
+              ___
+
+      class TagihanPajak(Tagihan):
+          # __init__(self, id_tagihan, nominal, pajak_persen=11) dan override total_akhir()
+          pass
+
+      class TagihanDiskon(Tagihan):
+          # __init__(self, id_tagihan, nominal, potongan) dan override total_akhir()
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([issubclass(TagihanPajak, Tagihan), issubclass(TagihanDiskon, Tagihan), (t0 := Tagihan("T-0", 100000)) or True, (t1 := TagihanPajak("T-1", 100000)) or True, (t2 := TagihanDiskon("T-2", 50000, 15000)) or True, (t3 := TagihanDiskon("T-3", 20000, 30000)) or True, t0.total_akhir() == 100000.0, t1.total_akhir() == 111000.0, TagihanPajak("T-4", 200000, pajak_persen=10).total_akhir() == 220000.0, t2.total_akhir() == 35000.0, t3.total_akhir() == 0.0]), "Pastikan TagihanPajak dan TagihanDiskon mewarisi Tagihan dan menghitung total_akhir() dengan tepat")
+    hints:
+      - |
+        Kedua subclass cukup memanggil `super().__init__(id_tagihan, nominal)` untuk mewarisi dua atribut awal.
+      - |
+        Di `TagihanPajak.total_akhir()`, pakai `round(super().total_akhir() * (1 + self.pajak_persen / 100), 2)`.
+      - |
+        Di `TagihanDiskon.total_akhir()`, pakai `max(0.0, super().total_akhir() - self.potongan)` agar hasil tidak pernah negatif.
+    solution: |
+      class Tagihan:
+          def __init__(self, id_tagihan, nominal):
+              self.id_tagihan = id_tagihan
+              self.nominal = nominal
+
+          def total_akhir(self):
+              return round(float(self.nominal), 2)
+
+      class TagihanPajak(Tagihan):
+          def __init__(self, id_tagihan, nominal, pajak_persen=11):
+              super().__init__(id_tagihan, nominal)
+              self.pajak_persen = pajak_persen
+
+          def total_akhir(self):
+              return round(super().total_akhir() * (1 + self.pajak_persen / 100), 2)
+
+      class TagihanDiskon(Tagihan):
+          def __init__(self, id_tagihan, nominal, potongan):
+              super().__init__(id_tagihan, nominal)
+              self.potongan = potongan
+
+          def total_akhir(self):
+              return round(max(0.0, super().total_akhir() - self.potongan), 2)
+---
+
+# Inheritance dan `super()`
+
+Saat aplikasi memiliki beberapa varian entitas yang berbagi atribut serta perilaku serupa—misalnya `RekeningDasar` dan `RekeningBisnis`, atau `Tagihan` dan `TagihanPajak`—menyalin kode yang sama berulang kali ke tiap class sangat rawan memicu bug ketika ada perbaikan logika. **Inheritance** memungkinkan sebuah *subclass* mewarisi seluruh atribut dan method dari *parent class* dengan sintaks `class Anak(Induk):`.
+
+**Hubungan *is-a* dan `super()`:** Gunakan pewarisan ketika relasi antar-class memang bermakna *"adalah sejenis"* (`TagihanPajak` adalah `Tagihan`). Di runtime, kamu dapat menguji hubungan tersebut memakai `isinstance(obj, Induk)` untuk instance maupun `issubclass(Anak, Induk)` untuk class. Agar inisialisasi atribut induk serta logika dasarnya tetap berjalan tanpa perlu ditulis ulang, panggil `super().__init__(...)` maupun `super().method(...)` dari dalam subclass.
+
+**Method overriding:** Subclass dapat mengubah atau memperluas perilaku bawaan induk (*override*) cukup dengan mendefinisikan ulang method bernama sama sesuai kebutuhan khususnya, sambil tetap dapat memanggil versi induk lewat `super()`.
+
+```python
+class BarisLog:
+    def __init__(self, sumber):
+        self.sumber = sumber
+
+    def format_baris(self):
+        return f"[{self.sumber}]"
+
+class LogTransaksi(BarisLog):
+    def __init__(self, sumber, nominal):
+        super().__init__(sumber)
+        self.nominal = nominal
+
+    def format_baris(self):
+        return f"{super().format_baris()} Rp{self.nominal:,}"
+
+log = LogTransaksi("kasir", 75000)
+print(log.format_baris(), isinstance(log, BarisLog))
+```
+
+**Output:**
+```text
+[kasir] Rp75,000 True
+```
+
+**Kesalahan umum:** Menulis ulang `__init__` di subclass tanpa memanggil `super().__init__(...)` membuat atribut milik induk tidak pernah dibuat sehingga memicu `AttributeError` saat diakses oleh method warisan maupun dari luar objek.

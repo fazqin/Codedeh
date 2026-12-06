@@ -1,0 +1,304 @@
+---
+course: oop-struktur-data
+chapter: 6
+slug: stack-lifo
+title: Stack (LIFO)
+exercises:
+  - id: py-oop-06-01
+    instruction: |
+      Implementasikan class `Stack` (*Last-In, First-Out*) di atas `list` Python dengan pengaman `IndexError` saat stack kosong.
+
+      **Contoh serupa:**
+      ```python
+      class TumpukanBerkas:
+          def __init__(self):
+              self._data = []
+
+          def taruh(self, x):
+              self._data.append(x)
+
+          def ambil(self):
+              if not self._data:
+                  raise IndexError("Tumpukan kosong")
+              return self._data.pop()
+
+      t = TumpukanBerkas()
+      t.taruh("Doc1")
+      t.taruh("Doc2")
+      print(t.ambil())
+      ```
+      Output:
+      ```text
+      Doc2
+      ```
+
+      **Langkah:**
+      1. Di `__init__`, siapkan `self._items = []`.
+      2. Method `push(self, item)` menambahkan ke puncak stack (`append`), `is_empty(self)` mengembalikan boolean, dan `__len__(self)` mengembalikan jumlah elemen.
+      3. Method `pop(self)` menghapus & mengembalikan elemen puncak; jika kosong, lempar `raise IndexError("Stack kosong")`.
+      4. Method `peek(self)` melihat elemen puncak tanpa menghapusnya; jika kosong, lempar `raise IndexError("Stack kosong")`.
+    starter: |
+      class Stack:
+          def __init__(self):
+              self._items = []
+
+          # Implementasikan push(item), pop(), peek(), is_empty(), dan __len__()
+    check:
+      type: custom
+      code: |
+        ((lambda cls: (lambda raises_ie: __import__("builtins").all([(s := cls()) or True, s.is_empty() is True, len(s) == 0, raises_ie(lambda: s.pop()), raises_ie(lambda: s.peek()), s.push("A") or True, s.push("B") or True, s.is_empty() is False, len(s) == 2, s.peek() == "B", len(s) == 2, s.pop() == "B", s.pop() == "A", s.is_empty() is True]))(lambda fn: (lambda ns: (__import__("builtins").exec("try:\n  fn()\n  ok = False\nexcept IndexError:\n  ok = True\n", ns), ns["ok"])[1])({"fn": fn})))(Stack), "Stack harus mendukung push, pop, peek, is_empty, __len__, dan melempar IndexError saat kosong")
+    hints:
+      - |
+        Operasi `.append()` dan `.pop()` pada akhir `list` Python berbiaya $O(1)$.
+      - |
+        Di `peek(self)`, baca elemen paling akhir memakai indeks `self._items[-1]` setelah mengecek `if self.is_empty(): raise IndexError(...)`.
+      - |
+        Method `is_empty(self)` cukup mengembalikan `len(self._items) == 0`.
+    solution: |
+      class Stack:
+          def __init__(self):
+              self._items = []
+
+          def push(self, item):
+              self._items.append(item)
+
+          def pop(self):
+              if self.is_empty():
+                  raise IndexError("Stack kosong")
+              return self._items.pop()
+
+          def peek(self):
+              if self.is_empty():
+                  raise IndexError("Stack kosong")
+              return self._items[-1]
+
+          def is_empty(self):
+              return len(self._items) == 0
+
+          def __len__(self):
+              return len(self._items)
+  - id: py-oop-06-02
+    instruction: |
+      Buat fungsi `cek_kurung_seimbang(ekspresi)` menggunakan tumpukan (LIFO) untuk memvalidasi pasangan tanda kurung `()`, `[]`, dan `{}` dalam teks formula.
+
+      **Contoh serupa:**
+      ```python
+      def kurung_bulat_sah(teks):
+          tumpukan = []
+          for ch in teks:
+              if ch == "(":
+                  tumpukan.append(ch)
+              elif ch == ")":
+                  if not tumpukan:
+                      return False
+                  tumpukan.pop()
+          return len(tumpukan) == 0
+
+      print(kurung_bulat_sah("(a+(b))"), kurung_bulat_sah(")("))
+      ```
+      Output:
+      ```text
+      True False
+      ```
+
+      **Langkah:**
+      1. Siapkan dictionary pasangan tutup -> buka: `{")": "(", "]": "[", "}": "{"}` dan sebuah stack kosong.
+      2. Telusuri setiap karakter `ch` dalam `ekspresi`: jika kurung buka (`"([{"`), dorong ke stack.
+      3. Jika kurung tutup (`")]}"`): bila stack kosong atau puncak stack bukan pasangannya, kembalikan `False`; jika cocok, keluarkan puncak stack (`pop()`).
+      4. Karakter lain (huruf/angka/operator) diabaikan. Setelah loop selesai, kembalikan `True` hanya jika stack kosong.
+    starter: |
+      def cek_kurung_seimbang(ekspresi):
+          # Siapkan kamus pasangan kurung tutup -> buka dan list stack kosong
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(cek_kurung_seimbang), cek_kurung_seimbang("(a + [b * {c}])") is True, cek_kurung_seimbang("") is True, cek_kurung_seimbang("([)]") is False, cek_kurung_seimbang("((a + b)") is False, cek_kurung_seimbang("a + b)") is False]), "cek_kurung_seimbang harus memvalidasi pasangan (), [], {} termasuk urutan bersarang")
+    hints:
+      - |
+        Gunakan `if ch in "([{": stack.append(ch)` untuk menyimpan kurung buka terakhir.
+      - |
+        Saat bertemu kurung tutup (`ch in pasangan`), periksa `if not stack or stack.pop() != pasangan[ch]: return False`.
+      - |
+        Di akhir fungsi, kembalikan `len(stack) == 0` agar kurung buka berlebih tidak lolos.
+    solution: |
+      def cek_kurung_seimbang(ekspresi):
+          pasangan = {")": "(", "]": "[", "}": "{"}
+          stack = []
+          for ch in ekspresi:
+              if ch in "([{":
+                  stack.append(ch)
+              elif ch in pasangan:
+                  if not stack or stack.pop() != pasangan[ch]:
+                      return False
+          return len(stack) == 0
+  - id: py-oop-06-03
+    instruction: |
+      Buat fungsi `evaluasi_postfix(token_list)` memakai stack LIFO untuk menghitung nilai ekspresi *Reverse Polish Notation* (*postfix*) berisi bilangan bulat dan operator `"+"`, `"-"`, `"*"`, `"//"`.
+
+      **Contoh serupa:**
+      ```python
+      def hitung_tambah_kali(tokens):
+          st = []
+          for t in tokens:
+              if t == "+":
+                  b, a = st.pop(), st.pop()
+                  st.append(a + b)
+              elif t == "*":
+                  b, a = st.pop(), st.pop()
+                  st.append(a * b)
+              else:
+                  st.append(int(t))
+          return st[0]
+
+      print(hitung_tambah_kali(["2", "3", "+", "4", "*"]))
+      ```
+      Output:
+      ```text
+      20
+      ```
+
+      **Langkah:**
+      1. Siapkan stack kosong; iterasi tiap string `token` di `token_list`.
+      2. Jika `token` bukan salah satu dari `"+", "-", "*", "//"`, konversi ke `int(token)` dan dorong ke stack.
+      3. Jika `token` adalah operator, keluarkan dua angka puncak secara berurutan: `kanan = stack.pop()`, `kiri = stack.pop()`, hitung `kiri <op> kanan` (perhatikan urutan `kiri - kanan` dan `kiri // kanan`), lalu dorong hasilnya kembali ke stack.
+      4. Kembalikan satu-satunya nilai tersisa di puncak stack (`stack[-1]`).
+    starter: |
+      def evaluasi_postfix(token_list):
+          # Evaluasi token angka dan operator +, -, *, // memakai stack LIFO
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(evaluasi_postfix), evaluasi_postfix(["3", "4", "+", "2", "*"]) == 14, evaluasi_postfix(["10", "3", "-"]) == 7, evaluasi_postfix(["15", "4", "//", "2", "+"]) == 5, evaluasi_postfix(["5", "1", "2", "+", "4", "*", "+", "3", "-"]) == 14]), "evaluasi_postfix harus menjaga urutan operan kiri - kanan dan kiri // kanan dengan tepat")
+    hints:
+      - |
+        Operan yang keluar pertama dari `.pop()` adalah operan sebelah **kanan**, dan yang kedua adalah sebelah **kiri**.
+      - |
+        Pada pengurangan `"10 3 -"`, `kanan = 3` dan `kiri = 10`, sehingga hasilnya `10 - 3 = 7`.
+      - |
+        Gunakan cabang `if token == "+": ... elif token == "-": ...` untuk keempat operator lalu dorong hasil ke `stack`.
+    solution: |
+      def evaluasi_postfix(token_list):
+          stack = []
+          for token in token_list:
+              if token in {"+", "-", "*", "//"}:
+                  kanan = stack.pop()
+                  kiri = stack.pop()
+                  if token == "+":
+                      stack.append(kiri + kanan)
+                  elif token == "-":
+                      stack.append(kiri - kanan)
+                  elif token == "*":
+                      stack.append(kiri * kanan)
+                  else:
+                      stack.append(kiri // kanan)
+              else:
+                  stack.append(int(token))
+          return stack[-1]
+  - id: py-oop-06-04
+    instruction: |
+      Buat class `EditorUndo` menggunakan dua buah stack (`_undo_stack` dan `_redo_stack`) untuk mendukung operasi `tulis(teks)`, `undo()`, `redo()`, dan `isi_sekarang()`.
+
+      **Contoh serupa:**
+      ```python
+      class RiwayatAngka:
+          def __init__(self, awal=0):
+              self._undo = [awal]
+              self._redo = []
+
+          def set_nilai(self, v):
+              self._undo.append(v)
+              self._redo.clear()
+
+          def batal(self):
+              if len(self._undo) > 1:
+                  self._redo.append(self._undo.pop())
+
+          def nilai(self):
+              return self._undo[-1]
+
+      r = RiwayatAngka(10)
+      r.set_nilai(20)
+      r.batal()
+      print(r.nilai())
+      ```
+      Output:
+      ```text
+      10
+      ```
+
+      **Langkah:**
+      1. `__init__(self)`: mulai dengan `_undo_stack = [""]` dan `_redo_stack = []`.
+      2. `tulis(self, teks)`: dorong salinan keadaan baru `self._undo_stack[-1] + teks` ke `_undo_stack`, lalu kosongkan `_redo_stack` (`clear()`).
+      3. `undo(self)`: bila `len(self._undo_stack) > 1`, pindahkan puncak `_undo_stack` ke `_redo_stack` dan kembalikan `True` (bila tidak ada yang bisa di-undo, kembalikan `False`).
+      4. `redo(self)`: bila `_redo_stack` tidak kosong, pindahkan puncaknya kembali ke `_undo_stack` dan kembalikan `True` (jika kosong, `False`).
+      5. `isi_sekarang(self)`: kembalikan teks paling atas di `_undo_stack`.
+    starter: |
+      class EditorUndo:
+          def __init__(self):
+              self._undo_stack = [""]
+              self._redo_stack = []
+
+          # Implementasikan tulis(teks), undo(), redo(), dan isi_sekarang()
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(ed := EditorUndo()) or True, ed.isi_sekarang() == "", ed.undo() is False, ed.redo() is False, ed.tulis("Data ") or True, ed.tulis("Bersih") or True, ed.isi_sekarang() == "Data Bersih", ed.undo() is True, ed.isi_sekarang() == "Data ", ed.redo() is True, ed.isi_sekarang() == "Data Bersih", ed.undo() is True, ed.tulis("Baru") or True, ed.isi_sekarang() == "Data Baru", ed.redo() is False]), "EditorUndo harus mendukung tulis, undo, redo, dan mengosongkan redo_stack saat tulis baru setelah undo")
+    hints:
+      - |
+        Setiap pemanggilan `tulis(teks)` wajib mengosongkan `self._redo_stack.clear()` agar cabang redo lama tidak membingungkan state baru.
+      - |
+        Simpan keadaan awal `""` di indeks 0 milik `_undo_stack` sehingga `undo` selalu berhenti saat panjangnya tinggal 1.
+      - |
+        Method `isi_sekarang(self)` cukup mengembalikan `self._undo_stack[-1]`.
+    solution: |
+      class EditorUndo:
+          def __init__(self):
+              self._undo_stack = [""]
+              self._redo_stack = []
+
+          def tulis(self, teks):
+              self._undo_stack.append(self._undo_stack[-1] + teks)
+              self._redo_stack.clear()
+
+          def undo(self):
+              if len(self._undo_stack) <= 1:
+                  return False
+              self._redo_stack.append(self._undo_stack.pop())
+              return True
+
+          def redo(self):
+              if not self._redo_stack:
+                  return False
+              self._undo_stack.append(self._redo_stack.pop())
+              return True
+
+          def isi_sekarang(self):
+              return self._undo_stack[-1]
+---
+
+# Stack (LIFO)
+
+**Stack** adalah struktur data linear berprinsip **LIFO** (*Last-In, First-Out*): elemen yang paling terakhir masuk ke tumpukan akan menjadi elemen pertama yang keluar—persis seperti tumpukan piring di meja atau riwayat tombol *Undo* di editor kode. Di Python, ujung kanan `list` sangat ideal untuk membangun stack karena method `.append()` (*push*) maupun `.pop()` (*pop*) sama-sama berjalan dalam $O(1)$ langkah tanpa menggeser elemen lain.
+
+**Antarmuka Stack yang aman:** Membungkus `list` internal ke dalam class `Stack` dengan `push(item)`, `pop()`, `peek()` (melihat puncak tanpa menghapus), `is_empty()`, dan `__len__()` mencegah kode luar mengubah elemen tengah secara sembarangan. Saat stack masih kosong, `pop()` dan `peek()` sebaiknya melempar `IndexError` agar kesalahan pemanggilan langsung terdeteksi.
+
+**Pola aplikasi klasik:** Stack dipakai alami pada pengecekan tanda kurung bersarang dalam teks formula, evaluasi ekspresi matematika *postfix* tanpa tanda kurung tambahan, serta manajemen *Undo/Redo* memakai dua tumpukan terpisah.
+
+```python
+tumpukan = []
+for aksi in ("tambah_baris", "ubah_harga", "hapus_duplikat"):
+    tumpukan.append(aksi)
+
+print("Puncak:", tumpukan[-1])
+print("Undo:", tumpukan.pop(), "| Sisa:", tumpukan)
+```
+
+**Output:**
+```text
+Puncak: hapus_duplikat
+Undo: hapus_duplikat | Sisa: ['tambah_baris', 'ubah_harga']
+```
+
+**Kesalahan umum:** Memanggil `.pop()` atau mengakses `[-1]` langsung tanpa memeriksa apakah stack kosong akan memicu `IndexError: pop from empty list`. Selalu cek `is_empty()` terlebih dahulu sebelum mengambil elemen puncak.
