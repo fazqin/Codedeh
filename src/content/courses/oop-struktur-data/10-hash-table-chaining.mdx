@@ -1,0 +1,275 @@
+---
+course: oop-struktur-data
+chapter: 10
+slug: hash-table-chaining
+title: Hash Table dan Penanganan Collision (Chaining)
+exercises:
+  - id: py-oop-10-01
+    instruction: |
+      Implementasikan class `HashTable(kapasitas=8)` menggunakan *separate chaining* (daftar *bucket*) untuk menangani *collision* saat dua kunci jatuh ke indeks yang sama.
+
+      **Contoh serupa:**
+      ```python
+      class TabelMini:
+          def __init__(self, kap=4):
+              self._buckets = [[] for _ in range(kap)]
+
+          def _slot(self, k):
+              return sum(ord(ch) for ch in str(k)) % len(self._buckets)
+
+          def taruh(self, k, v):
+              b = self._buckets[self._slot(k)]
+              b.append([k, v])
+
+      t = TabelMini(4)
+      t.taruh("ab", 1)
+      t.taruh("ba", 2)
+      print(len(t._buckets[t._slot("ab")]))
+      ```
+      Output:
+      ```text
+      2
+      ```
+
+      **Langkah:**
+      1. `__init__(self, kapasitas=8)`: buat `self._buckets = [[] for _ in range(kapasitas)]` dan simpan `self._kapasitas = kapasitas`.
+      2. `_indeks(self, kunci)`: hitung indeks bucket deterministik `sum(ord(ch) for ch in str(kunci)) % self._kapasitas` (perhatikan kunci anagram seperti `"ab"` dan `"ba"` sengaja berkolisi ke indeks sama!).
+      3. `put(self, kunci, nilai)`: cari di `bucket = self._buckets[self._indeks(kunci)]`; jika `kunci` sudah ada, perbarui nilainya tanpa menduplikasi entri; jika belum ada, tambahkan `[kunci, nilai]`.
+      4. `get(self, kunci, default=None)`: cari di bucket yang sesuai; kembalikan nilainya bila cocok, atau `default` jika tidak ditemukan.
+    starter: |
+      class HashTable:
+          def __init__(self, kapasitas=8):
+              # Siapkan list berisi bucket kosong [[] for _ in range(kapasitas)]
+              pass
+
+          def _indeks(self, kunci):
+              # Hitung indeks bucket: sum(ord(c) for c in str(kunci)) % len(self._buckets)
+              pass
+
+          # Implementasikan put(kunci, nilai) dan get(kunci, default=None)
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(ht := HashTable(4)) or True, ht._indeks("ab") == ht._indeks("ba"), ht.put("ab", 10) or True, ht.put("ba", 20) or True, ht.get("ab") == 10, ht.get("ba") == 20, ht.put("ab", 99) or True, ht.get("ab") == 99, len(ht._buckets[ht._indeks("ab")]) == 2, ht.get("tidak_ada") is None, ht.get("tidak_ada", -1) == -1]), "HashTable harus menangani collision dengan bucket chaining, memperbarui nilai kunci kembar, dan mengembalikan default jika absen")
+    hints:
+      - |
+        Gunakan list comprehension `[[] for _ in range(kapasitas)]` alih-alih `[[]] * kapasitas` agar setiap bucket tidak berbagi objek list yang sama!
+      - |
+        Saat `put(kunci, nilai)`, iterasi `for pasangan in bucket:` dulu untuk mengecek `if pasangan[0] == kunci: pasangan[1] = nilai; return` sebelum memanggil `bucket.append([kunci, nilai])`.
+      - |
+        Simpan pasangan sebagai `[kunci, nilai]` (list dua elemen, bukan tuple) supaya nilainya dapat diperbarui di tempat.
+    solution: |
+      class HashTable:
+          def __init__(self, kapasitas=8):
+              self._buckets = [[] for _ in range(kapasitas)]
+
+          def _indeks(self, kunci):
+              return sum(ord(ch) for ch in str(kunci)) % len(self._buckets)
+
+          def put(self, kunci, nilai):
+              bucket = self._buckets[self._indeks(kunci)]
+              for pasangan in bucket:
+                  if pasangan[0] == kunci:
+                      pasangan[1] = nilai
+                      return
+              bucket.append([kunci, nilai])
+
+          def get(self, kunci, default=None):
+              bucket = self._buckets[self._indeks(kunci)]
+              for k, v in bucket:
+                  if k == kunci:
+                      return v
+              return default
+  - id: py-oop-10-02
+    instruction: |
+      Lengkapi `HashTable` dengan penghapusan entri `remove(kunci)`, daftar `keys()`, `__len__()`, dan penghitung kepadatan `load_factor()`.
+
+      **Contoh serupa:**
+      ```python
+      bucket = [["a", 1], ["b", 2]]
+      for i, item in enumerate(bucket):
+          if item[0] == "a":
+              bucket.pop(i)
+              break
+      print(bucket)
+      ```
+      Output:
+      ```text
+      [['b', 2]]
+      ```
+
+      **Langkah:**
+      1. Di `HashTable.__init__(self, kapasitas=8)`, jaga `self._jumlah = 0` (bertambah 1 hanya saat kunci baru ditambahkan di `put`, berkurang 1 saat dihapus di `remove`).
+      2. `remove(self, kunci)`: cari `kunci` di bucket terkait; jika ketemu, hapus dari bucket, kurangi `self._jumlah -= 1`, lalu kembalikan `True`; jika tidak ketemu, kembalikan `False`.
+      3. `keys(self)`: kumpulkan seluruh kunci yang ada dari semua bucket ke dalam satu list.
+      4. `__len__(self)` mengembalikan `self._jumlah`, dan `load_factor(self)` mengembalikan `self._jumlah / len(self._buckets)`.
+    starter: |
+      class HashTable:
+          def __init__(self, kapasitas=8):
+              self._buckets = [[] for _ in range(kapasitas)]
+              self._jumlah = 0
+
+          # Sediakan _indeks, put, get, remove(kunci), keys(), __len__(), dan load_factor()
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(ht := HashTable(4)) or True, len(ht) == 0, ht.load_factor() == 0.0, ht.put("sku1", 100) or True, ht.put("sku2", 200) or True, ht.put("sku1", 150) or True, len(ht) == 2, ht.load_factor() == 0.5, sorted(ht.keys()) == ["sku1", "sku2"], ht.remove("sku1") is True, ht.remove("sku1") is False, len(ht) == 1, ht.get("sku1") is None, ht.load_factor() == 0.25]), "HashTable harus melacak __len__, load_factor, keys, dan menghapus kunci yang tepat di remove()")
+    hints:
+      - |
+        Saat memperbarui nilai kunci yang sudah ada di `put()`, jangan menambah `self._jumlah`.
+      - |
+        Pada `remove(kunci)`, pakai `for i, pasangan in enumerate(bucket):` lalu `bucket.pop(i)` jika `pasangan[0] == kunci`.
+      - |
+        Untuk `keys()`, gunakan loop atau list comprehension `[k for b in self._buckets for k, _ in b]`.
+    solution: |
+      class HashTable:
+          def __init__(self, kapasitas=8):
+              self._buckets = [[] for _ in range(kapasitas)]
+              self._jumlah = 0
+
+          def _indeks(self, kunci):
+              return sum(ord(ch) for ch in str(kunci)) % len(self._buckets)
+
+          def put(self, kunci, nilai):
+              bucket = self._buckets[self._indeks(kunci)]
+              for pasangan in bucket:
+                  if pasangan[0] == kunci:
+                      pasangan[1] = nilai
+                      return
+              bucket.append([kunci, nilai])
+              self._jumlah += 1
+
+          def get(self, kunci, default=None):
+              bucket = self._buckets[self._indeks(kunci)]
+              for k, v in bucket:
+                  if k == kunci:
+                      return v
+              return default
+
+          def remove(self, kunci):
+              bucket = self._buckets[self._indeks(kunci)]
+              for i, pasangan in enumerate(bucket):
+                  if pasangan[0] == kunci:
+                      bucket.pop(i)
+                      self._jumlah -= 1
+                      return True
+              return False
+
+          def keys(self):
+              return [k for bucket in self._buckets for k, _ in bucket]
+
+          def __len__(self):
+              return self._jumlah
+
+          def load_factor(self):
+              return self._jumlah / len(self._buckets)
+  - id: py-oop-10-03
+    instruction: |
+      Tambahkan *auto-rehash* pada `HashTable` ketika `load_factor() > 0.75` serta method `get_with_steps(kunci)` untuk membuktikan pencarian tetap singkat ($O(1)$ rata-rata) saat data bertambah ke 100 entri.
+
+      **Contoh serupa:**
+      ```python
+      kap_lama = 4
+      entri = [["k1", 1], ["k2", 2], ["k3", 3], ["k4", 4]]
+      bucket_baru = [[] for _ in range(kap_lama * 2)]
+      for k, v in entri:
+          bucket_baru[hash(k) % len(bucket_baru)].append([k, v])
+      print(len(bucket_baru))
+      ```
+      Output:
+      ```text
+      8
+      ```
+
+      **Langkah:**
+      1. Siapkan `HashTable(kapasitas=8)` memakai fungsi `hash(kunci) % len(self._buckets)` di `_indeks` agar sebaran merata saat rehash.
+      2. Setelah `put(kunci, nilai)` menambah entri baru, periksa `if self.load_factor() > 0.75:`: gandakan jumlah bucket menjadi `2 * len(self._buckets)` (`_rehash()`) lalu masukkan ulang seluruh pasangan `[k, v]` ke bucket baru.
+      3. Tambahkan `get_with_steps(self, kunci)`: telusuri bucket target, hitung `probe += 1` di tiap pasangan bucket yang dibandingkan, lalu kembalikan `(nilai, probe)` atau `(None, probe)`.
+    starter: |
+      class HashTable:
+          def __init__(self, kapasitas=8):
+              self._buckets = [[] for _ in range(kapasitas)]
+              self._jumlah = 0
+
+          def _indeks(self, kunci):
+              return hash(kunci) % len(self._buckets)
+
+          # Implementasikan _rehash(), put() (trigger rehash saat load_factor > 0.75), get_with_steps(kunci), __len__(), load_factor()
+    check:
+      type: custom
+      code: |
+        ((lambda cls: __import__("builtins").all([(ht := cls(4)) or True, [ht.put(f"item-{i}", i) for i in range(100)] or True, len(ht) == 100, len(ht._buckets) >= 128, ht.load_factor() <= 0.75, (res := ht.get_with_steps("item-42"))[0] == 42, 1 <= res[1] <= 5, (sum(ht.get_with_steps(f"item-{i}")[1] for i in range(100)) / 100) <= 2.5, ht.get_with_steps("absen")[0] is None]))(HashTable), "HashTable harus melakukan auto-rehash saat load_factor > 0.75 sehingga 100 entri tersebar merata dengan rata-rata probe <= 2.5")
+    hints:
+      - |
+        Di `_rehash(self)`, simpan `lama = self._buckets`, buat `self._buckets = [[] for _ in range(len(lama) * 2)]`, lalu iterasi semua `k, v` di `lama` untuk memasukkannya ke `self._buckets[self._indeks(k)]`.
+      - |
+        Di `get_with_steps(self, kunci)`, selalu kembalikan tuple `(nilai, probe)`—baik saat ditemukan maupun `(None, probe)` ketika bucket kosong/tidak ada.
+      - |
+        Pastikan pengecekan `if self.load_factor() > 0.75: self._rehash()` dipanggil setelah `self._jumlah += 1` pada entri baru.
+    solution: |
+      class HashTable:
+          def __init__(self, kapasitas=8):
+              self._buckets = [[] for _ in range(kapasitas)]
+              self._jumlah = 0
+
+          def _indeks(self, kunci):
+              return hash(kunci) % len(self._buckets)
+
+          def __len__(self):
+              return self._jumlah
+
+          def load_factor(self):
+              return self._jumlah / len(self._buckets)
+
+          def _rehash(self):
+              buckets_lama = self._buckets
+              self._buckets = [[] for _ in range(len(buckets_lama) * 2)]
+              for bucket in buckets_lama:
+                  for k, v in bucket:
+                      self._buckets[self._indeks(k)].append([k, v])
+
+          def put(self, kunci, nilai):
+              bucket = self._buckets[self._indeks(kunci)]
+              for pasangan in bucket:
+                  if pasangan[0] == kunci:
+                      pasangan[1] = nilai
+                      return
+              bucket.append([kunci, nilai])
+              self._jumlah += 1
+              if self.load_factor() > 0.75:
+                  self._rehash()
+
+          def get_with_steps(self, kunci):
+              bucket = self._buckets[self._indeks(kunci)]
+              probe = 0
+              for k, v in bucket:
+                  probe += 1
+                  if k == kunci:
+                      return v, probe
+              return None, probe
+---
+
+# Hash Table dan Penanganan Collision (Chaining)
+
+Mengapa `dict` di Python bisa menemukan nilai di antara jutaan kunci dalam sekejap ($O(1)$ rata-rata)? Rahasianya adalah ***Hash Table***: kunci diubah menjadi angka indeks array lewat **fungsi hash** (`hash(kunci) % kapasitas`), sehingga program langsung melompat ke slot (*bucket*) yang tepat tanpa mencari dari awal.
+
+***Collision* dan *Separate Chaining*:** Karena ukuran array terbatas, dua kunci berbeda bisa menghasilkan indeks bucket yang sama (*collision*). Dengan **chaining**, tiap bucket menyimpan list berisi pasangan `[kunci, nilai]`. Saat membaca `get(kunci)`, kita hanya perlu memeriksa pasangan-pasangan di dalam satu bucket tersebut.
+
+**Load factor dan *rehashing*:** Jika jumlah entri makin penuh (`load_factor = jumlah / kapasitas > 0.75`), rantai tiap bucket memanjang dan pencarian melambat. Solusinya adalah ***rehash***: gandakan jumlah bucket lalu petakan ulang seluruh entri agar panjang rantai tetap pendek (~1–2 *probe*).
+
+```python
+kapasitas = 4
+buckets = [[] for _ in range(kapasitas)]
+for kode, stok in [("ab", 10), ("ba", 25)]:
+    slot = sum(ord(c) for c in kode) % kapasitas
+    buckets[slot].append([kode, stok])
+
+print(buckets[sum(ord(c) for c in "ab") % kapasitas])
+```
+
+**Output:**
+```text
+[['ab', 10], ['ba', 25]]
+```
+
+**Kesalahan umum:** Menginisialisasi bucket dengan `[[]] * kapasitas` membuat semua slot menunjuk ke **satu objek list yang sama**, sehingga menambah item ke slot 0 ikut mengisi seluruh slot lain. Gunakan selalu `[[] for _ in range(kapasitas)]`.

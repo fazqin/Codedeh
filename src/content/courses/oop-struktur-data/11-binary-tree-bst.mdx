@@ -1,0 +1,319 @@
+---
+course: oop-struktur-data
+chapter: 11
+slug: binary-tree-bst
+title: Pengenalan Binary Tree dan BST Dasar
+exercises:
+  - id: py-oop-11-01
+    instruction: |
+      Implementasikan `TreeNode` dan `BST` (*Binary Search Tree*) dengan method `insert(val)` (mengabaikan nilai duplikat) dan `contains(target)`.
+
+      **Contoh serupa:**
+      ```python
+      class SimpulPohon:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      akar = SimpulPohon(50, SimpulPohon(30), SimpulPohon(70))
+      print(akar.left.val < akar.val < akar.right.val)
+      ```
+      Output:
+      ```text
+      True
+      ```
+
+      **Langkah:**
+      1. `TreeNode(val, left=None, right=None)`: simpan `self.val`, `self.left`, `self.right`.
+      2. `BST.__init__`: mulai dengan `self.root = None`.
+      3. `insert(self, val)`: bila `self.root is None`, pasang `TreeNode(val)` sebagai `root`; jika tidak, berjalan turun—ke `left` jika `val < curr.val`, ke `right` jika `val > curr.val`, dan berhenti jika `val == curr.val` (duplikat diabaikan).
+      4. `contains(self, target)`: berjalan mengikuti aturan kiri/kanan BST; kembalikan `True` bila `curr.val == target`, atau `False` saat mencapai `None`.
+    starter: |
+      class TreeNode:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      class BST:
+          def __init__(self):
+              self.root = None
+
+          # Implementasikan insert(val) dan contains(target)
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(bst := BST()) or True, bst.contains(10) is False, [bst.insert(v) for v in [50, 30, 70, 20, 40, 60, 80, 30]] or True, isinstance(bst.root, TreeNode), bst.root.val == 50, bst.root.left.val == 30 and bst.root.right.val == 70, bst.root.left.left.val == 20 and bst.root.left.right.val == 40, bst.root.left.left.left is None, bst.contains(40) is True, bst.contains(60) is True, bst.contains(99) is False]), "BST harus menempatkan nilai lebih kecil ke left, lebih besar ke right, mengabaikan duplikat, dan mendukung contains()")
+    hints:
+      - |
+        Gunakan loop iteratif `curr = self.root` di `insert`: saat `val < curr.val`, periksa apakah `curr.left is None`; bila kosong pasang `curr.left = TreeNode(val)` lalu `return`, bila tidak geser `curr = curr.left`.
+      - |
+        Perlakukan `val > curr.val` secara simetris pada `curr.right`, dan tulis `return` langsung ketika `val == curr.val` agar nilai kembar tidak masuk dua kali.
+      - |
+        Di `contains`, cukup `while curr is not None:` dengan cabang `<`, `>`, dan `==`.
+    solution: |
+      class TreeNode:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      class BST:
+          def __init__(self):
+              self.root = None
+
+          def insert(self, val):
+              if self.root is None:
+                  self.root = TreeNode(val)
+                  return
+              curr = self.root
+              while True:
+                  if val < curr.val:
+                      if curr.left is None:
+                          curr.left = TreeNode(val)
+                          return
+                      curr = curr.left
+                  elif val > curr.val:
+                      if curr.right is None:
+                          curr.right = TreeNode(val)
+                          return
+                      curr = curr.right
+                  else:
+                      return
+
+          def contains(self, target):
+              curr = self.root
+              while curr is not None:
+                  if target == curr.val:
+                      return True
+                  curr = curr.left if target < curr.val else curr.right
+              return False
+  - id: py-oop-11-02
+    instruction: |
+      Tambahkan penjelajahan *in-order* `inorder()`, `min_value()`, dan `max_value()` pada `BST` untuk mengekstrak data terurut naik serta batas ekstrem pohon.
+
+      **Contoh serupa:**
+      ```python
+      def telusur_kiri_akar_kanan(node, out):
+          if node is None:
+              return
+          telusur_kiri_akar_kanan(node.left, out)
+          out.append(node.val)
+          telusur_kiri_akar_kanan(node.right, out)
+
+      hasil = []
+      telusur_kiri_akar_kanan(TreeNode(20, TreeNode(10), TreeNode(30)), hasil)
+      print(hasil)
+      ```
+      Output:
+      ```text
+      [10, 20, 30]
+      ```
+
+      **Langkah:**
+      1. Sertakan `TreeNode` dan `BST` (`insert`).
+      2. `inorder(self)`: jelajahi subtree kiri, catat `node.val`, lalu jelajahi subtree kanan sehingga mengembalikan list nilai terurut dari kecil ke besar (`[]` bila kosong).
+      3. `min_value(self)`: jika kosong kembalikan `None`; selain itu telusuri selalu ke `curr.left` hingga habis dan kembalikan nilainya.
+      4. `max_value(self)`: jika kosong kembalikan `None`; selain itu telusuri selalu ke `curr.right` hingga habis dan kembalikan nilainya.
+    starter: |
+      class TreeNode:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      class BST:
+          def __init__(self):
+              self.root = None
+
+          # Sediakan insert(val), inorder(), min_value(), dan max_value()
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(bst := BST()) or True, bst.inorder() == [], bst.min_value() is None, bst.max_value() is None, [bst.insert(v) for v in [72, 88, 64, 91, 57, 79, 88]] or True, bst.inorder() == [57, 64, 72, 79, 88, 91], bst.min_value() == 57, bst.max_value() == 91]), "inorder() harus mengembalikan list terurut menaik, sedangkan min_value/max_value mengembalikan ekstrem atau None saat kosong")
+    hints:
+      - |
+        Kamu dapat menulis helper rekursif di dalam `inorder(self)`: `def jalan(n): if n is not None: jalan(n.left); hasil.append(n.val); jalan(n.right)`.
+      - |
+        Di `min_value`, mulai dari `curr = self.root` lalu `while curr.left is not None: curr = curr.left` setelah memastikan `self.root is not None`.
+      - |
+        Untuk `max_value`, ikuti selalu cabang paling kanan (`curr.right`).
+    solution: |
+      class TreeNode:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      class BST:
+          def __init__(self):
+              self.root = None
+
+          def insert(self, val):
+              if self.root is None:
+                  self.root = TreeNode(val)
+                  return
+              curr = self.root
+              while True:
+                  if val < curr.val:
+                      if curr.left is None:
+                          curr.left = TreeNode(val)
+                          return
+                      curr = curr.left
+                  elif val > curr.val:
+                      if curr.right is None:
+                          curr.right = TreeNode(val)
+                          return
+                      curr = curr.right
+                  else:
+                      return
+
+          def inorder(self):
+              hasil = []
+              def jalan(node):
+                  if node is None:
+                      return
+                  jalan(node.left)
+                  hasil.append(node.val)
+                  jalan(node.right)
+              jalan(self.root)
+              return hasil
+
+          def min_value(self):
+              if self.root is None:
+                  return None
+              curr = self.root
+              while curr.left is not None:
+                  curr = curr.left
+              return curr.val
+
+          def max_value(self):
+              if self.root is None:
+                  return None
+              curr = self.root
+              while curr.right is not None:
+                  curr = curr.right
+              return curr.val
+  - id: py-oop-11-03
+    instruction: |
+      Tambahkan `search_with_steps(target)` pada `BST` untuk mencari nilai sekaligus menghitung jumlah `TreeNode` yang dikunjungi agar tampak bagaimana pohon berimbang 15 simpul cukup butuh `<= 4` langkah.
+
+      **Contoh serupa:**
+      ```python
+      def langkah_ke_kanan(akar, batas):
+          langkah, curr = 0, akar
+          while curr is not None and curr.val < batas:
+              langkah += 1
+              curr = curr.right
+          return langkah
+
+      pohon = TreeNode(10, None, TreeNode(20, None, TreeNode(30)))
+      print(langkah_ke_kanan(pohon, 25))
+      ```
+      Output:
+      ```text
+      2
+      ```
+
+      **Langkah:**
+      1. Sertakan `TreeNode` dan `BST` (`insert`).
+      2. Di `search_with_steps(self, target)`: mulai dengan `curr = self.root` dan `langkah = 0`.
+      3. Selama `curr is not None`: naikkan `langkah += 1`. Jika `target == curr.val`, kembalikan `(True, langkah)`. Jika `target < curr.val`, turun ke `curr.left`; selain itu ke `curr.right`.
+      4. Jika sampai `None`, kembalikan `(False, langkah)`.
+    starter: |
+      class TreeNode:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      class BST:
+          def __init__(self):
+              self.root = None
+
+          # Sediakan insert(val) dan search_with_steps(target) -> (bool, langkah)
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(bst := BST()) or True, bst.search_with_steps(8) == (False, 0), [bst.insert(x) for x in [8, 4, 12, 2, 6, 10, 14, 1, 3, 5, 7, 9, 11, 13, 15]] or True, bst.search_with_steps(8) == (True, 1), bst.search_with_steps(1) == (True, 4), bst.search_with_steps(15) == (True, 4), bst.search_with_steps(99) == (False, 4), all(bst.search_with_steps(x)[0] and bst.search_with_steps(x)[1] <= 4 for x in range(1, 16))]), "search_with_steps harus mengunjungi hanya satu cabang tiap tingkat sehingga pohon 15 node berimbang butuh <= 4 langkah")
+    hints:
+      - |
+        Setiap iterasi loop `while curr is not None:` mengunjungi satu simpul, lalu memangkas separuh sisa ruang pencarian dengan memilih `left` atau `right`.
+      - |
+        Pada pohon berimbang 15 node (`tinggi = 4`), `15` elemen bisa dicari paling banyak dalam 4 langkah, bukan 15 langkah seperti traversal penuh.
+      - |
+        Pastikan pohon kosong langsung mengembalikan `(False, 0)` karena loop tidak pernah berjalan.
+    solution: |
+      class TreeNode:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      class BST:
+          def __init__(self):
+              self.root = None
+
+          def insert(self, val):
+              if self.root is None:
+                  self.root = TreeNode(val)
+                  return
+              curr = self.root
+              while True:
+                  if val < curr.val:
+                      if curr.left is None:
+                          curr.left = TreeNode(val)
+                          return
+                      curr = curr.left
+                  elif val > curr.val:
+                      if curr.right is None:
+                          curr.right = TreeNode(val)
+                          return
+                      curr = curr.right
+                  else:
+                      return
+
+          def search_with_steps(self, target):
+              langkah = 0
+              curr = self.root
+              while curr is not None:
+                  langkah += 1
+                  if target == curr.val:
+                      return True, langkah
+                  curr = curr.left if target < curr.val else curr.right
+              return False, langkah
+---
+
+# Pengenalan Binary Tree dan BST Dasar
+
+Setelah belajar struktur linear (list, stack, queue, linked list) dan tabel hash, kita berkenalan dengan struktur hierarkis bercabang dua: ***Binary Tree***. Setiap simpul `TreeNode(val, left=None, right=None)` memiliki nilai dan maksimal dua anak (*left* dan *right*), dimulai dari simpul puncak bernama *root* hingga ujung tak bercabang bernama *leaf*.
+
+**Aturan *Binary Search Tree* (BST):** Agar pencarian jauh lebih cepat daripada mengecek seluruh simpul, BST mewajibkan nilai seluruh anak di cabang **kiri** selalu lebih kecil daripada simpul induknya, dan seluruh anak di cabang **kanan** selalu lebih besar. Setiap keputusan belok kiri/kanan memangkas separuh sisa pohon ($O(h)$, sekitar $4$ langkah untuk pohon berimbang $15$ simpul!).
+
+***In-order traversal*:** Menjelajahi dengan urutan **kiri -> akar -> kanan** otomatis menghasilkan seluruh nilai BST dalam keadaan terurut menaik—jembatan penting menuju materi rekursi dan algoritma graf di Kursus 4.
+
+```python
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+root = TreeNode(72, TreeNode(64), TreeNode(88))
+urut = []
+def inorder(n):
+    if n:
+        inorder(n.left)
+        urut.append(n.val)
+        inorder(n.right)
+inorder(root)
+print(urut)
+```
+
+**Output:**
+```text
+[64, 72, 88]
+```
+
+**Kesalahan umum:** Memeriksa kedua cabang kiri dan kanan saat mencari target di BST menghancurkan efisiensi $O(h)$ menjadi traversal penuh $O(n)$. Selalu pilih satu cabang saja berdasarkan perbandingan `target < curr.val`.

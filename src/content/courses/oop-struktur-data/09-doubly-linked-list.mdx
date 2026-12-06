@@ -1,0 +1,401 @@
+---
+course: oop-struktur-data
+chapter: 9
+slug: doubly-linked-list
+title: Doubly Linked List dan Manipulasi Pointer
+exercises:
+  - id: py-oop-09-01
+    instruction: |
+      Lengkapi `DNode` (berpointer ganda `prev` dan `next`) dan `DoublyLinkedList` dengan `append_front(data)`, `append_back(data)`, `to_list_maju()`, dan `to_list_mundur()`.
+
+      **Contoh serupa:**
+      ```python
+      class Simpul2Arah:
+          def __init__(self, val, prev=None, next=None):
+              self.val = val
+              self.prev = prev
+              self.next = next
+
+      a = Simpul2Arah("X")
+      b = Simpul2Arah("Y", prev=a)
+      a.next = b
+      print(a.next.val, b.prev.val)
+      ```
+      Output:
+      ```text
+      Y X
+      ```
+
+      **Langkah:**
+      1. `DNode(data, prev=None, next=None)`: simpan `self.data`, `self.prev`, `self.next`.
+      2. `DoublyLinkedList.__init__`: siapkan `self.head = None` dan `self.tail = None`.
+      3. `append_front(self, data)` dan `append_back(self, data)`: jika kosong, pasang `head = tail = baru`; jika tidak, sambungkan di depan `head` atau di belakang `tail` serta perbarui kedua arah pointer (`prev` dan `next`).
+      4. `to_list_maju(self)` berjalan dari `self.head` mengikuti `.next`; `to_list_mundur(self)` berjalan dari `self.tail` mengikuti `.prev`.
+    starter: |
+      class DNode:
+          def __init__(self, data, prev=None, next=None):
+              self.data = data
+              self.prev = prev
+              self.next = next
+
+      class DoublyLinkedList:
+          def __init__(self):
+              self.head = None
+              self.tail = None
+
+          # Implementasikan append_front(data), append_back(data), to_list_maju(), dan to_list_mundur()
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(dll := DoublyLinkedList()) or True, dll.to_list_maju() == [], dll.to_list_mundur() == [], dll.append_back(20) or True, dll.head is dll.tail, dll.append_front(10) or True, dll.append_back(30) or True, isinstance(dll.head, DNode), dll.head.prev is None, dll.tail.next is None, dll.head.next.prev is dll.head, dll.tail.prev.next is dll.tail, dll.to_list_maju() == [10, 20, 30], dll.to_list_mundur() == [30, 20, 10]]), "DoublyLinkedList harus menjaga simetri pointer head, tail, prev, dan next di kedua arah")
+    hints:
+      - |
+        Saat `self.head is None`, simpul baru sekaligus menjadi `self.head` dan `self.tail`.
+      - |
+        Pada `append_back`, sambungkan `baru.prev = self.tail`, `self.tail.next = baru`, lalu pindahkan `self.tail = baru`.
+      - |
+        Pada `append_front`, sambungkan `baru.next = self.head`, `self.head.prev = baru`, lalu pindahkan `self.head = baru`.
+    solution: |
+      class DNode:
+          def __init__(self, data, prev=None, next=None):
+              self.data = data
+              self.prev = prev
+              self.next = next
+
+      class DoublyLinkedList:
+          def __init__(self):
+              self.head = None
+              self.tail = None
+
+          def append_front(self, data):
+              baru = DNode(data, prev=None, next=self.head)
+              if self.head is None:
+                  self.head = self.tail = baru
+              else:
+                  self.head.prev = baru
+                  self.head = baru
+
+          def append_back(self, data):
+              baru = DNode(data, prev=self.tail, next=None)
+              if self.tail is None:
+                  self.head = self.tail = baru
+              else:
+                  self.tail.next = baru
+                  self.tail = baru
+
+          def to_list_maju(self):
+              hasil, curr = [], self.head
+              while curr is not None:
+                  hasil.append(curr.data)
+                  curr = curr.next
+              return hasil
+
+          def to_list_mundur(self):
+              hasil, curr = [], self.tail
+              while curr is not None:
+                  hasil.append(curr.data)
+                  curr = curr.prev
+              return hasil
+  - id: py-oop-09-02
+    instruction: |
+      Tambahkan operasi penghapusan di kedua ujung `pop_front()` dan `pop_back()` pada `DoublyLinkedList` dengan pengaman `IndexError` saat list kosong.
+
+      **Contoh serupa:**
+      ```python
+      class DuaUjung:
+          def __init__(self):
+              self.items = ["A", "B"]
+
+          def ambil_kanan(self):
+              if not self.items:
+                  raise IndexError("Kosong")
+              return self.items.pop()
+
+      print(DuaUjung().ambil_kanan())
+      ```
+      Output:
+      ```text
+      B
+      ```
+
+      **Langkah:**
+      1. Sertakan `DNode` dan `DoublyLinkedList` (`append_back`, `to_list_maju`).
+      2. `pop_front(self)`: jika `self.head is None`, lempar `raise IndexError("List kosong")`. Simpan `nilai = self.head.data`. Jika hanya ada 1 node (`self.head is self.tail`), set `head = tail = None`; jika tidak, geser `self.head = self.head.next` dan set `self.head.prev = None`. Kembalikan `nilai`.
+      3. `pop_back(self)`: serupa untuk ujung `self.tail`; saat > 1 node, geser `self.tail = self.tail.prev` dan set `self.tail.next = None`.
+    starter: |
+      class DNode:
+          def __init__(self, data, prev=None, next=None):
+              self.data = data
+              self.prev = prev
+              self.next = next
+
+      class DoublyLinkedList:
+          def __init__(self):
+              self.head = None
+              self.tail = None
+
+          # Implementasikan append_back(data), to_list_maju(), pop_front(), dan pop_back()
+    check:
+      type: custom
+      code: |
+        ((lambda cls: (lambda raises_ie: __import__("builtins").all([(dll := cls()) or True, raises_ie(lambda: dll.pop_front()), raises_ie(lambda: dll.pop_back()), [dll.append_back(x) for x in [10, 20, 30]] or True, dll.pop_front() == 10, dll.head.prev is None, dll.pop_back() == 30, dll.tail.next is None, dll.head is dll.tail, dll.pop_back() == 20, dll.head is None and dll.tail is None, dll.to_list_maju() == []]))(lambda fn: (lambda ns: (__import__("builtins").exec("try:\n  fn()\n  ok = False\nexcept IndexError:\n  ok = True\n", ns), ns["ok"])[1])({"fn": fn})))(DoublyLinkedList), "pop_front dan pop_back harus melepas ujung dengan tepat, menjaga head/tail saat 1 elemen, dan melempar IndexError saat kosong")
+    hints:
+      - |
+        Ketika node terakhir dicabut (`self.head is self.tail`), wajib mengatur `self.head = self.tail = None` agar tidak menyisakan referensi menggantung.
+      - |
+        Setelah memajukan `self.head = self.head.next`, putus tautan ke node lama dengan `self.head.prev = None`.
+      - |
+        Jangan lupa `raise IndexError(...)` jika `pop_front()` atau `pop_back()` dipanggil saat `self.head is None`.
+    solution: |
+      class DNode:
+          def __init__(self, data, prev=None, next=None):
+              self.data = data
+              self.prev = prev
+              self.next = next
+
+      class DoublyLinkedList:
+          def __init__(self):
+              self.head = None
+              self.tail = None
+
+          def append_back(self, data):
+              baru = DNode(data, prev=self.tail, next=None)
+              if self.tail is None:
+                  self.head = self.tail = baru
+              else:
+                  self.tail.next = baru
+                  self.tail = baru
+
+          def to_list_maju(self):
+              hasil, curr = [], self.head
+              while curr is not None:
+                  hasil.append(curr.data)
+                  curr = curr.next
+              return hasil
+
+          def pop_front(self):
+              if self.head is None:
+                  raise IndexError("List kosong")
+              nilai = self.head.data
+              if self.head is self.tail:
+                  self.head = self.tail = None
+              else:
+                  self.head = self.head.next
+                  self.head.prev = None
+              return nilai
+
+          def pop_back(self):
+              if self.tail is None:
+                  raise IndexError("List kosong")
+              nilai = self.tail.data
+              if self.head is self.tail:
+                  self.head = self.tail = None
+              else:
+                  self.tail = self.tail.prev
+                  self.tail.next = None
+              return nilai
+  - id: py-oop-09-03
+    instruction: |
+      Tambahkan method `hapus_node(self, node)` pada `DoublyLinkedList` untuk mencabut objek `DNode` langsung dari kepala, tengah, atau ekor dalam $O(1)$ langkah tanpa traversal dari awal.
+
+      **Contoh serupa:**
+      ```python
+      class Simpul:
+          def __init__(self, val):
+              self.val = val
+              self.prev = None
+              self.next = None
+
+      a, b, c = Simpul(1), Simpul(2), Simpul(3)
+      a.next, b.prev, b.next, c.prev = b, a, c, b
+      b.prev.next = b.next
+      b.next.prev = b.prev
+      print(a.next.val, c.prev.val)
+      ```
+      Output:
+      ```text
+      3 1
+      ```
+
+      **Langkah:**
+      1. Sertakan `DNode` dan `DoublyLinkedList` dengan `append_back(data)` (kembalikan objek `DNode` yang baru dibuat agar mudah dipegang!) serta `to_list_maju()`.
+      2. Di `hapus_node(self, node)`: periksa apakah `node.prev` ada; jika ada arahkan `node.prev.next = node.next`, jika tidak ada berarti `node` adalah kepala sehingga geser `self.head = node.next`.
+      3. Periksa apakah `node.next` ada; jika ada arahkan `node.next.prev = node.prev`, jika tidak ada berarti `node` adalah ekor sehingga geser `self.tail = node.prev`.
+      4. Putuskan `node.prev = node.next = None` lalu kembalikan `node.data`.
+    starter: |
+      class DNode:
+          def __init__(self, data, prev=None, next=None):
+              self.data = data
+              self.prev = prev
+              self.next = next
+
+      class DoublyLinkedList:
+          def __init__(self):
+              self.head = None
+              self.tail = None
+
+          # Implementasikan append_back(data) (return DNode baru), to_list_maju(), dan hapus_node(node)
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(dll := DoublyLinkedList()) or True, (n1 := dll.append_back("A")) and isinstance(n1, DNode), (n2 := dll.append_back("B")) or True, (n3 := dll.append_back("C")) or True, dll.hapus_node(n2) == "B", dll.to_list_maju() == ["A", "C"], n1.next is n3 and n3.prev is n1, dll.hapus_node(n1) == "A", dll.head is n3 and n3.prev is None, dll.hapus_node(n3) == "C", dll.head is None and dll.tail is None]), "hapus_node(node) harus mencabut node tengah, kepala, ekor, dan satu-satunya node dengan O(1) pointer re-linking")
+    hints:
+      - |
+        Method `append_back(self, data)` wajib mengembalikan objek `baru` (`return baru`) supaya pemanggil dapat menyimpan referensi node-nya.
+      - |
+        Dua blok `if node.prev is not None: ... else: self.head = node.next` dan `if node.next is not None: ... else: self.tail = node.prev` menangani seluruh posisi (tengah, kepala, ekor, maupun node tunggal) sekaligus.
+      - |
+        Bersihkan `node.prev = None` dan `node.next = None` sebelum `return node.data`.
+    solution: |
+      class DNode:
+          def __init__(self, data, prev=None, next=None):
+              self.data = data
+              self.prev = prev
+              self.next = next
+
+      class DoublyLinkedList:
+          def __init__(self):
+              self.head = None
+              self.tail = None
+
+          def append_back(self, data):
+              baru = DNode(data, prev=self.tail, next=None)
+              if self.tail is None:
+                  self.head = self.tail = baru
+              else:
+                  self.tail.next = baru
+                  self.tail = baru
+              return baru
+
+          def to_list_maju(self):
+              hasil, curr = [], self.head
+              while curr is not None:
+                  hasil.append(curr.data)
+                  curr = curr.next
+              return hasil
+
+          def hapus_node(self, node):
+              if node.prev is not None:
+                  node.prev.next = node.next
+              else:
+                  self.head = node.next
+              if node.next is not None:
+                  node.next.prev = node.prev
+              else:
+                  self.tail = node.prev
+              node.prev = None
+              node.next = None
+              return node.data
+  - id: py-oop-09-04
+    instruction: |
+      Bangun class `RiwayatNavigasi(halaman_awal)` memakai rantai node dua arah (`DNode`) untuk mendukung navigasi `kunjungi(url)`, `mundur(langkah=1)`, `maju(langkah=1)`, dan `saat_ini()`.
+
+      **Contoh serupa:**
+      ```python
+      class Jalur:
+          def __init__(self, awal):
+              self.aktif = awal
+
+          def geser(self, ke):
+              self.aktif = ke
+              return self.aktif
+
+      print(Jalur("/").geser("/produk"))
+      ```
+      Output:
+      ```text
+      /produk
+      ```
+
+      **Langkah:**
+      1. Sertakan `DNode`. Di `RiwayatNavigasi.__init__(self, halaman_awal)`, buat simpul awal `self._curr = DNode(halaman_awal)`.
+      2. `kunjungi(self, url)`: sambungkan `baru = DNode(url, prev=self._curr, next=None)`, atur `self._curr.next = baru` (otomatis memotong cabang riwayat maju lama bila sebelumnya sempat `mundur`), lalu pindahkan `self._curr = baru`.
+      3. `mundur(self, langkah=1)`: geser `self._curr = self._curr.prev` maksimal `langkah` kali selama `self._curr.prev is not None`, lalu kembalikan `self._curr.data`.
+      4. `maju(self, langkah=1)`: geser `self._curr = self._curr.next` maksimal `langkah` kali selama `self._curr.next is not None`, lalu kembalikan `self._curr.data`.
+      5. `saat_ini(self)`: kembalikan `self._curr.data`.
+    starter: |
+      class DNode:
+          def __init__(self, data, prev=None, next=None):
+              self.data = data
+              self.prev = prev
+              self.next = next
+
+      class RiwayatNavigasi:
+          def __init__(self, halaman_awal):
+              # Mulai pointer aktif dari DNode(halaman_awal)
+              pass
+
+          # Implementasikan kunjungi(url), mundur(langkah=1), maju(langkah=1), dan saat_ini()
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([(nav := RiwayatNavigasi("beranda")) or True, nav.saat_ini() == "beranda", nav.mundur() == "beranda", nav.kunjungi("katalog") or True, nav.kunjungi("keranjang") or True, nav.kunjungi("bayar") or True, nav.mundur(2) == "katalog", nav.maju(1) == "keranjang", nav.maju(5) == "bayar", nav.mundur(2) == "katalog", nav.kunjungi("profil") or True, nav.saat_ini() == "profil", nav.maju(1) == "profil", nav.mundur(1) == "katalog"]), "RiwayatNavigasi harus mendukung kunjungi, mundur, maju berbatas pointer, dan memotong cabang maju lama saat kunjungi baru")
+    hints:
+      - |
+        Gunakan loop `for _ in range(langkah):` diikuti `if self._curr.prev is None: break` di dalam `mundur`.
+      - |
+        Saat `kunjungi(url)` dipanggil setelah `mundur`, menyambungkan `self._curr.next = DNode(url, prev=self._curr)` otomatis memutus rantai halaman maju sebelumnya.
+      - |
+        Kembalikan `self._curr.data` pada akhir `mundur()`, `maju()`, dan di `saat_ini()`.
+    solution: |
+      class DNode:
+          def __init__(self, data, prev=None, next=None):
+              self.data = data
+              self.prev = prev
+              self.next = next
+
+      class RiwayatNavigasi:
+          def __init__(self, halaman_awal):
+              self._curr = DNode(halaman_awal)
+
+          def kunjungi(self, url):
+              baru = DNode(url, prev=self._curr, next=None)
+              self._curr.next = baru
+              self._curr = baru
+
+          def mundur(self, langkah=1):
+              for _ in range(langkah):
+                  if self._curr.prev is None:
+                      break
+                  self._curr = self._curr.prev
+              return self._curr.data
+
+          def maju(self, langkah=1):
+              for _ in range(langkah):
+                  if self._curr.next is None:
+                      break
+                  self._curr = self._curr.next
+              return self._curr.data
+
+          def saat_ini(self):
+              return self._curr.data
+---
+
+# Doubly Linked List dan Manipulasi Pointer
+
+Pada *Singly Linked List*, setiap simpul hanya mengetahui arah depan (`next`), sehingga menghapus ekor atau melangkah mundur memaksa traversal ulang dari `head`. ***Doubly Linked List*** menambah satu pointer lagi bernama `prev` pada `DNode(data, prev=None, next=None)` serta menyimpan dua penunjuk batas di container: `head` untuk ujung depan dan `tail` untuk ujung belakang.
+
+**Operasi dua ujung $O(1)$:** Dengan pointer `head` dan `tail` yang selalu diperbarui simetris pada setiap perubahan, menyisipkan atau mencabut simpul di depan (`append_front`, `pop_front`) maupun di belakang (`append_back`, `pop_back`) cukup menggeser pointer dalam $O(1)$ langkah tanpa perlu menyusuri rantai dari awal.
+
+**Penghapusan simpul tengah & navigasi dua arah:** Apabila referensi ke suatu objek `DNode` sudah dipegang, kita bisa mencabutnya dalam $O(1)$ langkah cukup dengan menyambungkan tetangganya (`node.prev.next = node.next` dan `node.next.prev = node.prev`), pola penting di balik fitur riwayat *Back/Forward* dan *LRU Cache*.
+
+```python
+class DNode:
+    def __init__(self, data, prev=None, next=None):
+        self.data = data
+        self.prev = prev
+        self.next = next
+
+a, b, c = DNode("Beranda"), DNode("Katalog"), DNode("Detail")
+a.next, b.prev, b.next, c.prev = b, a, c, b
+b.prev.next = b.next
+b.next.prev = b.prev
+print(a.next.data, c.prev.data)
+```
+
+**Output:**
+```text
+Detail Beranda
+```
+
+**Kesalahan umum:** Hanya memperbarui `head.next` saat penyisipan atau penghapusan tetapi lupa menjaga `node.prev` membuat `to_list_maju()` dan `to_list_mundur()` tidak sinkron dan memicu bug saat melangkah balik.
