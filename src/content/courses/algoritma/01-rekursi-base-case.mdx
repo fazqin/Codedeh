@@ -1,0 +1,175 @@
+---
+course: algoritma
+chapter: 1
+slug: rekursi-base-case
+title: Rekursi dan Base Case
+exercises:
+  - id: py-algo-01-01
+    instruction: |
+      Buat fungsi rekursif `faktorial_aman(n)` dengan *base case* untuk `0` dan `1` serta validasi input agar menolak bilangan negatif atau non-integer dengan `ValueError`.
+
+      **Contoh serupa:**
+      ```python
+      def hitung_mundur_jumlah(n):
+          if n <= 0:
+              return 0
+          return n + hitung_mundur_jumlah(n - 1)
+
+      print(hitung_mundur_jumlah(4))
+      ```
+      Output:
+      ```text
+      10
+      ```
+
+      **Langkah:**
+      1. Tolak nilai `bool`, tipe bukan `int`, atau `n < 0` memakai `raise ValueError("Harus bilangan bulat >= 0")`.
+      2. Tulis *base case*: jika `n in (0, 1)`, kembalikan `1`.
+      3. Tulis *recursive case*: kembalikan `n * faktorial_aman(n - 1)`.
+    starter: |
+      def faktorial_aman(n):
+          # 1. Validasi n adalah int non-bool >= 0 (ValueError bila gagal)
+          # 2. Base case n in (0, 1) -> 1, lalu langkah rekursif
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda raises_ve: __import__("builtins").all([callable(fn), fn(0) == 1, fn(1) == 1, fn(5) == 120, fn(7) == 5040, raises_ve(lambda: fn(-1)), raises_ve(lambda: fn(True)), raises_ve(lambda: fn(3.5))]))(lambda f: (lambda ns: (__import__("builtins").exec("try:\n  f()\n  ok = False\nexcept ValueError:\n  ok = True\n", ns), ns["ok"])[1])({"f": f})))(faktorial_aman), "faktorial_aman harus mengembalikan n! secara rekursif untuk n >= 0 dan melempar ValueError untuk < 0, bool, atau float")
+    hints:
+      - |
+        Gunakan `if isinstance(n, bool) or not isinstance(n, int) or n < 0: raise ValueError(...)` di baris paling atas sebelum rekursi berjalan.
+      - |
+        Tanpa *base case* `if n <= 1: return 1`, fungsi terus memanggil `n - 1` ke negatif hingga memicu `RecursionError`.
+      - |
+        Pada baris terakhir fungsi, tulis `return n * faktorial_aman(n - 1)`.
+    solution: |
+      def faktorial_aman(n):
+          if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+              raise ValueError("n harus bilangan bulat >= 0")
+          if n <= 1:
+              return 1
+          return n * faktorial_aman(n - 1)
+  - id: py-algo-01-02
+    instruction: |
+      Buat fungsi rekursif `jumlah_bersarang(data)` untuk menjumlahkan seluruh angka (`int` atau `float`) di dalam struktur `list` bertingkat tak seragam.
+
+      **Contoh serupa:**
+      ```python
+      def hitung_item_bersarang(data):
+          if not isinstance(data, list):
+              return 1
+          total = 0
+          for elemen in data:
+              total += hitung_item_bersarang(elemen)
+          return total
+
+      print(hitung_item_bersarang(["a", ["b", ["c"]], []]))
+      ```
+      Output:
+      ```text
+      3
+      ```
+
+      **Langkah:**
+      1. Siapkan `total = 0`.
+      2. Telusuri setiap `elemen` dalam `data`:
+         - Jika `isinstance(elemen, list)`, tambahkan hasil rekursif `jumlah_bersarang(elemen)` ke `total`.
+         - Jika bukan list (angka), tambahkan langsung `elemen` ke `total`.
+      3. Kembalikan `total` (menghasilkan `0` untuk list kosong `[]`).
+    starter: |
+      def jumlah_bersarang(data):
+          # Telusuri tiap elemen: jika list lakukan rekursi, jika angka tambahkan ke total
+          pass
+    check:
+      type: custom
+      code: |
+        (__import__("builtins").all([callable(jumlah_bersarang), jumlah_bersarang([]) == 0, jumlah_bersarang([10, 20, 30]) == 60, jumlah_bersarang([10, [20, [5, 15]], [], 30]) == 80, jumlah_bersarang([[[[7]]]]) == 7]), "jumlah_bersarang harus menjumlahkan seluruh angka pada kedalaman list mana pun")
+    hints:
+      - |
+        Gunakan `if isinstance(elemen, list): total += jumlah_bersarang(elemen)` agar kedalaman bertingkat berapa pun tetap tertangani otomatis.
+      - |
+        List kosong `[]` berfungsi alami sebagai *base case* tersembunyi karena loop `for` di dalamnya langsung selesai dan mengembalikan `0`.
+      - |
+        Pada cabang `else:`, cukup tulis `total += elemen`.
+    solution: |
+      def jumlah_bersarang(data):
+          total = 0
+          for elemen in data:
+              if isinstance(elemen, list):
+                  total += jumlah_bersarang(elemen)
+              else:
+                  total += elemen
+          return total
+  - id: py-algo-01-03
+    instruction: |
+      Buat fungsi rekursif `pangkat_terhitung(basis, eksponen)` yang menghitung `basis ** eksponen` secara rekursif sekaligus melacak jumlah panggilan fungsi ke dalam tuple `(hasil, jumlah_panggilan)`.
+
+      **Contoh serupa:**
+      ```python
+      def jumlah_n_terhitung(n):
+          if n <= 0:
+              return 0, 1
+          sisa, panggilan = jumlah_n_terhitung(n - 1)
+          return n + sisa, panggilan + 1
+
+      print(jumlah_n_terhitung(4))
+      ```
+      Output:
+      ```text
+      (10, 5)
+      ```
+
+      **Langkah:**
+      1. Tolak `eksponen < 0` atau `bool`/non-`int` dengan `raise ValueError("Eksponen harus >= 0")`.
+      2. Tulis *base case*: jika `eksponen == 0`, kembalikan `(1, 1)` (`1` hasil dan `1` panggilan ini).
+      3. Tulis *recursive case*: panggil `nilai, panggilan = pangkat_terhitung(basis, eksponen - 1)` lalu kembalikan `(basis * nilai, panggilan + 1)`.
+    starter: |
+      def pangkat_terhitung(basis, eksponen):
+          # Validasi eksponen >= 0, base case eksponen == 0 -> (1, 1), dan hitung panggilan rekursif
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda raises_ve: __import__("builtins").all([callable(fn), fn(2, 0) == (1, 1), fn(2, 5) == (32, 6), fn(3, 4) == (81, 5), raises_ve(lambda: fn(2, -1))]))(lambda f: (lambda ns: (__import__("builtins").exec("try:\n  f()\n  ok = False\nexcept ValueError:\n  ok = True\n", ns), ns["ok"])[1])({"f": f})))(pangkat_terhitung), "pangkat_terhitung harus mengembalikan (basis**eksponen, eksponen+1 panggilan) dan menolak eksponen negatif")
+    hints:
+      - |
+        Setiap pemanggilan rekursif mengurangi `eksponen` sebesar `1` hingga menyentuh `eksponen == 0` (*base case*), lalu mengembalikan hasilnya ke tumpukan pemanggil di atasnya.
+      - |
+        Tangkap kedua nilai tuple balikan dari rekursi ke variabel `nilai, panggilan = pangkat_terhitung(basis, eksponen - 1)`.
+      - |
+        Tambahkan `1` pada `panggilan` setiap kali kembali dari satu tingkat rekursi.
+    solution: |
+      def pangkat_terhitung(basis, eksponen):
+          if isinstance(eksponen, bool) or not isinstance(eksponen, int) or eksponen < 0:
+              raise ValueError("Eksponen harus bilangan bulat >= 0")
+          if eksponen == 0:
+              return 1, 1
+          nilai, panggilan = pangkat_terhitung(basis, eksponen - 1)
+          return basis * nilai, panggilan + 1
+---
+
+# Rekursi dan Base Case
+
+**Rekursi** adalah teknik ketika sebuah fungsi memanggil dirinya sendiri untuk memecahkan versi masalah yang lebih kecil hingga tiba di titik berhenti yang sederhana. Struktur ini sangat alami untuk data bertingkat yang kedalamannya tidak diketahui di awal—misalnya list di dalam list, pohon folder, atau hierarki kategori produk.
+
+**Dua syarat wajib rekursi (*base case* & *recursive case*):**
+1. ***Base case*:** Kondisi berhenti yang langsung mengembalikan nilai tanpa memanggil diri sendiri lagi.
+2. ***Recursive case*:** Langkah pemanggilan ulang yang **pasti bergerak mendekati *base case*** (misalnya mengurangi `n - 1` atau masuk ke sub-list).
+
+**Alur *call stack*:** Setiap panggilan rekursif menumpuk bingkai baru ke *call stack* memori. Python di Pyodide membatasi kedalaman tumpukan ini sekitar `1.000` tingkat agar memori peramban aman, sehingga validasi input dan *base case* wajib diletakkan di awal fungsi.
+
+```python
+def jumlah_angka(n):
+    if n <= 1:
+        return n
+    return n + jumlah_angka(n - 1)
+
+print(jumlah_angka(5))
+```
+
+**Output:**
+```text
+15
+```
+
+**Kesalahan umum:** Melupakan *base case* atau lupa memperkecil argumen (misalnya memanggil `faktorial(n)` alih-alih `faktorial(n - 1)`) menyebabkan *infinite recursion* sampai program berhenti dengan `RecursionError: maximum recursion depth exceeded`.

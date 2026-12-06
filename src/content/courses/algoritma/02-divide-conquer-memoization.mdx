@@ -1,0 +1,196 @@
+---
+course: algoritma
+chapter: 2
+slug: divide-conquer-memoization
+title: Divide & Conquer dan Rekursi Lanjutan
+exercises:
+  - id: py-algo-02-01
+    instruction: |
+      Buat fungsi `maks_divide_conquer(angka)` yang mencari nilai terbesar dalam list tidak kosong memakai strategi *Divide & Conquer* (belah di tengah menjadi dua bagian lalu gabungkan maksimumnya).
+
+      **Contoh serupa:**
+      ```python
+      def jumlah_dc(angka):
+          if len(angka) == 1:
+              return angka[0]
+          tengah = len(angka) // 2
+          return jumlah_dc(angka[:tengah]) + jumlah_dc(angka[tengah:])
+
+      print(jumlah_dc([10, 25, 15, 30]))
+      ```
+      Output:
+      ```text
+      80
+      ```
+
+      **Langkah:**
+      1. Validasi: jika `not angka`, lempar `raise ValueError("List tidak boleh kosong")`.
+      2. *Base case*: jika `len(angka) == 1`, langsung kembalikan `angka[0]`.
+      3. *Divide*: hitung `tengah = len(angka) // 2`, cari `maks_kiri` pada bagian kiri dan `maks_kanan` pada bagian kanan secara rekursif.
+      4. *Combine*: kembalikan nilai terbesar antara `maks_kiri` dan `maks_kanan`.
+    starter: |
+      def maks_divide_conquer(angka):
+          # Base case len == 1, belah dua di mid = len // 2, gabungkan nilai terbesarnya
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: (lambda raises_ve: __import__("builtins").all([callable(fn), fn([42]) == 42, fn([15, 88, 23, 91, 64]) == 91, fn([-10, -3, -25]) == -3, raises_ve(lambda: fn([]))]))(lambda f: (lambda ns: (__import__("builtins").exec("try:\n  f()\n  ok = False\nexcept ValueError:\n  ok = True\n", ns), ns["ok"])[1])({"f": f})))(maks_divide_conquer), "maks_divide_conquer harus mencari nilai terbesar dengan Divide & Conquer dan melempar ValueError untuk list kosong")
+    hints:
+      - |
+        Gunakan `if len(angka) == 1: return angka[0]` sebagai kasus dasar tunggal yang langsung diketahui jawabannya.
+      - |
+        Hitung `tengah = len(angka) // 2`, lalu panggil `maks_divide_conquer(angka[:tengah])` dan `maks_divide_conquer(angka[tengah:])`.
+      - |
+        Gabungkan hasil keduanya dengan `return kiri if kiri > kanan else kanan` (atau `max(kiri, kanan)`).
+    solution: |
+      def maks_divide_conquer(angka):
+          if not angka:
+              raise ValueError("List tidak boleh kosong")
+          if len(angka) == 1:
+              return angka[0]
+          tengah = len(angka) // 2
+          kiri = maks_divide_conquer(angka[:tengah])
+          kanan = maks_divide_conquer(angka[tengah:])
+          return kiri if kiri > kanan else kanan
+  - id: py-algo-02-02
+    instruction: |
+      Buat fungsi `fib_memo_terhitung(n)` memakai *memoization* (`dict`) agar perhitungan Fibonacci untuk `n = 35` hanya butuh `<= 71` panggilan fungsi, bukan puluhan miliar panggilan eksponensial.
+
+      **Contoh serupa:**
+      ```python
+      def tri_memo(n, memo=None):
+          if memo is None:
+              memo = {0: 0, 1: 1, 2: 1}
+          if n in memo:
+              return memo[n]
+          memo[n] = tri_memo(n - 1, memo) + tri_memo(n - 2, memo) + tri_memo(n - 3, memo)
+          return memo[n]
+
+      print(tri_memo(7))
+      ```
+      Output:
+      ```text
+      24
+      ```
+
+      **Langkah:**
+      1. Di dalam `fib_memo_terhitung(n)`, siapkan kamus `memo = {0: 0, 1: 1}` dan penghitung panggilan (misal dalam list `[0]` atau helper internal).
+      2. Buat helper rekursif `hitung(k)`: naikkan counter panggilan `1` setiap kali `hitung(k)` dipanggil. Jika `k in memo`, langsung kembalikan `memo[k]`.
+      3. Jika belum ada di `memo`, hitung `memo[k] = hitung(k - 1) + hitung(k - 2)` lalu kembalikan `memo[k]`.
+      4. Kembalikan tuple `(hasil, jumlah_panggilan)`.
+    starter: |
+      def fib_memo_terhitung(n):
+          # Gunakan dict memo = {0: 0, 1: 1} dan kembalikan (nilai_fib, jumlah_panggilan)
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: callable(fn) and fn(0)[0] == 0 and fn(1)[0] == 1 and (r20 := fn(20))[0] == 6765 and r20[1] <= 41 and (r35 := fn(35))[0] == 9227465 and r35[1] <= 71)(fib_memo_terhitung), "fib_memo_terhitung harus memakai memoization sehingga n=20 butuh <= 41 panggilan dan n=35 menghasilkan 9227465 dalam <= 71 panggilan")
+    hints:
+      - |
+        Setiap pemanggilan `hitung(k)` pertama kali menambah 1 entri baru ke `memo` dan paling banyak memicu 2 cabang panggilan—satu cabang di antaranya langsung kena *cache hit*.
+      - |
+        Untuk menguji apakah memoization bekerja, pemeriksa mengevaluasi `n=20` dulu (`<= 41` panggilan) dan hanya memanggil `n=35` jika `n=20` lolos.
+      - |
+        Gunakan `panggilan = [0]` atau `nonlocal panggilan` di dalam fungsi pembantu `def hitung(k):`.
+    solution: |
+      def fib_memo_terhitung(n):
+          memo = {0: 0, 1: 1}
+          panggilan = 0
+
+          def hitung(k):
+              nonlocal panggilan
+              panggilan += 1
+              if k in memo:
+                  return memo[k]
+              memo[k] = hitung(k - 1) + hitung(k - 2)
+              return memo[k]
+
+          return hitung(n), panggilan
+  - id: py-algo-02-03
+    instruction: |
+      Buat fungsi `jumlah_jalur_grid(baris, kolom)` menggunakan *memoization* untuk menghitung banyaknya jalur unik dari sel `(0, 0)` ke `(baris - 1, kolom - 1)` hanya dengan melangkah ke kanan atau ke bawah, serta mengembalikan `(total_jalur, jumlah_panggilan)`.
+
+      **Contoh serupa:**
+      ```python
+      def jalur_grid_kecil(r, c, cache=None):
+          if cache is None:
+              cache = {}
+          if r == 1 or c == 1:
+              return 1
+          if (r, c) not in cache:
+              cache[(r, c)] = jalur_grid_kecil(r - 1, c, cache) + jalur_grid_kecil(r, c - 1, cache)
+          return cache[(r, c)]
+
+      print(jalur_grid_kecil(3, 3))
+      ```
+      Output:
+      ```text
+      6
+      ```
+
+      **Langkah:**
+      1. Siapkan `memo = {}` dan counter `panggilan = 0` di dalam `jumlah_jalur_grid(baris, kolom)`.
+      2. Definisikan helper `hitung(r, c)`: naikkan `panggilan += 1`. *Base case*: jika `r == 1 or c == 1`, hanya ada `1` rute lurus -> kembalikan `1`.
+      3. Jika `(r, c) in memo`, kembalikan `memo[(r, c)]`.
+      4. Jika belum, simpan `memo[(r, c)] = hitung(r - 1, c) + hitung(r, c - 1)` lalu kembalikan nilainya.
+      5. Kembalikan `(hitung(baris, kolom), panggilan)`.
+    starter: |
+      def jumlah_jalur_grid(baris, kolom):
+          # Hitung rute unik grid baris x kolom dengan memoization atas kunci (r, c)
+          pass
+    check:
+      type: custom
+      code: |
+        ((lambda fn: callable(fn) and fn(1, 5)[0] == 1 and fn(3, 3)[0] == 6 and (r6 := fn(6, 6))[0] == 252 and r6[1] <= 108 and (r12 := fn(12, 12))[0] == 705432 and r12[1] <= 432)(jumlah_jalur_grid), "jumlah_jalur_grid harus memakai memoization sehingga grid 6x6 butuh <= 108 panggilan dan 12x12 menghasilkan 705432 dalam <= 432 panggilan")
+    hints:
+      - |
+        Kunci pada dictionary `memo` adalah tuple dua angka `(r, c)` karena posisi grid bergantung pada sisa baris dan kolom.
+      - |
+        Ketika sisa grid tinggal `1` baris (`r == 1`) atau `1` kolom (`c == 1`), hanya ada tepat `1` jalur lurus yang mungkin.
+      - |
+        Tanpa *memoization*, sel tengah dihitung berulang kali secara eksponensial; dengan *memo*, setiap pasangan `(r, c)` hanya dihitung sekali!
+    solution: |
+      def jumlah_jalur_grid(baris, kolom):
+          memo = {}
+          panggilan = 0
+
+          def hitung(r, c):
+              nonlocal panggilan
+              panggilan += 1
+              if r == 1 or c == 1:
+                  return 1
+              if (r, c) not in memo:
+                  memo[(r, c)] = hitung(r - 1, c) + hitung(r, c - 1)
+              return memo[(r, c)]
+
+          return hitung(baris, kolom), panggilan
+---
+
+# Divide & Conquer dan Rekursi Lanjutan
+
+***Divide & Conquer*:** Banyak persoalan besar dapat dipecahkan secara terstruktur melalui tiga langkah berulang: **pecah** masalah menjadi beberapa submasalah sejenis yang jauh lebih kecil dan independen (*divide*), **selesaikan** tiap submasalah secara rekursif hingga menyentuh *base case* (*conquer*), lalu **gabungkan** hasilnya menjadi jawaban utuh (*combine*). Pola ini menjadi tulang punggung berbagai algoritma cepat seperti pencarian biner dan *Merge Sort*.
+
+**Submasalah tumpang tindih & *Memoization*:** Rekursi bercabang seperti Fibonacci `fib(n - 1) + fib(n - 2)` menghitung submasalah yang sama berkali-kali secara sia-sia—untuk `n = 35`, rekursi polos memicu puluhan miliar panggilan dan membekukan tab browser! Dengan **memoization** (menyimpan hasil submasalah yang sudah selesai ke dictionary `memo`), setiap nilai cukup dihitung **tepat satu kali**, memangkas jumlah langkah dari eksponensial $O(2^n)$ menjadi linear $O(n)$ dengan *trade-off* memori $O(n)$ yang masih sangat ringan.
+
+```python
+memo = {0: 0, 1: 1}
+panggilan = 0
+
+def fib(n):
+    global panggilan
+    panggilan += 1
+    if n not in memo:
+        memo[n] = fib(n - 1) + fib(n - 2)
+    return memo[n]
+
+print(fib(10), panggilan)
+```
+
+**Output:**
+```text
+55 19
+```
+
+**Kesalahan umum:** Menulis parameter default berupa kamus kosong `def f(n, memo={}):` membuat cache yang sama terbawa terus antar-pemanggilan berbeda. Inisialisasi `memo` di dalam fungsi atau gunakan `memo=None`.

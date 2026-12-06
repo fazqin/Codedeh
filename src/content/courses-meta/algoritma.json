@@ -1,0 +1,39 @@
+{
+  "slug": "algoritma",
+  "title": "Algoritma dan Pemecahan Masalah",
+  "description": "Rekursi, divide & conquer dengan memoization, binary search, algoritma pengurutan, two pointers, sliding window, greedy, backtracking, DP, dan graph BFS/DFS.",
+  "order": 4,
+  "prerequisites": ["OOP dan Struktur Data"],
+  "status": "aktif",
+  "runtime": "python",
+  "level": "LANJUT",
+  "topics": [
+    "Rekursi, base case, & memoization divide & conquer",
+    "Binary search & pengurutan O(n^2) vs O(n log n)",
+    "Two pointers & sliding window terukur langkah",
+    "Greedy, backtracking, & dynamic programming 1D",
+    "Graph adjacency list, BFS/DFS, & sistem rute terpadu"
+  ],
+  "highlights": [
+    {
+      "title": "Binary Search O(log n) Langkah",
+      "code": "data = [10, 20, 30, 40, 50, 60, 70]\nlow, high, langkah = 0, len(data) - 1, 0\nwhile low <= high:\n    langkah += 1\n    mid = (low + high) // 2\n    if data[mid] == 60:\n        print(mid, langkah)\n        break\n    elif data[mid] < 60:\n        low = mid + 1\n    else:\n        high = mid - 1",
+      "output": "5 2"
+    },
+    {
+      "title": "Fibonacci dengan Memoization",
+      "code": "memo = {0: 0, 1: 1}\ndef fib(n):\n    if n not in memo:\n        memo[n] = fib(n - 1) + fib(n - 2)\n    return memo[n]\n\nprint(fib(10), len(memo))",
+      "output": "55 11"
+    },
+    {
+      "title": "Sliding Window Maksimum",
+      "code": "angka = [4, 2, 7, 5, 1, 8]\njendela = sum(angka[:3])\nmaks = jendela\nfor i in range(3, len(angka)):\n    jendela += angka[i] - angka[i - 3]\n    maks = max(maks, jendela)\nprint(maks)",
+      "output": "14"
+    },
+    {
+      "title": "BFS Jarak Terpendek Antarkota",
+      "code": "from collections import deque\ngraf = {\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [], \"D\": []}\nq, jarak = deque([\"A\"]), {\"A\": 0}\nwhile q:\n    u = q.popleft()\n    for v in graf[u]:\n        if v not in jarak:\n            jarak[v] = jarak[u] + 1\n            q.append(v)\nprint(jarak[\"D\"])",
+      "output": "2"
+    }
+  ]
+}

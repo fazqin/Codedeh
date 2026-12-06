@@ -2,7 +2,7 @@
   "slug": "sql",
   "title": "SQL",
   "description": "Kuasai dasar basis data relasional, query SELECT, filter, agregasi, JOIN, CTE, hingga optimasi dengan index.",
-  "order": 4,
+  "order": 5,
   "prerequisites": [],
   "status": "aktif",
   "runtime": "sql",
